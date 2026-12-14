@@ -186,3 +186,49 @@ func TestGeminiThinkingConfigAndThoughtFiltering(t *testing.T) {
 		t.Fatalf("gemini-2.5 Chat failed: %v", err)
 	}
 }
+
+func TestEvaluatePronunciationFallbackToFlash(t *testing.T) {
+	var sawPrimary, sawFallback atomic.Bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "gemini-4-hydrogen") {
+			sawPrimary.Store(true)
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte(`{"error":{"code":503,"message":"overloaded"}}`))
+			return
+		}
+		if strings.Contains(r.URL.Path, "gemini-2.5-flash") {
+			sawFallback.Store(true)
+			raw, _ := io.ReadAll(r.Body)
+			var req geminiRequest
+			_ = json.Unmarshal(raw, &req)
+			if req.GenerationConfig == nil || req.GenerationConfig.ThinkingConfig == nil || req.GenerationConfig.ThinkingConfig.ThinkingBudget == nil || *req.GenerationConfig.ThinkingConfig.ThinkingBudget != 0 {
+				t.Fatalf("expected thinkingBudget=0 on fallback 2.5-flash")
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"candidates": []any{
+					map[string]any{
+						"content": map[string]any{
+							"parts": []any{map[string]any{"text": "1) Eshitilgan matn: Привет!\n2) Talaffuz bahosi: 9/10"}},
+						},
+					},
+				},
+			})
+			return
+		}
+		t.Fatalf("unexpected path: %s", r.URL.Path)
+	}))
+	defer srv.Close()
+
+	c := NewClient("test-key", "gemini-4-hydrogen", "gemini-3.8-flash-tts", "Kore")
+	c.SetBaseURL(srv.URL)
+	eval, err := c.EvaluatePronunciation(t.Context(), "A1", "Привет", []byte("RIFF0000WAVE"), "audio/ogg")
+	if err != nil {
+		t.Fatalf("expected fallback to succeed, got %v", err)
+	}
+	if !sawPrimary.Load() || !sawFallback.Load() {
+		t.Fatalf("expected both primary (%v) and fallback (%v) called", sawPrimary.Load(), sawFallback.Load())
+	}
+	if !strings.Contains(eval, "9/10") {
+		t.Fatalf("unexpected eval: %q", eval)
+	}
+}

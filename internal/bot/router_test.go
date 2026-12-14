@@ -105,3 +105,14 @@ func TestBotRouterCommandsAndCallbacks(t *testing.T) {
 		t.Fatalf("expected quiz answer explanation after callback, got: %s", joined)
 	}
 }
+
+func TestExtractRussianForTTS(t *testing.T) {
+	mixed := "**Привет!** Меня зовут Анна.\n🇺🇿 Salom! Mening ismim Anna.\nКак тебя зовут?\n🇺🇿 Isming nima?"
+	got := extractRussianForTTS(mixed)
+	if strings.Contains(got, "Salom") || strings.Contains(got, "Isming") {
+		t.Fatalf("expected Uzbek lines stripped, got %q", got)
+	}
+	if !strings.Contains(got, "Привет! Меня зовут Анна.") || !strings.Contains(got, "Как тебя зовут?") {
+		t.Fatalf("expected Russian lines preserved, got %q", got)
+	}
+}

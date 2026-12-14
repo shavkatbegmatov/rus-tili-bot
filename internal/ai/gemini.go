@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"strings"
@@ -48,11 +49,15 @@ func NewClient(apiKey, model, ttsModel, ttsVoice string) *Client {
 	if ttsVoice == "" {
 		ttsVoice = "Kore"
 	}
+	dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}
 	transport := &http.Transport{
-		DialContext:           (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+		DialContext: func(ctx context.Context, _, addr string) (net.Conn, error) {
+			return dialer.DialContext(ctx, "tcp4", addr)
+		},
 		TLSHandshakeTimeout:   10 * time.Second,
-		ResponseHeaderTimeout: 55 * time.Second,
+		ResponseHeaderTimeout: 35 * time.Second,
 		IdleConnTimeout:       60 * time.Second,
+		ForceAttemptHTTP2:     true,
 	}
 	return &Client{
 		apiKey:   strings.TrimSpace(apiKey),
@@ -60,7 +65,7 @@ func NewClient(apiKey, model, ttsModel, ttsVoice string) *Client {
 		ttsModel: ttsModel,
 		ttsVoice: ttsVoice,
 		baseURL:  defaultGeminiBaseURL,
-		http:     &http.Client{Timeout: 60 * time.Second, Transport: transport},
+		http:     &http.Client{Timeout: 40 * time.Second, Transport: transport},
 	}
 }
 
@@ -163,19 +168,20 @@ func (c *Client) Chat(ctx context.Context, mode, userLevel string, history []Cha
 	})
 
 	temp := 0.6
-	req := geminiRequest{
-		SystemInstruction: &geminiContent{
-			Parts: []geminiPart{{Text: buildSystemPrompt(mode, userLevel)}},
-		},
-		Contents: contents,
-		GenerationConfig: &genConfig{
-			Temperature:     &temp,
-			MaxOutputTokens: 2048,
-			ThinkingConfig:  fastThinkingConfig(c.model),
-		},
-	}
-
-	resp, err := c.generateContent(ctx, c.model, req)
+	sysPrompt := buildSystemPrompt(mode, userLevel)
+	resp, err := c.callWithFallback(ctx, "chat", func(model string) geminiRequest {
+		return geminiRequest{
+			SystemInstruction: &geminiContent{
+				Parts: []geminiPart{{Text: sysPrompt}},
+			},
+			Contents: contents,
+			GenerationConfig: &genConfig{
+				Temperature:     &temp,
+				MaxOutputTokens: 2048,
+				ThinkingConfig:  fastThinkingConfig(model),
+			},
+		}
+	})
 	if err != nil {
 		return "", err
 	}
@@ -209,27 +215,29 @@ func (c *Client) EvaluatePronunciation(ctx context.Context, userLevel, targetPhr
 	}
 
 	temp := 0.4
-	req := geminiRequest{
-		Contents: []geminiContent{
-			{
-				Role: "user",
-				Parts: []geminiPart{
-					{InlineData: &inlineData{
-						MimeType: cleanMime,
-						Data:     base64.StdEncoding.EncodeToString(audioBytes),
-					}},
-					{Text: prompt.String()},
+	encodedAudio := base64.StdEncoding.EncodeToString(audioBytes)
+	promptStr := prompt.String()
+	resp, err := c.callWithFallback(ctx, "pronounce", func(model string) geminiRequest {
+		return geminiRequest{
+			Contents: []geminiContent{
+				{
+					Role: "user",
+					Parts: []geminiPart{
+						{InlineData: &inlineData{
+							MimeType: cleanMime,
+							Data:     encodedAudio,
+						}},
+						{Text: promptStr},
+					},
 				},
 			},
-		},
-		GenerationConfig: &genConfig{
-			Temperature:     &temp,
-			MaxOutputTokens: 2048,
-			ThinkingConfig:  fastThinkingConfig(c.model),
-		},
-	}
-
-	resp, err := c.generateContent(ctx, c.model, req)
+			GenerationConfig: &genConfig{
+				Temperature:     &temp,
+				MaxOutputTokens: 2048,
+				ThinkingConfig:  fastThinkingConfig(model),
+			},
+		}
+	})
 	if err != nil {
 		return "", err
 	}
@@ -282,6 +290,15 @@ func (c *Client) SynthesizeSpeech(ctx context.Context, text string) ([]byte, err
 	}
 
 	resp, err := c.generateContent(ctx, c.ttsModel, req)
+	if err != nil && isRetryable(err) && ctx.Err() == nil {
+		slog.Warn("gemini tts failed, retrying once", "model", c.ttsModel, "err", err)
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(400 * time.Millisecond):
+		}
+		resp, err = c.generateContent(ctx, c.ttsModel, req)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -336,9 +353,84 @@ func (c *Client) generateContent(ctx context.Context, model string, payload gemi
 		if parsed.Error != nil && parsed.Error.Message != "" {
 			msg = fmt.Sprintf("code %d: %s", parsed.Error.Code, parsed.Error.Message)
 		}
-		return geminiResponse{}, fmt.Errorf("gemini api error (%s)", msg)
+		return geminiResponse{}, &apiError{statusCode: resp.StatusCode, msg: msg}
 	}
 	return parsed, nil
+}
+
+type apiError struct {
+	statusCode int
+	msg        string
+}
+
+func (e *apiError) Error() string {
+	return fmt.Sprintf("gemini api error (%s)", e.msg)
+}
+
+func (c *Client) callWithFallback(ctx context.Context, op string, buildReq func(model string) geminiRequest) (geminiResponse, error) {
+	start := time.Now()
+	resp, err := c.generateContent(ctx, c.model, buildReq(c.model))
+	if err == nil {
+		return resp, nil
+	}
+	slog.Warn("gemini call failed", "op", op, "model", c.model, "elapsed_ms", time.Since(start).Milliseconds(), "err", err)
+
+	if ctx.Err() != nil || !isRetryable(err) {
+		return geminiResponse{}, err
+	}
+
+	retryModel := c.model
+	if c.model != "gemini-2.5-flash" && (op == "pronounce" || isTimeoutErr(err) || isStatusRetryable(err)) {
+		retryModel = "gemini-2.5-flash"
+	}
+
+	if retryModel == c.model {
+		select {
+		case <-ctx.Done():
+			return geminiResponse{}, ctx.Err()
+		case <-time.After(500 * time.Millisecond):
+		}
+	}
+
+	slog.Info("retrying gemini call", "op", op, "model", retryModel)
+	retryStart := time.Now()
+	resp2, err2 := c.generateContent(ctx, retryModel, buildReq(retryModel))
+	if err2 != nil {
+		slog.Warn("gemini retry failed", "op", op, "model", retryModel, "elapsed_ms", time.Since(retryStart).Milliseconds(), "err", err2)
+		return geminiResponse{}, err2
+	}
+	return resp2, nil
+}
+
+func isTimeoutErr(err error) bool {
+	if errors.Is(err, context.DeadlineExceeded) {
+		return true
+	}
+	var ne net.Error
+	if errors.As(err, &ne) && ne.Timeout() {
+		return true
+	}
+	return strings.Contains(strings.ToLower(err.Error()), "timeout")
+}
+
+func isStatusRetryable(err error) bool {
+	var ae *apiError
+	if errors.As(err, &ae) {
+		return ae.statusCode == http.StatusTooManyRequests || ae.statusCode >= 500
+	}
+	return false
+}
+
+func isRetryable(err error) bool {
+	if isTimeoutErr(err) || isStatusRetryable(err) {
+		return true
+	}
+	var ae *apiError
+	if errors.As(err, &ae) {
+		return false
+	}
+	// Network/transport failure before getting an API error response.
+	return true
 }
 
 func buildSystemPrompt(mode, userLevel string) string {
