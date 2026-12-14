@@ -1,0 +1,434 @@
+[
+  {
+    "id": "a2_01",
+    "level": "A2",
+    "order": 1,
+    "title_uz": "O‘tgan va kelasi zamon fe’llari",
+    "title_ru": "Прошедшее и будущее время глаголов",
+    "summary_uz": "O‘tgan zamonda fe’l shaxsga emas, jins va songa (-л, -ла, -ло, -ли) qarab o‘zgarishi hamda «быть» fe’li bilan kelasi zamon yasash.",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. O‘tgan zamon (Прошедшее время)",
+        "explanation_uz": "Fe’lning -ть qo‘shimchasini olib tashlab, o‘rniga erkak jinsi uchun «-л», ayol jinsi uchun «-ла», o‘rta jins uchun «-ло», ko‘plik uchun «-ли» qo‘shiladi. Masalan: я (erkak) читал, я (ayol) читала, мы читали.",
+        "examples": [
+          {
+            "ru": "Вчера я читал книгу.",
+            "stress": "Вчера́ я чита́л кни́гу.",
+            "phonetic": "chital (m)",
+            "uz": "Kecha men kitob o‘qidim (erkak)."
+          },
+          {
+            "ru": "Она была в Москве.",
+            "stress": "Она́ была́ в Москве́.",
+            "phonetic": "bila (j)",
+            "uz": "U Moskvada bo‘lgan edi (ayol)."
+          },
+          {
+            "ru": "Мы долго ждали автобус.",
+            "stress": "Мы до́лго жда́ли авто́бус.",
+            "phonetic": "jdali (ko'plik)",
+            "uz": "Biz avtobusni uzoq kutdik."
+          }
+        ]
+      },
+      {
+        "heading": "2. Kelasi zamon: «буду + infinitiv»",
+        "explanation_uz": "Tugallanmagan fe’llarning kelasi zamoni «быть» fe’lini tuslab (буду, будешь, будет, будем, будете, будут) yoniga boshlang‘ich shaklni qo‘yish bilan yasaladi.",
+        "examples": [
+          {
+            "ru": "Завтра я буду работать дома.",
+            "stress": "За́втра я бу́ду рабо́тать до́ма.",
+            "phonetic": "budu rabotat",
+            "uz": "Ertaga men uyda ishlayman."
+          },
+          {
+            "ru": "Что вы будете делать вечером?",
+            "stress": "Что вы бу́дете де́лать ве́чером?",
+            "phonetic": "budete delat",
+            "uz": "Kechqurun nima qilasiz?"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Камила",
+        "ru": "Что ты делал вчера вечером?",
+        "uz": "Kecha kechqurun nima qilding?"
+      },
+      {
+        "speaker": "Джахонгир",
+        "ru": "Я смотрел фильм и учил новые русские слова.",
+        "uz": "Men film ko‘rdim va yangi ruscha so‘zlar o‘rgandim."
+      },
+      {
+        "speaker": "Камила",
+        "ru": "А что будешь делать в субботу?",
+        "uz": "Shanba kuni nima qilasan?"
+      },
+      {
+        "speaker": "Джахонгир",
+        "ru": "Мы с друзьями будем играть в футбол.",
+        "uz": "Biz do‘stlarimiz bilan futbol o‘ynaymiz."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Вчера я долго работал и устал",
+        "stress": "Вчера́ я до́лго рабо́тал и уста́л",
+        "uz": "Kecha men uzoq ishladim va charchadim"
+      },
+      {
+        "ru": "Завтра мы будем говорить по-русски",
+        "stress": "За́втра мы бу́дем говори́ть по-ру́сски",
+        "uz": "Ertaga biz ruscha gaplashamiz"
+      },
+      {
+        "ru": "Она уже прочитала эту статью",
+        "stress": "Она́ уже́ прочита́ла э́ту статью́",
+        "uz": "U bu maqolani allaqachon o‘qib bo‘ldi"
+      }
+    ]
+  },
+  {
+    "id": "a2_02",
+    "level": "A2",
+    "order": 2,
+    "title_uz": "Tushum (Винительный) va Qaratqich (Родительный) kelishiklari",
+    "title_ru": "Винительный и Родительный падежи",
+    "summary_uz": "«Kimni? Nimani?» (Винительный: -у/-ю) va «Kimning? Nimaning? Yo‘qlik» (Родительный: у меня нет...) kelishiklarining amaliy qo‘llanishi.",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. Tushum kelishigi (Винительный падеж — Кого? Что?)",
+        "explanation_uz": "Harakat qaratilgan ob’ektni bildiradi. Ayol jinsidagi «-а» -> «-у», «-я» -> «-ю» bo‘ladi (читать книгу, видеть Марию). Jonsiz erkak va o‘rta jins otlari o‘zgarmaydi (купить телефон, пить молоко). Jonli erkak jinsi otlari esa «-а/-я» oladi (я вижу брата).",
+        "examples": [
+          {
+            "ru": "Я читаю интересную газету.",
+            "stress": "Я чита́ю интере́сную газе́ту.",
+            "phonetic": "gazeta -> gazetu",
+            "uz": "Men qiziqarli gazeta o‘qiyapman."
+          },
+          {
+            "ru": "Мы ждём нашего учителя.",
+            "stress": "Мы ждём на́шего учи́теля.",
+            "phonetic": "jonli m.rod -> -я",
+            "uz": "Biz o‘qituvchimizni kutyapmiz."
+          }
+        ]
+      },
+      {
+        "heading": "2. Qaratqich kelishigi (Родительный падеж — Кого? Чего?)",
+        "explanation_uz": "Egalikni, «нет» (yo‘q) so‘zini va «из, без, для, около» predloglarini bildiradi. Erkak/o‘rta jinsda «-а/-я», ayol jinsida «-ы/-и» qo‘shiladi.",
+        "examples": [
+          {
+            "ru": "У меня нет времени.",
+            "stress": "У меня́ нет вре́мени.",
+            "phonetic": "нет + rod.padej",
+            "uz": "Mening vaqtim yo‘q."
+          },
+          {
+            "ru": "Я пью чай без сахара.",
+            "stress": "Я пью чай без са́хара.",
+            "phonetic": "без + -а",
+            "uz": "Men shakarsiz choy ichaman."
+          },
+          {
+            "ru": "Около дома есть аптека.",
+            "stress": "О́коло до́ма есть апте́ка.",
+            "phonetic": "около + -а",
+            "uz": "Uyning yonida dorixona bor."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Саида",
+        "ru": "Ты видел сегодня директора?",
+        "uz": "Bugun direktorni ko‘rdingmi?"
+      },
+      {
+        "speaker": "Бобур",
+        "ru": "Нет, у него сегодня нет встреч в офисе. Он поехал в банк.",
+        "uz": "Yo‘q, bugun ofisda uning uchrashuvlari yo‘q. U bankka ketdi."
+      },
+      {
+        "speaker": "Саида",
+        "ru": "Тогда я выпью кофе без сахара и продолжу работу.",
+        "uz": "Unda shakarsiz kofe ichaman-da, ishni davom ettiraman."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "У меня сегодня нет свободного времени",
+        "stress": "У меня́ сего́дня нет свобо́дного вре́мени",
+        "uz": "Bugun mening bo‘sh vaqtim yo‘q"
+      },
+      {
+        "ru": "Я хочу купить свежую газету и воду",
+        "stress": "Я хочу́ купи́ть све́жую газе́ту и во́ду",
+        "uz": "Men yangi gazeta va suv sotib olmoqchiman"
+      },
+      {
+        "ru": "Эта книга для моего младшего брата",
+        "stress": "Э́та кни́га для моего́ мла́дшего бра́та",
+        "uz": "Bu kitob mening kichik ukam uchun"
+      }
+    ]
+  },
+  {
+    "id": "a2_03",
+    "level": "A2",
+    "order": 3,
+    "title_uz": "Jo‘nalish (Дательный) va O‘rin-payt (Предложный) kelishiklari",
+    "title_ru": "Дательный и Предложный падежи",
+    "summary_uz": "«Kimga?» (позвонить другу, мне нужно) va «Qayerda? Nima haqida?» (в городе, на работе, о проекте) shakllari.",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. Jo‘nalish kelishigi (Дательный — Кому? Чему?)",
+        "explanation_uz": "Kimgadir berish, qo‘ng‘iroq qilish, yozish hamda «мне нравится / мне нужно» (menga yoqadi / menga kerak) iboralarida ishlatiladi. Erkak jinsi: -у/-ю, ayol jinsi: -е/-и.",
+        "examples": [
+          {
+            "ru": "Мне нужно позвонить врачу.",
+            "stress": "Мне ну́жно позвони́ть врачу́.",
+            "phonetic": "мне + врачу (-у)",
+            "uz": "Men shifokorga qo‘ng‘iroq qilishim kerak."
+          },
+          {
+            "ru": "Моей маме нравится этот город.",
+            "stress": "Мое́й ма́ме нра́вится э́тот го́род.",
+            "phonetic": "маме (-е)",
+            "uz": "Onamga bu shahar yoqadi."
+          }
+        ]
+      },
+      {
+        "heading": "2. O‘rin-payt kelishigi (Предложный — Где? О чём?)",
+        "explanation_uz": "Har doim predlog bilan («в, на, о/об») keladi. Joylashuvni (Где?) yoki suhbat mavzusini (О ком? О чём?) bildiradi. Aksar otlar «-е» qo‘shimchasini oladi (в офисе, на столе, о работе), «-ия/-ие/-ь» esa «-и» bo‘ladi (в здании, в Узбекистане -> -е, в тетради -> -и).",
+        "examples": [
+          {
+            "ru": "Я живу в Ташкенте и работаю в центре.",
+            "stress": "Я живу́ в Ташке́нте и рабо́таю в це́нтре.",
+            "phonetic": "в + -е",
+            "uz": "Men Toshkentda yashayman va markazda ishlayman."
+          },
+          {
+            "ru": "Мы говорим о новом проекте.",
+            "stress": "Мы говори́м о но́вом прое́кте.",
+            "phonetic": "о + -ом -е",
+            "uz": "Biz yangi loyiha haqida gaplashyapmiz."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Анвар",
+        "ru": "Где ты сейчас находишься?",
+        "uz": "Hozir qayerdasan?"
+      },
+      {
+        "speaker": "Мадина",
+        "ru": "Я на работе, сижу в офисе и пишу письмо клиенту.",
+        "uz": "Men ishdaman, ofisda o‘tirib mijozga xat yozyapman."
+      },
+      {
+        "speaker": "Анвар",
+        "ru": "Хорошо, тогда позвони мне после работы.",
+        "uz": "Yaxshi, unda ishdan keyin menga qo‘ng‘iroq qil."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Мне нужно отправить сообщение другу",
+        "stress": "Мне ну́жно отпра́вить сообще́ние дру́гу",
+        "uz": "Men do‘stimga xabar yuborishim kerak"
+      },
+      {
+        "ru": "Документы лежат на столе в кабинете",
+        "stress": "Докуме́нты лежа́т на столе́ в кабине́те",
+        "uz": "Hujjatlar kabinetdagi stol ustida yotibdi"
+      },
+      {
+        "ru": "Ему очень нравится учиться в университете",
+        "stress": "Ему́ о́чень нра́вится учи́ться в университе́те",
+        "uz": "Unga universitetda o‘qish juda yoqadi"
+      }
+    ]
+  },
+  {
+    "id": "a2_04",
+    "level": "A2",
+    "order": 4,
+    "title_uz": "Harakat fe’llari (идти/ходить, ехать/ездить)",
+    "title_ru": "Глаголы движения",
+    "summary_uz": "Piyoda va transportda yurish, bir martalik aniq yo‘nalish (идти, ехать) hamda muntazam/borib-kelish (ходить, ездить) o‘rtasidagi farq.",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. Piyoda yurish: идти vs ходить",
+        "explanation_uz": "«Идти» — hozir, ayni damda bir yo‘nalishda ketish (Я сейчас иду домой). «Ходить» — tez-tez, har kuni borib-kelish (Я каждый день хожу в спортзал).",
+        "examples": [
+          {
+            "ru": "Куда ты сейчас идёшь? — Я иду на работу.",
+            "stress": "Куда́ ты сейча́с идёшь? — Я иду́ на рабо́ту.",
+            "phonetic": "bir yo'nalishda",
+            "uz": "Hozir qayerga ketyapsan? — Ishga ketyapman."
+          },
+          {
+            "ru": "По выходным мы ходим в парк.",
+            "stress": "По выходны́м мы хо́дим в парк.",
+            "phonetic": "muntazam",
+            "uz": "Dam olish kunlari biz bog‘ga borib turamiz."
+          }
+        ]
+      },
+      {
+        "heading": "2. Transportda yurish: ехать vs ездить",
+        "explanation_uz": "«Ехать» — hozir mashina, metro yoki poyezdda bir tomonga ketish. «Ездить» — muntazam qatnash yoki borib kelish (masalan, har yili sayohat qilish).",
+        "examples": [
+          {
+            "ru": "Мы едем в аэропорт на такси.",
+            "stress": "Мы е́дем в аэропо́рт на такси́.",
+            "phonetic": "ayni damda",
+            "uz": "Biz taksida aeroportga ketyapmiz."
+          },
+          {
+            "ru": "Летом я езжу в Самарканд на поезде.",
+            "stress": "Ле́том я е́зжу в Самарка́нд на по́езде.",
+            "phonetic": "takroriy",
+            "uz": "Yozda men poyezdda Samarqandga borib turaman."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Игорь",
+        "ru": "Привет! Куда ты так спешишь?",
+        "uz": "Salom! Qayerga buncha shoshilyapsan?"
+      },
+      {
+        "speaker": "Умид",
+        "ru": "Привет! Я иду на станцию метро, а потом еду на встречу.",
+        "uz": "Salom! Men metro bekatiga ketyapman, keyin esa uchrashuvga boraman."
+      },
+      {
+        "speaker": "Игорь",
+        "ru": "Ты часто ездишь на метро?",
+        "uz": "Metroda tez-tez yurasanmi?"
+      },
+      {
+        "speaker": "Умид",
+        "ru": "Да, я каждый день езжу на работу на метро — это быстро.",
+        "uz": "Ha, men har kuni ishga metroda boraman — bu tez."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Сейчас я иду в магазин за продуктами",
+        "stress": "Сейча́с я иду́ в магази́н за проду́ктами",
+        "uz": "Hozir men oziq-ovqat uchun do‘konga ketyapman"
+      },
+      {
+        "ru": "Мы каждый год ездим в горы",
+        "stress": "Мы ка́ждый год е́здим в го́ры",
+        "uz": "Biz har yili toqqa boramiz"
+      },
+      {
+        "ru": "Он обычно ходит на курсы пешком",
+        "stress": "Он обы́чно хо́дит на ку́рсы пешко́м",
+        "uz": "U odatda kurslarga piyoda boradi"
+      }
+    ]
+  },
+  {
+    "id": "a2_05",
+    "level": "A2",
+    "order": 5,
+    "title_uz": "Do‘kon, kafe, transport va shifokorda suhbat",
+    "title_ru": "В магазине, кафе, транспорте и у врача",
+    "summary_uz": "Kundalik hayotiy vaziyatlarda ishonchli gaplashish: buyurtma berish, narx so‘rash, yo‘l so‘rash va sog‘liq haqida shikoyat qilish.",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. Do‘kon va kafeda xushmuomala buyurtma",
+        "explanation_uz": "«Мне, пожалуйста...» (Menga, iltimos...) yoki «Можно счёт?» (Hisobni bersangiz bo‘ladimi?) konstruksiyalari eng tabiiy va madaniyatli usuldir.",
+        "examples": [
+          {
+            "ru": "Принесите, пожалуйста, меню и зелёный чай.",
+            "stress": "Принеси́те, пожа́луйста, меню́ и зелёный чай.",
+            "phonetic": "buyurtma",
+            "uz": "Iltimos, menyu va ko‘k choy olib keling."
+          },
+          {
+            "ru": "Можно оплатить картой или наличными?",
+            "stress": "Мо́жно оплати́ть ка́ртой и́ли нали́чными?",
+            "phonetic": "to'lov",
+            "uz": "Karta yoki naqd pulda to‘lasa bo‘ladimi?"
+          }
+        ]
+      },
+      {
+        "heading": "2. Shifokor qabulida: «У меня болит ...»",
+        "explanation_uz": "Og‘riq haqida aytish uchun «У меня болит + bosh kelishik» (birlik) yoki «болят» (ko‘plik) ishlatiladi.",
+        "examples": [
+          {
+            "ru": "У меня болит голова и горло.",
+            "stress": "У меня́ боли́т голова́ и го́рло.",
+            "phonetic": "birlik",
+            "uz": "Mening boshim va tomog‘im og‘riyapti."
+          },
+          {
+            "ru": "У меня высокая температура.",
+            "stress": "У меня́ высо́кая температу́ра.",
+            "phonetic": "isitma",
+            "uz": "Mening isitmam baland."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Официант",
+        "ru": "Здравствуйте! Вы готовы сделать заказ?",
+        "uz": "Assalomu alaykum! Buyurtma berishga tayyormisiz?"
+      },
+      {
+        "speaker": "Зарина",
+        "ru": "Да, мне, пожалуйста, куриный суп и салат без лука.",
+        "uz": "Ha, menga iltimos tovuqli sho‘rva va piyozsiz salat."
+      },
+      {
+        "speaker": "Официант",
+        "ru": "Что будете пить?",
+        "uz": "Nima ichasiz?"
+      },
+      {
+        "speaker": "Зарина",
+        "ru": "Чай с лимоном и воду без газа. И можно сразу счёт?",
+        "uz": "Limonli choy va gazsiz suv. Hisobni ham darhol bersangiz bo‘ladimi?"
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Можно оплатить банковской картой?",
+        "stress": "Мо́жно оплати́ть ба́нковской ка́ртой?",
+        "uz": "Bank kartasi bilan to‘lasa bo‘ladimi?"
+      },
+      {
+        "ru": "Извините, на какой остановке мне выходить?",
+        "stress": "Извини́те, на како́й остано́вке мне выходи́ть?",
+        "uz": "Kechirasiz, qaysi bekatda tushishim kerak?"
+      },
+      {
+        "ru": "У меня болит голова, дайте лекарство.",
+        "stress": "У меня́ боли́т голова́, да́йте лека́рство.",
+        "uz": "Boshim og‘riyapti, dori bering."
+      }
+    ]
+  }
+]

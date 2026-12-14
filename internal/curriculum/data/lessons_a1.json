@@ -1,0 +1,577 @@
+[
+  {
+    "id": "a1_01",
+    "level": "A1",
+    "order": 1,
+    "title_uz": "Rus alifbosi, tovushlar va urg‘u",
+    "title_ru": "Алфавит, звуки и ударение",
+    "summary_uz": "Kirill alifbosidagi o‘ziga xos harflar (ы, щ, й, ь, ъ), urg‘u (ударение) va urg‘usiz «о» tovushining «а» bo‘lib o‘qilishi (аканье).",
+    "xp_reward": 20,
+    "grammar_sections": [
+      {
+        "heading": "1. Urg‘u (Ударение) va «аканье» qoidasi",
+        "explanation_uz": "Rus tilida urg‘u juda muhim: urg‘u tushmagan «о» harfi ko‘pincha «а» tovushiga yaqin o‘qiladi (masalan: молоко -> малако). Urg‘u tushgan unli esa aniq va cho‘ziqroq talaffuz qilinadi.",
+        "examples": [
+          {
+            "ru": "молоко",
+            "stress": "молоко́",
+            "phonetic": "malako",
+            "uz": "sut"
+          },
+          {
+            "ru": "хорошо",
+            "stress": "хорошо́",
+            "phonetic": "xarasho",
+            "uz": "yaxshi"
+          },
+          {
+            "ru": "вода",
+            "stress": "вода́",
+            "phonetic": "vada",
+            "uz": "suv"
+          }
+        ]
+      },
+      {
+        "heading": "2. Qiyin tovushlar: ы, щ, ь (yumshatish belgisi)",
+        "explanation_uz": "«ы» harfi tilni biroz orqaga tortib, chuqur «i» va «u» orasida talaffuz qilinadi. «щ» esa «shch» emas, balki yumshoq va uzun «sh'» tovushidir. «ь» (мягкий знак) oldingi undoshni yumshatadi.",
+        "examples": [
+          {
+            "ru": "сыр",
+            "stress": "сыр",
+            "phonetic": "sir (chuqur)",
+            "uz": "pishloq"
+          },
+          {
+            "ru": "спасибо",
+            "stress": "спаси́бо",
+            "phonetic": "spasiba",
+            "uz": "rahmat"
+          },
+          {
+            "ru": "борщ",
+            "stress": "борщ",
+            "phonetic": "borsh'",
+            "uz": "borsh sho‘rvasi"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Али",
+        "ru": "Что это? Это молоко?",
+        "uz": "Bu nima? Bu sutmi?"
+      },
+      {
+        "speaker": "Анна",
+        "ru": "Да, это свежее молоко и сыр.",
+        "uz": "Ha, bu yangi sut va pishloq."
+      },
+      {
+        "speaker": "Али",
+        "ru": "Спасибо! Очень вкусно.",
+        "uz": "Rahmat! Juda mazali."
+      },
+      {
+        "speaker": "Анна",
+        "ru": "Пожалуйста!",
+        "uz": "Arzimaydi!"
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Молоко и вода",
+        "stress": "Молоко́ и вода́",
+        "uz": "Sut va suv"
+      },
+      {
+        "ru": "Очень хорошо, спасибо!",
+        "stress": "О́чень хорошо́, спаси́бо!",
+        "uz": "Juda yaxshi, rahmat!"
+      },
+      {
+        "ru": "Свежий сыр и борщ",
+        "stress": "Све́жий сыр и борщ",
+        "uz": "Yangi pishloq va borsh"
+      }
+    ]
+  },
+  {
+    "id": "a1_02",
+    "level": "A1",
+    "order": 2,
+    "title_uz": "Salomlashish, tanishuv va «ты / вы»",
+    "title_ru": "Приветствие и знакомство",
+    "summary_uz": "Norasmiy (ты — sen) va rasmiy/hurmat (вы — siz) murojaat shakllari, kunning vaqtiga qarab salomlashish hamda o‘zini tanishtirish.",
+    "xp_reward": 20,
+    "grammar_sections": [
+      {
+        "heading": "1. Salomlashish va xayrlashish",
+        "explanation_uz": "Do‘stlarga «Привет!» (Salom!), kattalarga va notanishlarga esa «Здравствуйте!» (Assalomu alaykum!) deyiladi. Kun vaqtiga ko‘ra: Доброе утро (Xayrli tong), Добрый день (Xayrli kun), Добрый вечер (Xayrli kech).",
+        "examples": [
+          {
+            "ru": "Здравствуйте!",
+            "stress": "Здра́вствуйте!",
+            "phonetic": "zdrastvuyte",
+            "uz": "Assalomu alaykum! (hurmat)"
+          },
+          {
+            "ru": "Привет, как дела?",
+            "stress": "Приве́т, как дела́?",
+            "phonetic": "privet, kak dela?",
+            "uz": "Salom, ishlar qalay?"
+          },
+          {
+            "ru": "До свидания!",
+            "stress": "До свида́ния!",
+            "phonetic": "da svidaniya",
+            "uz": "Xayr, ko‘rishguncha!"
+          }
+        ]
+      },
+      {
+        "heading": "2. Ism so‘rash va aytish",
+        "explanation_uz": "«Меня зовут ...» so‘zma-so‘z «meni ... deb atashadi» ma’nosini beradi. Rasmiy murojaatda «Как вас зовут?» (Ismingiz nima?), norasmiyda «Как тебя зовут?» (Isming nima?) ishlatiladi.",
+        "examples": [
+          {
+            "ru": "Меня зовут Азиз.",
+            "stress": "Меня́ зову́т Ази́з.",
+            "phonetic": "menya zavut Aziz",
+            "uz": "Mening ismim Aziz."
+          },
+          {
+            "ru": "Очень приятно!",
+            "stress": "О́чень прия́тно!",
+            "phonetic": "ochen priyatna",
+            "uz": "Tanishganimdan juda xursandman!"
+          },
+          {
+            "ru": "Я из Узбекистана.",
+            "stress": "Я из Узбекиста́на.",
+            "phonetic": "ya iz Uzbekistana",
+            "uz": "Men O‘zbekistondanman."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Тимур",
+        "ru": "Здравствуйте! Меня зовут Тимур. А как вас зовут?",
+        "uz": "Assalomu alaykum! Mening ismim Timur. Sizning ismingiz nima?"
+      },
+      {
+        "speaker": "Елена",
+        "ru": "Добрый день! Меня зовут Елена. Очень приятно.",
+        "uz": "Xayrli kun! Mening ismim Yelena. Tanishganimdan xursandman."
+      },
+      {
+        "speaker": "Тимур",
+        "ru": "Откуда вы?",
+        "uz": "Siz qayerdansiz?"
+      },
+      {
+        "speaker": "Елена",
+        "ru": "Я из Москвы. А вы из Ташкента?",
+        "uz": "Men Moskvadanman. Siz Toshkentdanmisiz?"
+      },
+      {
+        "speaker": "Тимур",
+        "ru": "Да, я из Ташкента.",
+        "uz": "Ha, men Toshkentdanman."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Здравствуйте! Как вас зовут?",
+        "stress": "Здра́вствуйте! Как вас зову́т?",
+        "uz": "Assalomu alaykum! Ismingiz nima?"
+      },
+      {
+        "ru": "Меня зовут Тимур, очень приятно.",
+        "stress": "Меня́ зову́т Тиму́р, о́чень прия́тно.",
+        "uz": "Mening ismim Timur, juda xursandman."
+      },
+      {
+        "ru": "Доброе утро! Как ваши дела?",
+        "stress": "До́брое у́тро! Как ва́ши дела́?",
+        "uz": "Xayrli tong! Ishlaringiz qalay?"
+      }
+    ]
+  },
+  {
+    "id": "a1_03",
+    "level": "A1",
+    "order": 3,
+    "title_uz": "Otlarning jinsi (Род) va ko‘plik soni",
+    "title_ru": "Род и множественное число существительных",
+    "summary_uz": "O‘zbek tilida jins kategoriyasi yo‘q, rus tilida esa barcha otlar 3 jinsga bo‘linadi: erkak (мужской), ayol (женский) va o‘rta (средний) jins.",
+    "xp_reward": 25,
+    "grammar_sections": [
+      {
+        "heading": "1. Uch jins (Род) qoidasi",
+        "explanation_uz": "So‘zning oxirgi harfiga qarang: undosh yoki «й» bilan tugasa — erkak jinsi (мужской род); «-а» yoki «-я» bilan tugasa — ayol jinsi (женский род); «-о» yoki «-е» bilan tugasa — o‘rta jins (средний род). Istisno: папа, дедушка, дядя — erkak jinsi!",
+        "examples": [
+          {
+            "ru": "дом, стол, чай",
+            "stress": "дом, стол, чай",
+            "phonetic": "мужской род",
+            "uz": "uy, stol, choy (erkak j.)"
+          },
+          {
+            "ru": "книга, мама, семья",
+            "stress": "кни́га, ма́ма, семья́",
+            "phonetic": "женский род",
+            "uz": "kitob, ona, oila (ayol j.)"
+          },
+          {
+            "ru": "окно, море, время",
+            "stress": "окно́, мо́ре, вре́мя",
+            "phonetic": "средний род",
+            "uz": "deraza, dengiz, vaqt (o‘rta j.)"
+          }
+        ]
+      },
+      {
+        "heading": "2. Ko‘plik soni (-ы / -и / -а / -я)",
+        "explanation_uz": "Erkak va ayol jinsidagi otlarga odatda «-ы» yoki (г, к, х, ж, ч, ш, щ va yumshoq negizdan keyin) «-и» qo‘shiladi. O‘rta jinsda «-о» -> «-а», «-е» -> «-я» ga o‘zgaradi.",
+        "examples": [
+          {
+            "ru": "стол -> столы",
+            "stress": "стол -> столы́",
+            "phonetic": "stoli",
+            "uz": "stol -> stollar"
+          },
+          {
+            "ru": "книга -> книги",
+            "stress": "кни́га -> кни́ги",
+            "phonetic": "knigi",
+            "uz": "kitob -> kitoblar"
+          },
+          {
+            "ru": "окно -> окна",
+            "stress": "окно́ -> о́кна",
+            "phonetic": "okna",
+            "uz": "deraza -> derazalar"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Сардор",
+        "ru": "Чей это телефон?",
+        "uz": "Bu kimning telefoni?"
+      },
+      {
+        "speaker": "Мария",
+        "ru": "Это мой телефон. А там лежат мои книги.",
+        "uz": "Bu mening telefonim. U yerda esa mening kitoblarim yotibdi."
+      },
+      {
+        "speaker": "Сардор",
+        "ru": "Какое красивое окно в этой комнате!",
+        "uz": "Bu xonadagi deraza naqadar chiroyli!"
+      },
+      {
+        "speaker": "Мария",
+        "ru": "Да, здесь большие окна и много света.",
+        "uz": "Ha, bu yerda katta derazalar va yorug‘lik ko‘p."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Новый телефон и интересная книга",
+        "stress": "Но́вый телефо́н и интере́сная кни́га",
+        "uz": "Yangi telefon va qiziqarli kitob"
+      },
+      {
+        "ru": "Большие окна в комнате",
+        "stress": "Больши́е о́кна в ко́мнате",
+        "uz": "Xonadagi katta derazalar"
+      },
+      {
+        "ru": "У меня есть два брата",
+        "stress": "У меня́ есть два бра́та",
+        "uz": "Mening ikkita akam/ukam bor"
+      }
+    ]
+  },
+  {
+    "id": "a1_04",
+    "level": "A1",
+    "order": 4,
+    "title_uz": "Kishilik va egalik olmoshlari",
+    "title_ru": "Личные и притяжательные местоимения",
+    "summary_uz": "«Men, sen, u, biz, siz, ular» hamda «mening, sening» so‘zlarining ot jinsiga qarab o‘zgarishi (мой / моя / моё / мои).",
+    "xp_reward": 25,
+    "grammar_sections": [
+      {
+        "heading": "1. Kishilik olmoshlari va «он / она / оно»",
+        "explanation_uz": "O‘zbek tilida bitta «u» olmoshi bor, rus tilida esa jinsga qarab 3 ta: «он» (erkak jinsi, masalan: брат, стол), «она» (ayol jinsi: сестра, машина), «оно» (o‘rta jins: яблоко, письмо).",
+        "examples": [
+          {
+            "ru": "я, ты, он, она, оно",
+            "stress": "я, ты, он, она́, оно́",
+            "phonetic": "ya, ti, on, ana, ano",
+            "uz": "men, sen, u (m/j/sr)"
+          },
+          {
+            "ru": "мы, вы, они",
+            "stress": "мы, вы, они́",
+            "phonetic": "mi, vi, ani",
+            "uz": "biz, siz, ular"
+          }
+        ]
+      },
+      {
+        "heading": "2. Egalik olmoshlari jinsga moslashadi",
+        "explanation_uz": "«Mening» so‘zi keyingi otning jinsiga qarab tanlanadi: мой (erkak), моя (ayol), моё (o‘rta), мои (ko‘plik). Ammo «его» (uning - m/sr), «её» (uning - j) va «их» (ularning) hech qachon o‘zgarmaydi!",
+        "examples": [
+          {
+            "ru": "мой друг, моя семья",
+            "stress": "мой друг, моя́ семья́",
+            "phonetic": "moy drug, maya semya",
+            "uz": "mening do‘stim, mening oilam"
+          },
+          {
+            "ru": "моё имя, мои друзья",
+            "stress": "моё и́мя, мои́ друзья́",
+            "phonetic": "mayo imya, mai druzya",
+            "uz": "mening ismim, mening do‘stlarim"
+          },
+          {
+            "ru": "наш город, ваша работа",
+            "stress": "наш го́род, ва́ша рабо́та",
+            "phonetic": "nash gorad, vasha rabota",
+            "uz": "bizning shahar, sizning ishingiz"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Дилноза",
+        "ru": "Это твоя машина?",
+        "uz": "Bu sening mashinangmi?"
+      },
+      {
+        "speaker": "Рустам",
+        "ru": "Нет, это машина моего брата. А вот мой велосипед.",
+        "uz": "Yo‘q, bu akamning mashinasi. Mana bu esa mening velosipedim."
+      },
+      {
+        "speaker": "Дилноза",
+        "ru": "А где наши друзья?",
+        "uz": "Do‘stlarimiz qayerda?"
+      },
+      {
+        "speaker": "Рустам",
+        "ru": "Они уже ждут нас в кафе.",
+        "uz": "Ular bizni allaqachon kafeda kutishyapti."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Это мой брат и моя сестра",
+        "stress": "Э́то мой брат и моя́ сестра́",
+        "uz": "Bu mening akam va singlim"
+      },
+      {
+        "ru": "Где ваша сумка и ваш паспорт?",
+        "stress": "Где ва́ша су́мка и ваш па́спорт?",
+        "uz": "Sumkangiz va pasportingiz qayerda?"
+      },
+      {
+        "ru": "Их дом находится рядом",
+        "stress": "Их дом нахо́дится ря́дом",
+        "uz": "Ularning uyi yaqinda joylashgan"
+      }
+    ]
+  },
+  {
+    "id": "a1_05",
+    "level": "A1",
+    "order": 5,
+    "title_uz": "Fe’llarning hozirgi zamoni (I va II tuslanish)",
+    "title_ru": "Настоящее время глаголов (I и II спряжение)",
+    "summary_uz": "Rus fe’llarining hozirgi zamonda shaxs va songa qarab tuslanishi: «работать» (I tuslanish) va «говорить» (II tuslanish).",
+    "xp_reward": 25,
+    "grammar_sections": [
+      {
+        "heading": "1. I tuslanish (-ать / -ять bilan tugaydigan ko‘pchilik fe’llar)",
+        "explanation_uz": "Asosga -ю/-у, -ешь, -ет, -ем, -ете, -ют/-ут qo‘shiladi. Masalan: работать (ishlamoq), знать (bilmoq), читать (o‘qimoq).",
+        "examples": [
+          {
+            "ru": "я работаю, ты работаешь, он работает",
+            "stress": "я рабо́таю, ты рабо́таешь, он рабо́тает",
+            "phonetic": "-ю, -ешь, -ет",
+            "uz": "men ishlayman, sen ishlaysan, u ishlaydi"
+          },
+          {
+            "ru": "мы работаем, вы работаете, они работают",
+            "stress": "мы рабо́таем, вы рабо́таете, они́ рабо́тают",
+            "phonetic": "-ем, -ете, -ют",
+            "uz": "biz ishlaymiz, siz ishlaysiz, ular ishlaydi"
+          }
+        ]
+      },
+      {
+        "heading": "2. II tuslanish (-ить bilan tugaydigan ko‘pchilik fe’llar)",
+        "explanation_uz": "Asosga -ю/-у, -ишь, -ит, -им, -ите, -ят/-ат qo‘shiladi. Masalan: говорить (gapirmoq), любить (yaxshi ko‘rmoq), учить (o‘rganmoq).",
+        "examples": [
+          {
+            "ru": "я говорю по-русски",
+            "stress": "я говорю́ по-ру́сски",
+            "phonetic": "govoryu",
+            "uz": "men ruscha gapiraman"
+          },
+          {
+            "ru": "ты понимаешь, мы учим",
+            "stress": "ты понима́ешь, мы у́чим",
+            "phonetic": "ponimaesh, uchim",
+            "uz": "sen tushunasan, biz o‘rganamiz"
+          },
+          {
+            "ru": "они говорят медленно",
+            "stress": "они́ говоря́т ме́дленно",
+            "phonetic": "govoryat",
+            "uz": "ular sekin gapirishadi"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Олег",
+        "ru": "Вы говорите по-русски?",
+        "uz": "Siz ruscha gapirasizmi?"
+      },
+      {
+        "speaker": "Фаррух",
+        "ru": "Да, я немного говорю и хорошо понимаю, но ещё учусь.",
+        "uz": "Ha, men biroz gapiraman va yaxshi tushunaman, lekin hali o‘rganyapman."
+      },
+      {
+        "speaker": "Олег",
+        "ru": "Где вы работаете?",
+        "uz": "Qayerda ishlaysiz?"
+      },
+      {
+        "speaker": "Фаррух",
+        "ru": "Я работаю в банке в Ташкенте.",
+        "uz": "Men Toshkentda bankda ishlayman."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Я каждый день учу новые слова",
+        "stress": "Я ка́ждый день учу́ но́вые слова́",
+        "uz": "Men har kuni yangi so‘zlar o‘rganaman"
+      },
+      {
+        "ru": "Вы понимаете, что я говорю?",
+        "stress": "Вы понима́ете, что я говорю́?",
+        "uz": "Men nima deyayotganimni tushunyapsizmi?"
+      },
+      {
+        "ru": "Мы работаем вместе в офисе",
+        "stress": "Мы рабо́таем вме́сте в о́фисе",
+        "uz": "Biz ofisda birga ishlaymiz"
+      }
+    ]
+  },
+  {
+    "id": "a1_06",
+    "level": "A1",
+    "order": 6,
+    "title_uz": "Raqamlar, vaqt va kundalik asosiy iboralar",
+    "title_ru": "Числа, время и базовые фразы",
+    "summary_uz": "1 dan 100 gacha sanash, soat so‘rash («Сколько времени?»), hafta kunlari va kundalik muloqotda eng kerakli iboralar.",
+    "xp_reward": 25,
+    "grammar_sections": [
+      {
+        "heading": "1. Raqamlar va «час / часа / часов»",
+        "explanation_uz": "Soat aytilganda raqamga qarab so‘z o‘zgaradi: 1 — час, 2/3/4 — часа, 5–20 — часов. Masalan: Сейчас два часа (Hozir soat ikki), Сейчас пять часов (Hozir soat besh).",
+        "examples": [
+          {
+            "ru": "один, два, три, четыре, пять",
+            "stress": "оди́н, два, три, четы́ре, пять",
+            "phonetic": "1, 2, 3, 4, 5",
+            "uz": "bir, ikki, uch, to‘rt, besh"
+          },
+          {
+            "ru": "Сколько сейчас времени?",
+            "stress": "Ско́лько сейча́с вре́мени?",
+            "phonetic": "skolko seychas vremeni",
+            "uz": "Hozir soat necha?"
+          },
+          {
+            "ru": "Сейчас ровно три часа.",
+            "stress": "Сейча́с ро́вно три часа́.",
+            "phonetic": "tri chasa",
+            "uz": "Hozir roppa-rosa soat uch."
+          }
+        ]
+      },
+      {
+        "heading": "2. Kechirim, iltimos va yordam so‘rash",
+        "explanation_uz": "Ko‘chada yoki ishda xushmuomalalik iboralari nutqni darhol tabiiy qiladi: Извините (Kechirasiz), Подскажите, пожалуйста (Aytib yubora olasizmi), Повторите медленнее (Sekinroq qaytaring).",
+        "examples": [
+          {
+            "ru": "Извините, сколько это стоит?",
+            "stress": "Извини́те, ско́лько э́то сто́ит?",
+            "phonetic": "skolko eto stoit",
+            "uz": "Kechirasiz, bu qancha turadi?"
+          },
+          {
+            "ru": "Повторите, пожалуйста, ещё раз.",
+            "stress": "Повтори́те, пожа́луйста, ещё раз.",
+            "phonetic": "pavtarite pajalusta",
+            "uz": "Iltimos, yana bir bor qaytaring."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Нодира",
+        "ru": "Извините, сколько сейчас времени?",
+        "uz": "Kechirasiz, hozir soat necha?"
+      },
+      {
+        "speaker": "Прохожий",
+        "ru": "Сейчас десять часов утра.",
+        "uz": "Hozir ertalabki soat o‘n."
+      },
+      {
+        "speaker": "Нодира",
+        "ru": "Спасибо большое! А когда открывается метро?",
+        "uz": "Katta rahmat! Metro qachon ochiladi?"
+      },
+      {
+        "speaker": "Прохожий",
+        "ru": "Оно уже открыто с шести часов.",
+        "uz": "U soat oltidan beri allaqachon ochiq."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Извините, сколько сейчас времени?",
+        "stress": "Извини́те, ско́лько сейча́с вре́мени?",
+        "uz": "Kechirasiz, hozir soat necha?"
+      },
+      {
+        "ru": "Пожалуйста, говорите немного медленнее.",
+        "stress": "Пожа́луйста, говори́те немно́го ме́дленнее.",
+        "uz": "Iltimos, biroz sekinroq gapiring."
+      },
+      {
+        "ru": "Встреча начинается в девять часов.",
+        "stress": "Встре́ча начина́ется в де́вять часо́в.",
+        "uz": "Uchrashuv soat to‘qqizda boshlanadi."
+      }
+    ]
+  }
+]

@@ -1,0 +1,342 @@
+[
+  {
+    "id": "b1_01",
+    "level": "B1",
+    "order": 1,
+    "title_uz": "Fe’l turlari: tugallanmagan (НСВ) va tugallangan (СВ)",
+    "title_ru": "Виды глагола: НСВ и СВ",
+    "summary_uz": "Rus tilining yuragi: jarayon va takroriylik (НСВ: делать, писать) bilan aniq natija va bir martalik harakat (СВ: сделать, написать) farqi.",
+    "xp_reward": 35,
+    "grammar_sections": [
+      {
+        "heading": "1. Jarayon/Takror (НСВ) vs Natija (СВ)",
+        "explanation_uz": "НСВ (несовершенный вид) harakatning davomiyligini yoki takrorlanishini ko‘rsatadi («Что делать?»). СВ (совершенный вид) esa harakat oxiriga yetganini va natija berganini bildiradi («Что сделать?»). СВ fe’llarida hozirgi zamon yo‘q — tuslanganda ular kelasi zamonni bildiradi!",
+        "examples": [
+          {
+            "ru": "Я весь вечер писал отчёт. (НСВ)",
+            "stress": "Я весь ве́чер писа́л отчёт.",
+            "phonetic": "jarayon",
+            "uz": "Men butun kechqurun hisobot yozdim (jarayon)."
+          },
+          {
+            "ru": "Я наконец написал отчёт! (СВ)",
+            "stress": "Я наконе́ц написа́л отчёт!",
+            "phonetic": "natija",
+            "uz": "Men nihoyat hisobotni yozib bo‘ldim (natija)!"
+          },
+          {
+            "ru": "Завтра я позвоню вам утром. (СВ)",
+            "stress": "За́втра я позвоню́ вам у́тром.",
+            "phonetic": "sodda kelasi",
+            "uz": "Ertaga ertalab sizga qo‘ng‘iroq qilaman."
+          }
+        ]
+      },
+      {
+        "heading": "2. Eng ko‘p uchraydigan juftliklar",
+        "explanation_uz": "Juftliklarni yodlab olish B1 darajada xatolarni keskin kamaytiradi: делать/сделать, читать/прочитать, покупать/купить, говорить/сказать, брать/взять.",
+        "examples": [
+          {
+            "ru": "покупать -> купить",
+            "stress": "покупа́ть -> купи́ть",
+            "phonetic": "sotib olmoq",
+            "uz": "sotib olib turmoq -> sotib olmoq (bir marta)"
+          },
+          {
+            "ru": "говорить -> сказать",
+            "stress": "говори́ть -> сказа́ть",
+            "phonetic": "gapirmoq/aytmoq",
+            "uz": "gapirmoq -> aytmoq (aniq fikr)"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Руководитель",
+        "ru": "Ты уже отправил договор партнёрам?",
+        "uz": "Hamkorlarga shartnomani yuborib bo‘ldingmi?"
+      },
+      {
+        "speaker": "Азиз",
+        "ru": "Я проверял его утром и сейчас уже отправил по почте.",
+        "uz": "Ertalab tekshirayotgan edim, hozir esa pochta orqali yuborib bo‘ldim."
+      },
+      {
+        "speaker": "Руководитель",
+        "ru": "Отлично, когда они ответят, сразу скажи мне.",
+        "uz": "Ajoyib, javob berishganda darhol menga ayt."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Я долго решал эту задачу и наконец решил её",
+        "stress": "Я до́лго реша́л э́ту зада́чу и наконе́ц реши́л её",
+        "uz": "Men bu masalani uzoq yechdim va nihoyat yechdim"
+      },
+      {
+        "ru": "Мы обязательно обсудим этот вопрос завтра",
+        "stress": "Мы обяза́тельно обсу́дим э́тот вопро́с за́втра",
+        "uz": "Biz bu masalani albatta ertaga muhokama qilamiz"
+      },
+      {
+        "ru": "Не забудьте взять документы с собой",
+        "stress": "Не забу́дьте взять докуме́нты с собо́й",
+        "uz": "Hujjatlarni o‘zingiz bilan olishni unutmang"
+      }
+    ]
+  },
+  {
+    "id": "b1_02",
+    "level": "B1",
+    "order": 2,
+    "title_uz": "Cholg‘u kelishigi (Творительный падеж)",
+    "title_ru": "Творительный падеж (Кем? Чем?)",
+    "summary_uz": "Kasb-hunar aytish (работать программистом), kim bilandir birga bo‘lish (с другом), hamda «быть / стать» fe’llari bilan qo‘llash.",
+    "xp_reward": 35,
+    "grammar_sections": [
+      {
+        "heading": "1. Kasb va holat: «работать кем? / стать кем?»",
+        "explanation_uz": "Erkak va o‘rta jins otlari «-ом/-ем» oladi, ayol jinsi esa «-ой/-ей» oladi. Masalan: работать инженером, стать врачом, быть хорошей мамой.",
+        "examples": [
+          {
+            "ru": "Мой брат работает разработчиком.",
+            "stress": "Мой брат рабо́тает разрабо́тчиком.",
+            "phonetic": "-ом",
+            "uz": "Akam dasturchi bo‘lib ishlaydi."
+          },
+          {
+            "ru": "Она хочет стать переводчицей.",
+            "stress": "Она́ хо́чет стать перево́дчицей.",
+            "phonetic": "-ей",
+            "uz": "U tarjimon bo‘lmoqchi."
+          }
+        ]
+      },
+      {
+        "heading": "2. «С» (bilan) predlogi va vosita",
+        "explanation_uz": "«Kim bilan?» yoki «Nima bilan?» savollariga javob beradi: кофе с молоком (sutli kofe), говорить с коллегой (hamkasb bilan gaplashish), писать ручкой (ruchka bilan yozish).",
+        "examples": [
+          {
+            "ru": "Я согласен с вашим мнением.",
+            "stress": "Я согла́сен с ва́шим мне́нием.",
+            "phonetic": "с + -им -ем",
+            "uz": "Men sizning fikringizga qo‘shilaman."
+          },
+          {
+            "ru": "Мы встретились с друзьями перед работой.",
+            "stress": "Мы встре́тились с друзья́ми пе́ред рабо́той.",
+            "phonetic": "с + -ями",
+            "uz": "Biz ishdan oldin do‘stlar bilan uchrashdik."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Марина",
+        "ru": "Кем вы работаете?",
+        "uz": "Kim bo‘lib ishlaysiz?"
+      },
+      {
+        "speaker": "Шерзод",
+        "ru": "Я работаю аналитиком, а раньше был экономистом.",
+        "uz": "Men tahlilchi bo‘lib ishlayman, avval iqtisodchi bo‘lganman."
+      },
+      {
+        "speaker": "Марина",
+        "ru": "Интересно! Вы часто общаетесь с заказчиками?",
+        "uz": "Qiziq! Buyurtmachilar bilan tez-tez muloqot qilasizmi?"
+      },
+      {
+        "speaker": "Шерзод",
+        "ru": "Да, почти каждый день созваниваюсь с командой и клиентами.",
+        "uz": "Ha, deyarli har kuni jamoa va mijozlar bilan qo‘ng‘iroqlashaman."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Я полностью согласен с вашим предложением",
+        "stress": "Я по́лностью согла́сен с ва́шим предложе́нием",
+        "uz": "Men sizning taklifingizga to‘liq qo‘shilaman"
+      },
+      {
+        "ru": "Он гордится своими успехами в учёбе",
+        "stress": "Он горди́тся свои́ми успе́хами в учёбе",
+        "uz": "U o‘qishdagi yutuqlari bilan faxrlanadi"
+      },
+      {
+        "ru": "Перед сном полезно гулять на свежем воздухе",
+        "stress": "Пе́ред сном поле́зно гуля́ть на све́жем во́здухе",
+        "uz": "Uxlashdan oldin toza havoda sayr qilish foydali"
+      }
+    ]
+  },
+  {
+    "id": "b1_03",
+    "level": "B1",
+    "order": 3,
+    "title_uz": "Bog‘lovchilar va qo‘shma gaplar",
+    "title_ru": "Союзы и сложные предложения",
+    "summary_uz": "Fikrni bog‘liq va ravon bayon qilish: «потому что», «поэтому», «чтобы», «хотя», «если» va «который» nisbiy olmoshi.",
+    "xp_reward": 35,
+    "grammar_sections": [
+      {
+        "heading": "1. Sabab, maqsad va shart: «потому что / чтобы / если»",
+        "explanation_uz": "«Потому что» — chunki (sabab), «поэтому» — shuning uchun (natija). «Чтобы» (uchun / -ish uchun) ikki xil shaxsda o‘tgan zamon fe’li bilan ishlatiladi: Я хочу, чтобы ты понял (Sening tushunishingni xohlayman).",
+        "examples": [
+          {
+            "ru": "Я учу русский, потому что он нужен для работы.",
+            "stress": "Я учу́ ру́сский, потому́ что он ну́жен для рабо́ты.",
+            "phonetic": "sabab",
+            "uz": "Men rus tilini o‘rganyapman, chunki u ish uchun kerak."
+          },
+          {
+            "ru": "Я практикуюсь каждый день, чтобы говорить свободно.",
+            "stress": "Я практику́юсь ка́ждый день, что́бы говори́ть свобо́дно.",
+            "phonetic": "maqsad",
+            "uz": "Erkin gapirish uchun har kuni mashq qilaman."
+          }
+        ]
+      },
+      {
+        "heading": "2. «Который» (qaysi ki / -digan) olmoshi",
+        "explanation_uz": "O‘zbek tilidagi «men o‘qigan kitob» yoki «biz yashaydigan shahar» iboralari rus tilida «книга, которую я прочитал» va «город, в котором мы живём» shaklida tuziladi.",
+        "examples": [
+          {
+            "ru": "Фильм, который мы смотрели, был отличным.",
+            "stress": "Фильм, кото́рый мы смотре́ли, был отли́чным.",
+            "phonetic": "m.rod",
+            "uz": "Biz ko‘rgan film ajoyib edi."
+          },
+          {
+            "ru": "Коллега, с которым я работаю, очень опытный.",
+            "stress": "Колле́га, с кото́рым я рабо́таю, о́чень о́пытный.",
+            "phonetic": "с + творительный",
+            "uz": "Men birga ishlaydigan hamkasbim juda tajribali."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Светлана",
+        "ru": "Почему ты решил изучать русский язык так серьёзно?",
+        "uz": "Nega rus tilini bunchalik jiddiy o‘rganishga qaror qilding?"
+      },
+      {
+        "speaker": "Жасур",
+        "ru": "Потому что я хочу, чтобы мне было легко общаться на переговорах.",
+        "uz": "Chunki muzokaralarda muloqot qilish menga oson bo‘lishini xohlayman."
+      },
+      {
+        "speaker": "Светлана",
+        "ru": "Если будешь заниматься регулярно, результат придёт быстро.",
+        "uz": "Agar muntazam shug‘ullansang, natija tez keladi."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Хотя задача была сложной, мы справились вовремя",
+        "stress": "Хотя́ зада́ча была́ сло́жной, мы спра́вились во́время",
+        "uz": "Vazifa murakkab bo‘lsa-da, biz o‘z vaqtida uddaladik"
+      },
+      {
+        "ru": "Это проект, над которым наша команда работала полгода",
+        "stress": "Э́то прое́кт, над кото́рым на́ша кома́нда рабо́тала полго́да",
+        "uz": "Bu — jamoamiz yarim yil ishlagan loyiha"
+      },
+      {
+        "ru": "Позвоните мне, пожалуйста, когда освободитесь",
+        "stress": "Позвони́те мне, пожа́луйста, когда́ освободи́тесь",
+        "uz": "Bo‘shaganingizda menga qo‘ng‘iroq qiling, iltimos"
+      }
+    ]
+  },
+  {
+    "id": "b1_04",
+    "level": "B1",
+    "order": 4,
+    "title_uz": "Ish suhbati, rasmiy yozishma va fikr bildirish",
+    "title_ru": "Собеседование, деловая переписка и выражение мнения",
+    "summary_uz": "Ish suhbatida o‘z tajribasini taqdim etish, rasmiy elektron xat tuzish va muhokamada muloyimlik bilan fikr bildirish.",
+    "xp_reward": 40,
+    "grammar_sections": [
+      {
+        "heading": "1. Fikr bildirish konstruksiyalari",
+        "explanation_uz": "Suhbatda «По моему мнению» (Mening fikrimcha), «Мне кажется, что...» (Menga shunday tuyuladiki...), «С одной стороны... с другой стороны...» (Bir tomondan... boshqa tomondan...) iboralari nutqni B1/B2 darajaga olib chiqadi.",
+        "examples": [
+          {
+            "ru": "По моему мнению, этот вариант наиболее удобный.",
+            "stress": "По моему́ мне́нию, э́тот вариа́нт наибо́лее удо́бный.",
+            "phonetic": "fikr bildirish",
+            "uz": "Mening fikrimcha, bu variant eng qulay."
+          },
+          {
+            "ru": "Разрешите уточнить один важный момент.",
+            "stress": "Разреши́те уточни́ть оди́н ва́жный моме́нт.",
+            "phonetic": "rasmiy aniqlashtirish",
+            "uz": "Bir muhim jihatni aniqlashtirishga ruxsat bering."
+          }
+        ]
+      },
+      {
+        "heading": "2. Ish suhbati va rasmiy xat iboralari",
+        "explanation_uz": "O‘z ko‘nikmalarini tasvirlash uchun: «У меня есть опыт в...» (...da tajribam bor), «Я отвечаю за...» (...uchun javobgarman), «Благодарю за внимание» (E’tiboringiz uchun tashakkur).",
+        "examples": [
+          {
+            "ru": "У меня более трёх лет опыта в разработке.",
+            "stress": "У меня́ бо́лее трёх лет о́пыта в разрабо́тке.",
+            "phonetic": "tajriba",
+            "uz": "Dasturlashda uch yildan ortiq tajribam bor."
+          },
+          {
+            "ru": "Буду рад обсудить детали на встрече.",
+            "stress": "Бу́ду рад обсуди́ть дета́ли на встре́че.",
+            "phonetic": "xat yakuni",
+            "uz": "Tafsilotlarni uchrashuvda muhokama qilishdan mamnun bo‘laman."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "HR-менеджер",
+        "ru": "Расскажите немного о вашем опыте работы.",
+        "uz": "Ish tajribangiz haqida qisqacha gapirib bering."
+      },
+      {
+        "speaker": "Алишер",
+        "ru": "Последние три года я работал в IT-компании и отвечал за поддержку серверов.",
+        "uz": "Oxirgi uch yil men IT-kompaniyada ishladim va serverlarni qo‘llab-quvvatlashga javobgar edim."
+      },
+      {
+        "speaker": "HR-менеджер",
+        "ru": "Какие ваши сильные стороны?",
+        "uz": "Kuchli tomonlaringiz qaysilar?"
+      },
+      {
+        "speaker": "Алишер",
+        "ru": "Я быстро осваиваю новые технологии и умею спокойно работать в команде.",
+        "uz": "Men yangi texnologiyalarni tez o‘zlashtiraman va jamoada xotirjam ishlay olaman."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "У меня есть практический опыт работы с крупными проектами",
+        "stress": "У меня́ есть практи́ческий о́пыт рабо́ты с кру́пными прое́ктами",
+        "uz": "Menda yirik loyihalar bilan ishlashning amaliy tajribasi bor"
+      },
+      {
+        "ru": "С одной стороны, это быстрее, но с другой — дороже",
+        "stress": "С одно́й стороны́, э́то быстре́е, но с друго́й — доро́же",
+        "uz": "Bir tomondan bu tezroq, lekin boshqa tomondan — qimmatroq"
+      },
+      {
+        "ru": "Заранее благодарю вас за обратную связь",
+        "stress": "Зара́нее благодарю́ вас за обра́тную связь",
+        "uz": "Fikr-mulohazangiz uchun oldindan tashakkur bildiraman"
+      }
+    ]
+  }
+]
