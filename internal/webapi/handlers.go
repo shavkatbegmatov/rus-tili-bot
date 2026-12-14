@@ -16,6 +16,7 @@ import (
 	"rus_tili_bot/internal/db"
 	"rus_tili_bot/internal/srs"
 	"rus_tili_bot/internal/telegram"
+	"rus_tili_bot/internal/version"
 )
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
@@ -29,6 +30,13 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		"sqlite":     mode,
 		"ai_enabled": s.gemini.IsEnabled(),
 		"dev_mode":   s.devMode,
+		"version":    version.Commit,
+	})
+}
+
+func (s *Server) handleVersion(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{
+		"version": version.Commit,
 	})
 }
 

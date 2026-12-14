@@ -47,11 +47,16 @@ func TestAuthEnforcementAndMiniAppFlows(t *testing.T) {
 	devSrv := setupTestServer(t, true)
 	h := devSrv.Handler()
 
-	// Healthcheck.
+	// Healthcheck and version endpoint.
 	rec = httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("expected 200 on /healthz, got %d", rec.Code)
+	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte(`"version":"dev"`)) {
+		t.Fatalf("expected 200 and version on /healthz, got %d: %s", rec.Code, rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/version", nil))
+	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte(`"version":"dev"`)) {
+		t.Fatalf("expected 200 and version on /api/version, got %d: %s", rec.Code, rec.Body.String())
 	}
 
 	// Static Mini App HTML.

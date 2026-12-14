@@ -11,7 +11,8 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-RUN go build -trimpath -ldflags="-s -w" -o /out/rus-tili-bot ./cmd/bot
+ARG VERSION=dev
+RUN go build -trimpath -ldflags="-s -w -X rus_tili_bot/internal/version.Commit=${VERSION}" -o /out/rus-tili-bot ./cmd/bot
 
 FROM alpine:3.21
 

@@ -105,6 +105,7 @@ func (s *Server) buildMux() http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", s.handleHealth)
+	mux.HandleFunc("GET /api/version", s.handleVersion)
 	mux.HandleFunc("POST /telegram/webhook", s.handleTelegramWebhook)
 
 	// Authenticated Mini App API endpoints.
