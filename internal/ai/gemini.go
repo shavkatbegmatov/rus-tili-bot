@@ -18,6 +18,7 @@ import (
 const (
 	defaultGeminiBaseURL = "https://generativelanguage.googleapis.com"
 	fastFallbackModel    = "gemini-3.5-flash-lite"
+	fastTTSFallbackModel = "gemini-3.8-flash-lite-tts"
 )
 
 var (
@@ -260,47 +261,21 @@ func (c *Client) SynthesizeSpeech(ctx context.Context, text string) ([]byte, err
 		return nil, errors.New("empty tts text")
 	}
 
-	var part geminiPart
-	if strings.HasPrefix(strings.ToLower(c.ttsModel), "gemini-2.5") {
-		part = geminiPart{
-			Text: "Read aloud clearly in natural standard Russian at a comfortable pace for a language learner, with accurate word stress: " + cleanText,
+	resp, err := c.generateContent(ctx, c.ttsModel, buildTTSRequest(c.ttsModel, c.ttsVoice, cleanText))
+	if err != nil && isRetryableOrNotFound(err) && ctx.Err() == nil {
+		slog.Warn("gemini tts failed", "model", c.ttsModel, "err", err)
+		retryModel := c.ttsModel
+		if c.ttsModel != fastTTSFallbackModel {
+			retryModel = fastTTSFallbackModel
+		} else {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(400 * time.Millisecond):
+			}
 		}
-	} else {
-		// Gemini 3.8+ TTS treats text as a strict verbatim transcript; style lives in speechMetadata.
-		part = geminiPart{
-			Text: cleanText,
-			SpeechMetadata: &speechMetadata{
-				Style: "clear, warm standard Russian pronunciation at a comfortable pace for a language learner",
-			},
-		}
-	}
-
-	req := geminiRequest{
-		Contents: []geminiContent{
-			{
-				Role:  "user",
-				Parts: []geminiPart{part},
-			},
-		},
-		GenerationConfig: &genConfig{
-			ResponseModalities: []string{"AUDIO"},
-			SpeechConfig: &speechConfig{
-				VoiceConfig: voiceConfig{
-					PrebuiltVoiceConfig: prebuiltVoiceConfig{VoiceName: c.ttsVoice},
-				},
-			},
-		},
-	}
-
-	resp, err := c.generateContent(ctx, c.ttsModel, req)
-	if err != nil && isRetryable(err) && ctx.Err() == nil {
-		slog.Warn("gemini tts failed, retrying once", "model", c.ttsModel, "err", err)
-		select {
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		case <-time.After(400 * time.Millisecond):
-		}
-		resp, err = c.generateContent(ctx, c.ttsModel, req)
+		slog.Info("retrying gemini tts", "model", retryModel)
+		resp, err = c.generateContent(ctx, retryModel, buildTTSRequest(retryModel, c.ttsVoice, cleanText))
 	}
 	if err != nil {
 		return nil, err
@@ -317,6 +292,40 @@ func (c *Client) SynthesizeSpeech(ctx context.Context, text string) ([]byte, err
 		}
 	}
 	return nil, errors.New("no audio returned from gemini tts")
+}
+
+func buildTTSRequest(model, voice, cleanText string) geminiRequest {
+	var part geminiPart
+	if strings.HasPrefix(strings.ToLower(model), "gemini-2.5") {
+		part = geminiPart{
+			Text: "Read aloud clearly in natural standard Russian at a comfortable pace for a language learner, with accurate word stress: " + cleanText,
+		}
+	} else {
+		// Gemini 3.8+ TTS treats text as a strict verbatim transcript; style lives in speechMetadata.
+		part = geminiPart{
+			Text: cleanText,
+			SpeechMetadata: &speechMetadata{
+				Style: "clear, warm standard Russian pronunciation at a comfortable pace for a language learner",
+			},
+		}
+	}
+
+	return geminiRequest{
+		Contents: []geminiContent{
+			{
+				Role:  "user",
+				Parts: []geminiPart{part},
+			},
+		},
+		GenerationConfig: &genConfig{
+			ResponseModalities: []string{"AUDIO"},
+			SpeechConfig: &speechConfig{
+				VoiceConfig: voiceConfig{
+					PrebuiltVoiceConfig: prebuiltVoiceConfig{VoiceName: voice},
+				},
+			},
+		},
+	}
 }
 
 func (c *Client) generateContent(ctx context.Context, model string, payload geminiRequest) (geminiResponse, error) {
@@ -535,4 +544,30 @@ func extractText(resp geminiResponse) string {
 		}
 	}
 	return strings.Join(out, "\n")
+}
+
+// IsQuotaErr reports whether err is an HTTP 429 rate/quota exhaustion error.
+func IsQuotaErr(err error) bool {
+	var ae *apiError
+	if errors.As(err, &ae) {
+		return ae.statusCode == http.StatusTooManyRequests
+	}
+	return false
+}
+
+// FriendlyErrorUz returns a concise user-facing Uzbek error message without raw URLs or internal dumps.
+func FriendlyErrorUz(err error) string {
+	if err == nil {
+		return ""
+	}
+	if IsQuotaErr(err) {
+		return "Kunlik bepul AI limiti vaqtincha tugadi. Birozdan keyin qayta urinib ko‘ring."
+	}
+	if isTimeoutErr(err) {
+		return "AI serveri o‘z vaqtida javob bermadi. Qayta urinib ko‘ring."
+	}
+	if errors.Is(err, ErrDisabled) {
+		return "AI xizmati sozlanmagan."
+	}
+	return "AI xizmatida vaqtincha uzilish yuz berdi. Birozdan keyin qayta urinib ko‘ring."
 }

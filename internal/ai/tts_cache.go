@@ -6,19 +6,28 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 	"unicode/utf8"
 )
 
-const maxTTSRunes = 300
+const (
+	maxTTSRunes          = 300
+	geminiQuotaCooldown  = 15 * time.Minute
+)
 
 // TTSCache stores synthesized WAV audio on disk and deduplicates concurrent requests per phrase.
 type TTSCache struct {
 	dir    string
 	client *Client
+	local  LocalSynthesizer
+
+	cooldownMu          sync.Mutex
+	geminiCooldownUntil time.Time
 
 	mu       sync.Mutex
 	inFlight map[string]*inflightCall
@@ -43,12 +52,23 @@ func NewTTSCache(dataDir string, client *Client) (*TTSCache, error) {
 	}, nil
 }
 
-// IsEnabled reports whether Gemini TTS synthesis is available.
-func (tc *TTSCache) IsEnabled() bool {
-	return tc != nil && tc.client != nil && tc.client.IsEnabled()
+// SetLocalFallback configures a local zero-cost synthesizer (e.g., Piper) used when Gemini TTS is disabled, cooled down, or errors.
+func (tc *TTSCache) SetLocalFallback(local LocalSynthesizer) {
+	if tc == nil {
+		return
+	}
+	tc.local = local
 }
 
-// GetOrSynthesize returns cached WAV audio for text or synthesizes and persists it once.
+// IsEnabled reports whether either Gemini TTS or local fallback TTS synthesis is available.
+func (tc *TTSCache) IsEnabled() bool {
+	if tc == nil {
+		return false
+	}
+	return (tc.client != nil && tc.client.IsEnabled()) || (tc.local != nil && tc.local.IsEnabled())
+}
+
+// GetOrSynthesize returns cached WAV audio for text or synthesizes via Gemini TTS (with fallback to local Piper) and persists it.
 func (tc *TTSCache) GetOrSynthesize(ctx context.Context, text string) ([]byte, error) {
 	clean := strings.TrimSpace(text)
 	if clean == "" {
@@ -83,13 +103,7 @@ func (tc *TTSCache) GetOrSynthesize(ctx context.Context, text string) ([]byte, e
 	tc.inFlight[key] = call
 	tc.mu.Unlock()
 
-	wav, err := tc.client.SynthesizeSpeech(ctx, clean)
-	if err == nil && len(wav) > 44 {
-		tmpPath := cachePath + ".tmp"
-		if wErr := os.WriteFile(tmpPath, wav, 0o644); wErr == nil {
-			_ = os.Rename(tmpPath, cachePath)
-		}
-	}
+	wav, err := tc.synthesizeAndCache(ctx, clean, key, cachePath)
 
 	call.data = wav
 	call.err = err
@@ -100,6 +114,67 @@ func (tc *TTSCache) GetOrSynthesize(ctx context.Context, text string) ([]byte, e
 	tc.mu.Unlock()
 
 	return wav, err
+}
+
+func (tc *TTSCache) synthesizeAndCache(ctx context.Context, clean, key, cachePath string) ([]byte, error) {
+	var geminiErr error
+	if tc.client != nil && tc.client.IsEnabled() && !tc.inCooldown() {
+		wav, err := tc.client.SynthesizeSpeech(ctx, clean)
+		if err == nil && len(wav) > 44 {
+			writeCacheAtomic(cachePath, wav)
+			return wav, nil
+		}
+		geminiErr = err
+		if IsQuotaErr(err) {
+			tc.setCooldown(geminiQuotaCooldown)
+			slog.Warn("gemini tts quota exhausted, switching to local fallback", "cooldown_min", int(geminiQuotaCooldown.Minutes()))
+		} else if err != nil {
+			slog.Warn("gemini tts unavailable, checking local fallback", "err", err)
+		}
+	}
+
+	if tc.local != nil && tc.local.IsEnabled() {
+		localPath := filepath.Join(tc.dir, "local_"+cacheKey(clean, "piper", "ru")+".wav")
+		if cached, err := os.ReadFile(localPath); err == nil && len(cached) > 44 {
+			return cached, nil
+		}
+		wav, err := tc.local.SynthesizeWAV(ctx, clean)
+		if err == nil && len(wav) > 44 {
+			writeCacheAtomic(localPath, wav)
+			return wav, nil
+		}
+		if err != nil {
+			slog.Warn("local piper tts failed", "err", err)
+			if geminiErr != nil {
+				return nil, geminiErr
+			}
+			return nil, err
+		}
+	}
+
+	if geminiErr != nil {
+		return nil, geminiErr
+	}
+	return nil, ErrDisabled
+}
+
+func (tc *TTSCache) inCooldown() bool {
+	tc.cooldownMu.Lock()
+	defer tc.cooldownMu.Unlock()
+	return time.Now().Before(tc.geminiCooldownUntil)
+}
+
+func (tc *TTSCache) setCooldown(d time.Duration) {
+	tc.cooldownMu.Lock()
+	tc.geminiCooldownUntil = time.Now().Add(d)
+	tc.cooldownMu.Unlock()
+}
+
+func writeCacheAtomic(path string, wav []byte) {
+	tmpPath := path + ".tmp"
+	if err := os.WriteFile(tmpPath, wav, 0o644); err == nil {
+		_ = os.Rename(tmpPath, path)
+	}
 }
 
 func (tc *TTSCache) modelName() string {

@@ -158,7 +158,8 @@ func (r *Router) handleAICallback(ctx context.Context, cb *telegram.CallbackQuer
 		_ = r.tg.SendChatAction(ctx, chatID, "upload_voice")
 		wav, err := r.tts.GetOrSynthesize(ctx, d.Ru)
 		if err != nil {
-			_, _ = r.tg.SendMessage(ctx, chatID, "Audio xatosi: "+telegram.EscapeHTML(err.Error()), nil)
+			r.logger.Warn("drill tts failed", "err", err)
+			_, _ = r.tg.SendMessage(ctx, chatID, "Audio xatosi: "+telegram.EscapeHTML(ai.FriendlyErrorUz(err)), nil)
 			return
 		}
 		_ = r.tg.SendAudio(ctx, chatID, d.ID+".wav", wav, d.Ru, "🔊 <b>"+telegram.EscapeHTML(d.Stress)+"</b>")
@@ -178,7 +179,8 @@ func (r *Router) handleAICallback(ctx context.Context, cb *telegram.CallbackQuer
 		_ = r.tg.SendChatAction(ctx, chatID, "upload_voice")
 		wav, err := r.tts.GetOrSynthesize(ctx, extractRussianForTTS(txt))
 		if err != nil {
-			_, _ = r.tg.SendMessage(ctx, chatID, "TTS xatosi: "+telegram.EscapeHTML(err.Error()), nil)
+			r.logger.Warn("speak_last tts failed", "err", err)
+			_, _ = r.tg.SendMessage(ctx, chatID, "Audio xatosi: "+telegram.EscapeHTML(ai.FriendlyErrorUz(err)), nil)
 			return
 		}
 		_ = r.tg.SendAudio(ctx, chatID, "tutor_reply.wav", wav, "AI Repetitor", "")
@@ -211,7 +213,8 @@ func (r *Router) handleAITextMessage(ctx context.Context, user db.User, chatID i
 
 	reply, err := r.gemini.Chat(ctx, user.AIMode, user.Level, history, text)
 	if err != nil {
-		_, _ = r.tg.SendMessage(ctx, chatID, "Gemini javob bera olmadi: "+telegram.EscapeHTML(err.Error()), nil)
+		r.logger.Warn("gemini chat failed", "err", err)
+		_, _ = r.tg.SendMessage(ctx, chatID, telegram.EscapeHTML(ai.FriendlyErrorUz(err)), nil)
 		return
 	}
 
@@ -294,7 +297,8 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 
 	eval, err := r.gemini.EvaluatePronunciation(ctx, user.Level, targetPhrase, audioBytes, mimeType)
 	if err != nil {
-		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Talaffuzni tahlil qilishda xatolik: "+telegram.EscapeHTML(err.Error()), nil)
+		r.logger.Warn("gemini pronunciation eval failed", "err", err)
+		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, telegram.EscapeHTML(ai.FriendlyErrorUz(err)), nil)
 		return
 	}
 	_, _ = r.store.AddXPAndUpdateStreak(ctx, user.TelegramID, 15, 0, 0, time.Now())

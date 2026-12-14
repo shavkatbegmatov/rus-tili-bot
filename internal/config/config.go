@@ -24,6 +24,8 @@ type Config struct {
 	AIDailyLimit          int
 	WorkerCount           int
 	DevMode               bool
+	PiperBin              string
+	PiperModel            string
 }
 
 // Load reads .env (if present, without overriding existing OS environment variables) and parses Config.
@@ -50,6 +52,8 @@ func LoadFromEnv() (Config, error) {
 		AIDailyLimit:          getEnvInt("AI_DAILY_LIMIT", 40),
 		WorkerCount:           getEnvInt("WORKER_COUNT", 8),
 		DevMode:               getEnvBool("DEV_MODE", false),
+		PiperBin:              getEnvDefault("PIPER_BIN", "/app/piper/piper"),
+		PiperModel:            getEnvDefault("PIPER_MODEL", "/app/piper/ru_RU-irina-medium.onnx"),
 	}
 
 	if cfg.TelegramBotToken == "" && !cfg.DevMode {

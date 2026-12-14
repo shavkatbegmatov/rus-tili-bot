@@ -45,6 +45,9 @@ func main() {
 		logger.Error("init tts cache failed", "err", err)
 		os.Exit(1)
 	}
+	piperTTS := ai.NewPiperTTS(cfg.PiperBin, cfg.PiperModel)
+	ttsCache.SetLocalFallback(piperTTS)
+	logger.Info("tts initialized", "gemini_enabled", geminiClient.IsEnabled(), "piper_enabled", piperTTS.IsEnabled())
 
 	tgClient := telegram.NewClient(cfg.TelegramBotToken)
 	router := bot.NewRouter(

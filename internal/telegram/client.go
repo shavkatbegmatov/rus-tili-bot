@@ -100,9 +100,10 @@ func (c *Client) SetChatMenuButton(ctx context.Context, btn MenuButtonWebApp) er
 // SendMessage sends an HTML-formatted message with optional inline keyboard.
 func (c *Client) SendMessage(ctx context.Context, chatID int64, text string, markup *InlineKeyboardMarkup) (Message, error) {
 	payload := map[string]any{
-		"chat_id":    chatID,
-		"text":       truncateRunes(text, 4000),
-		"parse_mode": "HTML",
+		"chat_id":              chatID,
+		"text":                 truncateRunes(text, 4000),
+		"parse_mode":           "HTML",
+		"link_preview_options": map[string]bool{"is_disabled": true},
 	}
 	if markup != nil {
 		payload["reply_markup"] = markup
@@ -115,10 +116,11 @@ func (c *Client) SendMessage(ctx context.Context, chatID int64, text string, mar
 // EditMessageText updates an existing message's HTML text and optional inline keyboard.
 func (c *Client) EditMessageText(ctx context.Context, chatID, messageID int64, text string, markup *InlineKeyboardMarkup) error {
 	payload := map[string]any{
-		"chat_id":    chatID,
-		"message_id": messageID,
-		"text":       truncateRunes(text, 4000),
-		"parse_mode": "HTML",
+		"chat_id":              chatID,
+		"message_id":           messageID,
+		"text":                 truncateRunes(text, 4000),
+		"parse_mode":           "HTML",
+		"link_preview_options": map[string]bool{"is_disabled": true},
 	}
 	if markup != nil {
 		payload["reply_markup"] = markup

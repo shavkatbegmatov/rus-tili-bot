@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"rus_tili_bot/internal/ai"
 	"rus_tili_bot/internal/curriculum"
 	"rus_tili_bot/internal/db"
 	"rus_tili_bot/internal/telegram"
@@ -110,7 +111,8 @@ func (r *Router) handleLessonCallback(ctx context.Context, cb *telegram.Callback
 
 		wav, err := r.tts.GetOrSynthesize(ctx, phrase.Ru)
 		if err != nil {
-			_, _ = r.tg.SendMessage(ctx, chatID, "Audio yaratishda xatolik: "+telegram.EscapeHTML(err.Error()), nil)
+			r.logger.Warn("lesson tts failed", "lesson_id", lesson.ID, "err", err)
+			_, _ = r.tg.SendMessage(ctx, chatID, "Audio yaratishda xatolik: "+telegram.EscapeHTML(ai.FriendlyErrorUz(err)), nil)
 			return
 		}
 		caption := fmt.Sprintf("🔊 <b>%s</b>\n🇺🇿 %s", telegram.EscapeHTML(phrase.Stress), telegram.EscapeHTML(phrase.Uz))

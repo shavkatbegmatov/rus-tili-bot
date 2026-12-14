@@ -2,6 +2,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
@@ -230,5 +231,98 @@ func TestEvaluatePronunciationFallbackToFlash(t *testing.T) {
 	}
 	if !strings.Contains(eval, "9/10") {
 		t.Fatalf("unexpected eval: %q", eval)
+	}
+}
+
+type mockLocalTTS struct {
+	calls atomic.Int32
+}
+
+func (m *mockLocalTTS) IsEnabled() bool { return true }
+
+func (m *mockLocalTTS) SynthesizeWAV(_ context.Context, _ string) ([]byte, error) {
+	m.calls.Add(1)
+	return EnsureWAV(make([]byte, 80), "audio/pcm;rate=22050"), nil
+}
+
+func TestTTSFallbackChainAndQuotaCooldown(t *testing.T) {
+	// Case 1: 3.8-flash-tts 429 -> 3.8-flash-lite-tts 200
+	var sawLite atomic.Bool
+	srv1 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "3.8-flash-tts") {
+			w.WriteHeader(http.StatusTooManyRequests)
+			_, _ = w.Write([]byte(`{"error":{"code":429,"message":"quota exceeded https://aistudio.google.com/rate-limit"}}`))
+			return
+		}
+		if strings.Contains(r.URL.Path, "3.8-flash-lite-tts") {
+			sawLite.Store(true)
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"candidates": []any{
+					map[string]any{
+						"content": map[string]any{
+							"parts": []any{
+								map[string]any{
+									"inlineData": map[string]any{
+										"mimeType": "audio/pcm;rate=24000",
+										"data":     base64.StdEncoding.EncodeToString(make([]byte, 80)),
+									},
+								},
+							},
+						},
+					},
+				},
+			})
+			return
+		}
+	}))
+	defer srv1.Close()
+
+	c1 := NewClient("test-key", "gemini-3.5-flash-lite", "gemini-3.8-flash-tts", "Kore")
+	c1.SetBaseURL(srv1.URL)
+	wav, err := c1.SynthesizeSpeech(t.Context(), "привет")
+	if err != nil || !sawLite.Load() || string(wav[0:4]) != "RIFF" {
+		t.Fatalf("expected 3.8-flash-lite-tts fallback to succeed, sawLite=%v err=%v", sawLite.Load(), err)
+	}
+
+	// Case 2: Both Gemini TTS models return 429 -> TTSCache falls back to local Piper and activates cooldown.
+	var geminiHits atomic.Int32
+	srv2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		geminiHits.Add(1)
+		w.WriteHeader(http.StatusTooManyRequests)
+		_, _ = w.Write([]byte(`{"error":{"code":429,"message":"quota exceeded https://aistudio.google.com/rate-limit"}}`))
+	}))
+	defer srv2.Close()
+
+	c2 := NewClient("test-key", "gemini-3.5-flash-lite", "gemini-3.8-flash-tts", "Kore")
+	c2.SetBaseURL(srv2.URL)
+	cache, err := NewTTSCache(t.TempDir(), c2)
+	if err != nil {
+		t.Fatalf("NewTTSCache failed: %v", err)
+	}
+	local := &mockLocalTTS{}
+	cache.SetLocalFallback(local)
+
+	w1, err := cache.GetOrSynthesize(t.Context(), "вода")
+	if err != nil || string(w1[0:4]) != "RIFF" || local.calls.Load() != 1 {
+		t.Fatalf("expected local fallback on first 429, err=%v localCalls=%d", err, local.calls.Load())
+	}
+	hitsAfterFirst := geminiHits.Load()
+
+	// Second distinct word during cooldown must skip Gemini completely.
+	w2, err := cache.GetOrSynthesize(t.Context(), "хлеб")
+	if err != nil || string(w2[0:4]) != "RIFF" || local.calls.Load() != 2 {
+		t.Fatalf("expected local fallback on cooldown, err=%v localCalls=%d", err, local.calls.Load())
+	}
+	if geminiHits.Load() != hitsAfterFirst {
+		t.Fatalf("expected 0 Gemini calls during cooldown, hits went from %d to %d", hitsAfterFirst, geminiHits.Load())
+	}
+
+	// Verify stress mark stripping and clean Uzbek error without raw URLs.
+	if got := stripStressMarks("молоко́ и вода́"); got != "молоко и вода" {
+		t.Fatalf("stripStressMarks unexpected: %q", got)
+	}
+	friendly := FriendlyErrorUz(&apiError{statusCode: 429, msg: "code 429: https://aistudio.google.com/rate-limit"})
+	if strings.Contains(friendly, "http") {
+		t.Fatalf("FriendlyErrorUz must not leak URLs: %q", friendly)
 	}
 }
