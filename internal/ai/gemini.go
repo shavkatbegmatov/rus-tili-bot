@@ -15,7 +15,10 @@ import (
 	"time"
 )
 
-const defaultGeminiBaseURL = "https://generativelanguage.googleapis.com"
+const (
+	defaultGeminiBaseURL = "https://generativelanguage.googleapis.com"
+	fastFallbackModel    = "gemini-3.5-flash-lite"
+)
 
 var (
 	// ErrDisabled is returned when GEMINI_API_KEY is not configured.
@@ -41,7 +44,7 @@ type Client struct {
 // NewClient constructs a Gemini API client. Empty apiKey leaves the client disabled without error.
 func NewClient(apiKey, model, ttsModel, ttsVoice string) *Client {
 	if model == "" {
-		model = "gemini-2.5-flash"
+		model = fastFallbackModel
 	}
 	if ttsModel == "" {
 		ttsModel = "gemini-3.8-flash-tts"
@@ -368,20 +371,28 @@ func (e *apiError) Error() string {
 }
 
 func (c *Client) callWithFallback(ctx context.Context, op string, buildReq func(model string) geminiRequest) (geminiResponse, error) {
+	attemptCtx := ctx
+	var cancel context.CancelFunc
+	if c.model != fastFallbackModel {
+		attemptCtx, cancel = context.WithTimeout(ctx, 22*time.Second)
+	}
 	start := time.Now()
-	resp, err := c.generateContent(ctx, c.model, buildReq(c.model))
+	resp, err := c.generateContent(attemptCtx, c.model, buildReq(c.model))
+	if cancel != nil {
+		cancel()
+	}
 	if err == nil {
 		return resp, nil
 	}
 	slog.Warn("gemini call failed", "op", op, "model", c.model, "elapsed_ms", time.Since(start).Milliseconds(), "err", err)
 
-	if ctx.Err() != nil || !isRetryable(err) {
+	if ctx.Err() != nil || !isRetryableOrNotFound(err) {
 		return geminiResponse{}, err
 	}
 
 	retryModel := c.model
-	if c.model != "gemini-2.5-flash" && (op == "pronounce" || isTimeoutErr(err) || isStatusRetryable(err)) {
-		retryModel = "gemini-2.5-flash"
+	if c.model != fastFallbackModel && (op == "pronounce" || isTimeoutErr(err) || isStatusRetryable(err) || isNotFoundErr(err)) {
+		retryModel = fastFallbackModel
 	}
 
 	if retryModel == c.model {
@@ -421,6 +432,14 @@ func isStatusRetryable(err error) bool {
 	return false
 }
 
+func isNotFoundErr(err error) bool {
+	var ae *apiError
+	if errors.As(err, &ae) {
+		return ae.statusCode == http.StatusNotFound
+	}
+	return false
+}
+
 func isRetryable(err error) bool {
 	if isTimeoutErr(err) || isStatusRetryable(err) {
 		return true
@@ -431,6 +450,10 @@ func isRetryable(err error) bool {
 	}
 	// Network/transport failure before getting an API error response.
 	return true
+}
+
+func isRetryableOrNotFound(err error) bool {
+	return isRetryable(err) || isNotFoundErr(err)
 }
 
 func buildSystemPrompt(mode, userLevel string) string {
@@ -486,6 +509,9 @@ func fastThinkingConfig(model string) *thinkingConfig {
 	if strings.HasPrefix(m, "gemini-2.5") {
 		zero := 0
 		return &thinkingConfig{ThinkingBudget: &zero}
+	}
+	if strings.HasPrefix(m, "gemini-3") && strings.Contains(m, "flash-lite") {
+		return &thinkingConfig{ThinkingLevel: "MINIMAL"}
 	}
 	if strings.HasPrefix(m, "gemini-3") || strings.HasPrefix(m, "gemini-4") {
 		return &thinkingConfig{ThinkingLevel: "LOW"}

@@ -94,7 +94,7 @@ func TestGeminiClientAndTTSCache(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	client := NewClient("test-key", "gemini-2.5-flash", "gemini-3.8-flash-tts", "Kore")
+	client := NewClient("test-key", "gemini-3.5-flash-lite", "gemini-3.8-flash-tts", "Kore")
 	client.SetBaseURL(srv.URL)
 
 	reply, err := client.Chat(t.Context(), "chat", "A1", nil, "Привет")
@@ -150,9 +150,9 @@ func TestGeminiThinkingConfigAndThoughtFiltering(t *testing.T) {
 			if req.GenerationConfig.MaxOutputTokens != 2048 {
 				t.Fatalf("expected maxOutputTokens=2048, got %d", req.GenerationConfig.MaxOutputTokens)
 			}
-		} else if strings.Contains(r.URL.Path, "gemini-2.5-flash") {
-			if tc.ThinkingBudget == nil || *tc.ThinkingBudget != 0 || tc.ThinkingLevel != "" {
-				t.Fatalf("expected thinkingBudget=0 and empty level for gemini-2.5, got %+v", tc)
+		} else if strings.Contains(r.URL.Path, "gemini-3.5-flash-lite") {
+			if tc.ThinkingLevel != "MINIMAL" || tc.ThinkingBudget != nil {
+				t.Fatalf("expected thinkingLevel=MINIMAL and nil budget for 3.5-flash-lite, got %+v", tc)
 			}
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{
@@ -180,10 +180,10 @@ func TestGeminiThinkingConfigAndThoughtFiltering(t *testing.T) {
 		t.Fatalf("expected thought part skipped, got %q", reply)
 	}
 
-	c25 := NewClient("test-key", "gemini-2.5-flash", "gemini-3.8-flash-tts", "Kore")
-	c25.SetBaseURL(srv.URL)
-	if _, err := c25.Chat(t.Context(), "chat", "A1", nil, "Привет"); err != nil {
-		t.Fatalf("gemini-2.5 Chat failed: %v", err)
+	c35 := NewClient("test-key", "gemini-3.5-flash-lite", "gemini-3.8-flash-tts", "Kore")
+	c35.SetBaseURL(srv.URL)
+	if _, err := c35.Chat(t.Context(), "chat", "A1", nil, "Привет"); err != nil {
+		t.Fatalf("gemini-3.5-flash-lite Chat failed: %v", err)
 	}
 }
 
@@ -196,13 +196,13 @@ func TestEvaluatePronunciationFallbackToFlash(t *testing.T) {
 			_, _ = w.Write([]byte(`{"error":{"code":503,"message":"overloaded"}}`))
 			return
 		}
-		if strings.Contains(r.URL.Path, "gemini-2.5-flash") {
+		if strings.Contains(r.URL.Path, "gemini-3.5-flash-lite") {
 			sawFallback.Store(true)
 			raw, _ := io.ReadAll(r.Body)
 			var req geminiRequest
 			_ = json.Unmarshal(raw, &req)
-			if req.GenerationConfig == nil || req.GenerationConfig.ThinkingConfig == nil || req.GenerationConfig.ThinkingConfig.ThinkingBudget == nil || *req.GenerationConfig.ThinkingConfig.ThinkingBudget != 0 {
-				t.Fatalf("expected thinkingBudget=0 on fallback 2.5-flash")
+			if req.GenerationConfig == nil || req.GenerationConfig.ThinkingConfig == nil || req.GenerationConfig.ThinkingConfig.ThinkingLevel != "MINIMAL" {
+				t.Fatalf("expected thinkingLevel=MINIMAL on fallback 3.5-flash-lite")
 			}
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"candidates": []any{
