@@ -56,6 +56,9 @@ func (s *Server) handleGetMe(w http.ResponseWriter, r *http.Request, user db.Use
 	now := time.Now()
 	act, _ := s.store.GetTodayActivity(r.Context(), user.TelegramID, now)
 	completed, _ := s.store.ListCompletedLessons(r.Context(), user.TelegramID)
+	if completed == nil {
+		completed = []string{}
+	}
 	srsStats, _ := s.store.GetSRSStats(r.Context(), user.TelegramID, now)
 	rank, _ := s.store.GetUserRank(r.Context(), user.TelegramID)
 
@@ -109,6 +112,9 @@ func (s *Server) handleListLessons(w http.ResponseWriter, r *http.Request, user 
 	}
 
 	completed, _ := s.store.ListCompletedLessons(r.Context(), user.TelegramID)
+	if completed == nil {
+		completed = []string{}
+	}
 	done := make(map[string]bool, len(completed))
 	for _, id := range completed {
 		done[id] = true
@@ -148,6 +154,9 @@ func (s *Server) handleGetLesson(w http.ResponseWriter, r *http.Request, user db
 		return
 	}
 	completed, _ := s.store.ListCompletedLessons(r.Context(), user.TelegramID)
+	if completed == nil {
+		completed = []string{}
+	}
 	isDone := false
 	for _, cid := range completed {
 		if cid == id {
@@ -466,6 +475,9 @@ func (s *Server) handleLeaderboard(w http.ResponseWriter, r *http.Request, user 
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load leaderboard"})
 		return
 	}
+	if entries == nil {
+		entries = []db.LeaderboardEntry{}
+	}
 	rank, _ := s.store.GetUserRank(r.Context(), user.TelegramID)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"entries":   entries,
@@ -479,6 +491,9 @@ func (s *Server) handleGetAIHistory(w http.ResponseWriter, r *http.Request, user
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load history"})
 		return
+	}
+	if msgs == nil {
+		msgs = []db.AIMessage{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"mode":     mode,
@@ -556,6 +571,9 @@ func (s *Server) handleGetDrills(w http.ResponseWriter, r *http.Request, user db
 		drills = s.catalog.DrillsByLevel[level]
 	} else {
 		drills = s.catalog.PronunciationDrills
+	}
+	if drills == nil {
+		drills = []curriculum.PronunciationDrill{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"drills": drills})
 }

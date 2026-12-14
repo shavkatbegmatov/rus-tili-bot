@@ -127,7 +127,7 @@
     document.querySelectorAll(".nav-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.tab === tab);
     });
-    renderCurrentTab();
+    renderCurrentTab().catch((err) => showToast(err.message));
   }
 
   async function renderCurrentTab() {
@@ -143,8 +143,11 @@
     const el = document.getElementById("tab-home");
     if (!state.me) await loadMe();
     const { user, today, completed_lessons, total_lessons, srs_stats, ai_enabled, ai_remaining } = state.me;
+    const completedLessons = Array.isArray(completed_lessons) ? completed_lessons : [];
+    const todayStats = today || {};
+    const srsStats = srs_stats || { due_now: 0, mastered: 0 };
     const goal = user.daily_goal_xp || 50;
-    const pct = Math.min(100, Math.round(((today.xp_earned || 0) / goal) * 100));
+    const pct = Math.min(100, Math.round(((todayStats.xp_earned || 0) / goal) * 100));
 
     let lbHtml = "";
     try {
@@ -163,15 +166,15 @@
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div>
             <h2 class="card-title">Bugungi maqsad</h2>
-            <div class="muted">${today.xp_earned || 0} / ${goal} XP (${pct}%)</div>
+            <div class="muted">${todayStats.xp_earned || 0} / ${goal} XP (${pct}%)</div>
           </div>
           <span class="badge">${esc(user.level)} daraja</span>
         </div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
         <div class="grid-3" style="margin-top:12px;text-align:center">
-          <div><div style="font-weight:800;font-size:18px">${completed_lessons.length}/${total_lessons}</div><div class="muted">Darslar</div></div>
-          <div><div style="font-weight:800;font-size:18px">${srs_stats.due_now}</div><div class="muted">Navbatda so‘z</div></div>
-          <div><div style="font-weight:800;font-size:18px">${srs_stats.mastered}</div><div class="muted">Yodlangan</div></div>
+          <div><div style="font-weight:800;font-size:18px">${completedLessons.length}/${total_lessons}</div><div class="muted">Darslar</div></div>
+          <div><div style="font-weight:800;font-size:18px">${srsStats.due_now}</div><div class="muted">Navbatda so‘z</div></div>
+          <div><div style="font-weight:800;font-size:18px">${srsStats.mastered}</div><div class="muted">Yodlangan</div></div>
         </div>
       </div>
 
@@ -238,11 +241,11 @@
           <div class="muted" style="margin-bottom:8px">${esc(lesson.title_ru)}</div>
           <p style="margin:0;font-size:14px">${esc(lesson.summary_uz)}</p>
         </div>
-        ${lesson.grammar_sections.map((sec) => `
+        ${(lesson.grammar_sections || []).map((sec) => `
           <div class="card">
             <h3 class="card-title">${esc(sec.heading)}</h3>
             <p style="margin:0 0 8px;font-size:14px">${esc(sec.explanation_uz)}</p>
-            ${sec.examples.map((ex) => `
+            ${(sec.examples || []).map((ex) => `
               <div class="example-box">
                 <div>
                   <div style="font-weight:700">${esc(ex.stress)} <span class="muted">[${esc(ex.phonetic)}]</span></div>
@@ -255,7 +258,7 @@
         `).join("")}
         <div class="card">
           <h3 class="card-title">💬 Dialog</h3>
-          ${lesson.dialogue.map((d) => `
+          ${(lesson.dialogue || []).map((d) => `
             <div class="example-box">
               <div>
                 <div><b>${esc(d.speaker)}:</b> ${esc(d.ru)}</div>
@@ -516,7 +519,7 @@
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
         <p style="margin:10px 0 4px">${esc(q.prompt_uz)}</p>
         <h3 style="margin:4px 0 14px;font-size:18px">${esc(q.prompt_ru)}</h3>
-        ${q.options.map((opt, idx) => `
+        ${(q.options || []).map((opt, idx) => `
           <button class="btn option-btn ${curAnswer === idx ? "selected" : ""}" data-opt="${idx}">${esc(opt)}</button>
         `).join("")}
         <div class="grid-2" style="margin-top:8px">

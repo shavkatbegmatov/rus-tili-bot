@@ -61,11 +61,24 @@ func TestAuthEnforcementAndMiniAppFlows(t *testing.T) {
 		t.Fatalf("expected Mini App HTML on /, got %d", rec.Code)
 	}
 
-	// /api/v1/me
+	// /api/v1/me for brand-new user must return [] (not null) for completed_lessons
 	rec = httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/me", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("expected 200 on /api/v1/me, got %d", rec.Code)
+	}
+	if !bytes.Contains(rec.Body.Bytes(), []byte(`"completed_lessons":[]`)) {
+		t.Fatalf("expected empty completed_lessons array [], got: %s", rec.Body.String())
+	}
+
+	// /api/v1/ai/history for new user must return [] (not null) for messages
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/ai/history?mode=chat", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on /api/v1/ai/history, got %d", rec.Code)
+	}
+	if !bytes.Contains(rec.Body.Bytes(), []byte(`"messages":[]`)) {
+		t.Fatalf("expected empty messages array [], got: %s", rec.Body.String())
 	}
 
 	// Complete lesson a1_01

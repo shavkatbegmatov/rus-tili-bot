@@ -68,7 +68,7 @@ func (s *Store) ListAIMessages(ctx context.Context, telegramID int64, mode strin
 	}
 	defer rows.Close()
 
-	var out []AIMessage
+	out := make([]AIMessage, 0)
 	for rows.Next() {
 		var m AIMessage
 		if err := rows.Scan(&m.ID, &m.Role, &m.Content, &m.CreatedAt); err != nil {

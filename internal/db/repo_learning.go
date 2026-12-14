@@ -81,7 +81,7 @@ func (s *Store) ListCompletedLessons(ctx context.Context, telegramID int64) ([]s
 	}
 	defer rows.Close()
 
-	var out []string
+	out := make([]string, 0)
 	for rows.Next() {
 		var id string
 		if err := rows.Scan(&id); err != nil {
@@ -143,7 +143,7 @@ func (s *Store) GetDueCards(ctx context.Context, telegramID int64, now time.Time
 	}
 	defer rows.Close()
 
-	var out []SRSCardRecord
+	out := make([]SRSCardRecord, 0)
 	for rows.Next() {
 		var c SRSCardRecord
 		var last sql.NullTime
@@ -274,7 +274,7 @@ func (s *Store) GetRecentQuizAttempts(ctx context.Context, telegramID int64, lim
 	}
 	defer rows.Close()
 
-	var out []QuizAttempt
+	out := make([]QuizAttempt, 0)
 	for rows.Next() {
 		var a QuizAttempt
 		if err := rows.Scan(&a.ID, &a.QuizType, &a.Score, &a.Total, &a.XPEarned, &a.CreatedAt); err != nil {

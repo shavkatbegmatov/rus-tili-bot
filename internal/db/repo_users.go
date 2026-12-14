@@ -217,7 +217,7 @@ func (s *Store) GetLeaderboard(ctx context.Context, limit int) ([]LeaderboardEnt
 	}
 	defer rows.Close()
 
-	var out []LeaderboardEntry
+	out := make([]LeaderboardEntry, 0)
 	rank := 1
 	for rows.Next() {
 		var e LeaderboardEntry
