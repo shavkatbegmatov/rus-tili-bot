@@ -58,7 +58,7 @@ func (tc *TTSCache) GetOrSynthesize(ctx context.Context, text string) ([]byte, e
 		clean = string([]rune(clean)[:maxTTSRunes])
 	}
 
-	key := cacheKey(clean, tc.voiceName())
+	key := cacheKey(clean, tc.modelName(), tc.voiceName())
 	cachePath := filepath.Join(tc.dir, key+".wav")
 
 	if cached, err := os.ReadFile(cachePath); err == nil && len(cached) > 44 {
@@ -102,6 +102,13 @@ func (tc *TTSCache) GetOrSynthesize(ctx context.Context, text string) ([]byte, e
 	return wav, err
 }
 
+func (tc *TTSCache) modelName() string {
+	if tc.client == nil || tc.client.ttsModel == "" {
+		return "gemini-3.8-flash-tts"
+	}
+	return tc.client.ttsModel
+}
+
 func (tc *TTSCache) voiceName() string {
 	if tc.client == nil {
 		return "Kore"
@@ -109,7 +116,7 @@ func (tc *TTSCache) voiceName() string {
 	return tc.client.ttsVoice
 }
 
-func cacheKey(text, voice string) string {
-	sum := sha256.Sum256([]byte(voice + "|" + text))
+func cacheKey(text, model, voice string) string {
+	sum := sha256.Sum256([]byte(model + "|" + voice + "|" + text))
 	return hex.EncodeToString(sum[:])
 }

@@ -45,7 +45,7 @@ func LoadFromEnv() (Config, error) {
 		DataDir:               getEnvDefault("DATA_DIR", "./data"),
 		GeminiAPIKey:          strings.TrimSpace(os.Getenv("GEMINI_API_KEY")),
 		GeminiModel:           getEnvDefault("GEMINI_MODEL", "gemini-2.5-flash"),
-		GeminiTTSModel:        getEnvDefault("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts"),
+		GeminiTTSModel:        getEnvDefault("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"),
 		GeminiTTSVoice:        getEnvDefault("GEMINI_TTS_VOICE", "Kore"),
 		AIDailyLimit:          getEnvInt("AI_DAILY_LIMIT", 40),
 		WorkerCount:           getEnvInt("WORKER_COUNT", 8),

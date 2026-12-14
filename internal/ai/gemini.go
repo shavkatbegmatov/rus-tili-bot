@@ -42,7 +42,7 @@ func NewClient(apiKey, model, ttsModel, ttsVoice string) *Client {
 		model = "gemini-2.5-flash"
 	}
 	if ttsModel == "" {
-		ttsModel = "gemini-2.5-flash-preview-tts"
+		ttsModel = "gemini-3.8-flash-tts"
 	}
 	if ttsVoice == "" {
 		ttsVoice = "Kore"
@@ -79,8 +79,14 @@ type geminiContent struct {
 }
 
 type geminiPart struct {
-	Text       string      `json:"text,omitempty"`
-	InlineData *inlineData `json:"inlineData,omitempty"`
+	Text           string          `json:"text,omitempty"`
+	InlineData     *inlineData     `json:"inlineData,omitempty"`
+	SpeechMetadata *speechMetadata `json:"speechMetadata,omitempty"`
+}
+
+type speechMetadata struct {
+	Speaker string `json:"speaker,omitempty"`
+	Style   string `json:"style,omitempty"`
 }
 
 type inlineData struct {
@@ -235,13 +241,26 @@ func (c *Client) SynthesizeSpeech(ctx context.Context, text string) ([]byte, err
 		return nil, errors.New("empty tts text")
 	}
 
+	var part geminiPart
+	if strings.HasPrefix(strings.ToLower(c.ttsModel), "gemini-2.5") {
+		part = geminiPart{
+			Text: "Read aloud clearly in natural standard Russian at a comfortable pace for a language learner, with accurate word stress: " + cleanText,
+		}
+	} else {
+		// Gemini 3.8+ TTS treats text as a strict verbatim transcript; style lives in speechMetadata.
+		part = geminiPart{
+			Text: cleanText,
+			SpeechMetadata: &speechMetadata{
+				Style: "clear, warm standard Russian pronunciation at a comfortable pace for a language learner",
+			},
+		}
+	}
+
 	req := geminiRequest{
 		Contents: []geminiContent{
 			{
-				Role: "user",
-				Parts: []geminiPart{{
-					Text: "Read aloud clearly in natural standard Russian at a comfortable pace for a language learner, with accurate word stress: " + cleanText,
-				}},
+				Role:  "user",
+				Parts: []geminiPart{part},
 			},
 		},
 		GenerationConfig: &genConfig{

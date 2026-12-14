@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -44,6 +45,24 @@ func TestGeminiClientAndTTSCache(t *testing.T) {
 		}
 		if strings.Contains(r.URL.Path, "tts") {
 			ttsCalls.Add(1)
+			rawBody, _ := io.ReadAll(r.Body)
+			var reqBody geminiRequest
+			if err := json.Unmarshal(rawBody, &reqBody); err != nil {
+				t.Fatalf("decode tts request: %v", err)
+			}
+			part := reqBody.Contents[0].Parts[0]
+			if strings.Contains(r.URL.Path, "3.8") {
+				if part.Text != "молоко" {
+					t.Fatalf("expected verbatim text 'молоко' for 3.8 TTS, got %q", part.Text)
+				}
+				if part.SpeechMetadata == nil || part.SpeechMetadata.Style == "" {
+					t.Fatalf("expected non-empty speechMetadata.style for 3.8 TTS")
+				}
+			} else if strings.Contains(r.URL.Path, "2.5") {
+				if part.SpeechMetadata != nil || !strings.Contains(part.Text, "молоко") {
+					t.Fatalf("unexpected 2.5 TTS payload: %+v", part)
+				}
+			}
 			resp := map[string]any{
 				"candidates": []any{
 					map[string]any{
@@ -75,7 +94,7 @@ func TestGeminiClientAndTTSCache(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	client := NewClient("test-key", "gemini-2.5-flash", "gemini-2.5-flash-preview-tts", "Kore")
+	client := NewClient("test-key", "gemini-2.5-flash", "gemini-3.8-flash-tts", "Kore")
 	client.SetBaseURL(srv.URL)
 
 	reply, err := client.Chat(t.Context(), "chat", "A1", nil, "Привет")
@@ -103,5 +122,12 @@ func TestGeminiClientAndTTSCache(t *testing.T) {
 	}
 	if ttsCalls.Load() != 1 {
 		t.Fatalf("expected TTS disk cache hit (1 upstream call), got %d", ttsCalls.Load())
+	}
+
+	// Legacy 2.5 model compatibility check.
+	legacyClient := NewClient("test-key", "gemini-2.5-flash", "gemini-2.5-flash-preview-tts", "Kore")
+	legacyClient.SetBaseURL(srv.URL)
+	if wav, err := legacyClient.SynthesizeSpeech(t.Context(), "молоко"); err != nil || string(wav[0:4]) != "RIFF" {
+		t.Fatalf("legacy 2.5 TTS call failed: %v", err)
 	}
 }
