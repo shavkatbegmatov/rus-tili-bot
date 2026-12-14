@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rus Tili Akademiyasi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-flag">🇷🇺</span>
+        <div>
+          <div class="brand-title">Rus Tili</div>
+          <div id="userSubtitle" class="brand-sub">Yuklanmoqda...</div>
+        </div>
+      </div>
+      <div class="stats-pills">
+        <span id="pillLevel" class="pill pill-level">A1</span>
+        <span id="pillStreak" class="pill pill-streak">🔥 0</span>
+        <span id="pillXP" class="pill pill-xp">⭐ 0</span>
+      </div>
+    </header>
+
+    <main id="mainContent" class="main-content">
+      <!-- Bosh sahifa -->
+      <section id="tab-home" class="tab-panel active"></section>
+      <!-- Darslar -->
+      <section id="tab-lessons" class="tab-panel"></section>
+      <!-- Lug'at (SRS) -->
+      <section id="tab-srs" class="tab-panel"></section>
+      <!-- Testlar -->
+      <section id="tab-quiz" class="tab-panel"></section>
+      <!-- AI & Talaffuz -->
+      <section id="tab-ai" class="tab-panel"></section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Asosiy menyu">
+      <button class="nav-btn active" data-tab="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Asosiy</span>
+      </button>
+      <button class="nav-btn" data-tab="lessons">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">Darslar</span>
+      </button>
+      <button class="nav-btn" data-tab="srs">
+        <span class="nav-icon">🃏</span>
+        <span class="nav-label">Lug‘at</span>
+      </button>
+      <button class="nav-btn" data-tab="quiz">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">Test</span>
+      </button>
+      <button class="nav-btn" data-tab="ai">
+        <span class="nav-icon">🤖</span>
+        <span class="nav-label">AI</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

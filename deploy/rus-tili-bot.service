@@ -1,0 +1,23 @@
+[Unit]
+Description=Rus Tili O'rgatuvchi Telegram Bot + Mini App
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rusbot
+Group=rusbot
+WorkingDirectory=/opt/rus-tili-bot
+ExecStart=/opt/rus-tili-bot/rus-tili-bot-linux-amd64
+EnvironmentFile=/opt/rus-tili-bot/.env
+Environment=GOMEMLIMIT=96MiB
+MemoryMax=128M
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/rus-tili-bot/data
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,665 @@
+package webapi
+
+import (
+	"crypto/subtle"
+	"encoding/json"
+	"errors"
+	"io"
+	"math/rand"
+	"net/http"
+	"strings"
+	"time"
+
+	"rus_tili_bot/internal/ai"
+	"rus_tili_bot/internal/bot"
+	"rus_tili_bot/internal/curriculum"
+	"rus_tili_bot/internal/db"
+	"rus_tili_bot/internal/srs"
+	"rus_tili_bot/internal/telegram"
+)
+
+func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	mode, err := s.store.JournalMode(r.Context())
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"status": "error", "error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"status":     "ok",
+		"sqlite":     mode,
+		"ai_enabled": s.gemini.IsEnabled(),
+		"dev_mode":   s.devMode,
+	})
+}
+
+func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
+	if s.webhookSecret != "" {
+		got := r.Header.Get("X-Telegram-Bot-Api-Secret-Token")
+		if subtle.ConstantTimeCompare([]byte(got), []byte(s.webhookSecret)) != 1 {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "forbidden"})
+			return
+		}
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+	var upd telegram.Update
+	if err := json.NewDecoder(r.Body).Decode(&upd); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid update json"})
+		return
+	}
+	if s.router != nil {
+		s.router.Enqueue(upd)
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (s *Server) handleGetMe(w http.ResponseWriter, r *http.Request, user db.User) {
+	now := time.Now()
+	act, _ := s.store.GetTodayActivity(r.Context(), user.TelegramID, now)
+	completed, _ := s.store.ListCompletedLessons(r.Context(), user.TelegramID)
+	srsStats, _ := s.store.GetSRSStats(r.Context(), user.TelegramID, now)
+	rank, _ := s.store.GetUserRank(r.Context(), user.TelegramID)
+
+	aiRem := s.aiDailyLimit - act.AIRequests
+	if aiRem < 0 {
+		aiRem = 0
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"user":              user,
+		"today":             act,
+		"completed_lessons": completed,
+		"total_lessons":     len(s.catalog.AllLessons),
+		"total_vocab":       len(s.catalog.AllVocab),
+		"srs_stats":         srsStats,
+		"rank":              rank,
+		"ai_enabled":        s.gemini.IsEnabled(),
+		"ai_daily_limit":    s.aiDailyLimit,
+		"ai_remaining":      aiRem,
+	})
+}
+
+func (s *Server) handleSetLevel(w http.ResponseWriter, r *http.Request, user db.User) {
+	var body struct {
+		Level string `json:"level"`
+	}
+	if err := decodeJSON(w, r, &body, 4096); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	lvl := strings.ToUpper(strings.TrimSpace(body.Level))
+	if lvl != "A1" && lvl != "A2" && lvl != "B1" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "level must be A1, A2, or B1"})
+		return
+	}
+	if err := s.store.SetUserLevel(r.Context(), user.TelegramID, lvl, false); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to update level"})
+		return
+	}
+	user.Level = lvl
+	writeJSON(w, http.StatusOK, map[string]any{"user": user})
+}
+
+func (s *Server) handleListLessons(w http.ResponseWriter, r *http.Request, user db.User) {
+	level := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("level")))
+	var list []curriculum.Lesson
+	if level == "A1" || level == "A2" || level == "B1" {
+		list = s.catalog.LessonsByLevel[level]
+	} else {
+		list = s.catalog.AllLessons
+	}
+
+	completed, _ := s.store.ListCompletedLessons(r.Context(), user.TelegramID)
+	done := make(map[string]bool, len(completed))
+	for _, id := range completed {
+		done[id] = true
+	}
+
+	type lessonSummary struct {
+		ID        string `json:"id"`
+		Level     string `json:"level"`
+		Order     int    `json:"order"`
+		TitleUz   string `json:"title_uz"`
+		TitleRu   string `json:"title_ru"`
+		SummaryUz string `json:"summary_uz"`
+		XPReward  int    `json:"xp_reward"`
+		Completed bool   `json:"completed"`
+	}
+	out := make([]lessonSummary, 0, len(list))
+	for _, l := range list {
+		out = append(out, lessonSummary{
+			ID:        l.ID,
+			Level:     l.Level,
+			Order:     l.Order,
+			TitleUz:   l.TitleUz,
+			TitleRu:   l.TitleRu,
+			SummaryUz: l.SummaryUz,
+			XPReward:  l.XPReward,
+			Completed: done[l.ID],
+		})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"lessons": out})
+}
+
+func (s *Server) handleGetLesson(w http.ResponseWriter, r *http.Request, user db.User) {
+	id := r.PathValue("id")
+	lesson, ok := s.catalog.LessonByID[id]
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "lesson not found"})
+		return
+	}
+	completed, _ := s.store.ListCompletedLessons(r.Context(), user.TelegramID)
+	isDone := false
+	for _, cid := range completed {
+		if cid == id {
+			isDone = true
+			break
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"lesson":    lesson,
+		"completed": isDone,
+	})
+}
+
+func (s *Server) handleCompleteLesson(w http.ResponseWriter, r *http.Request, user db.User) {
+	id := r.PathValue("id")
+	lesson, ok := s.catalog.LessonByID[id]
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "lesson not found"})
+		return
+	}
+	newly, updatedUser, err := s.store.CompleteLesson(r.Context(), user.TelegramID, lesson.ID, lesson.XPReward, time.Now())
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to save lesson"})
+		return
+	}
+	xpAwarded := 0
+	if newly {
+		xpAwarded = lesson.XPReward
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"newly_completed": newly,
+		"xp_awarded":      xpAwarded,
+		"user":            updatedUser,
+	})
+}
+
+func (s *Server) handleSRSDue(w http.ResponseWriter, r *http.Request, user db.User) {
+	now := time.Now()
+	level := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("level")))
+	if level != "A1" && level != "A2" && level != "B1" {
+		level = user.Level
+	}
+
+	due, err := s.store.GetDueCards(r.Context(), user.TelegramID, now, 20)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load due cards"})
+		return
+	}
+	if len(due) == 0 {
+		added, _ := s.store.EnrollWords(r.Context(), user.TelegramID, s.catalog.VocabIDsForLevel(level), 10, now)
+		if added > 0 {
+			due, _ = s.store.GetDueCards(r.Context(), user.TelegramID, now, 20)
+		}
+	}
+
+	type dueCardDTO struct {
+		Word      curriculum.VocabWord `json:"word"`
+		Intervals map[string]string    `json:"intervals"`
+	}
+	cards := make([]dueCardDTO, 0, len(due))
+	for _, c := range due {
+		word, ok := s.catalog.VocabByID[c.WordID]
+		if !ok {
+			continue
+		}
+		if r.URL.Query().Get("level") != "" && word.Level != level {
+			continue
+		}
+		state := srs.CardState{
+			Repetitions:  c.Repetitions,
+			IntervalDays: c.IntervalDays,
+			EaseFactor:   c.EaseFactor,
+			Lapses:       c.Lapses,
+			NextReviewAt: c.NextReviewAt,
+		}
+		cards = append(cards, dueCardDTO{
+			Word: word,
+			Intervals: map[string]string{
+				"1": srs.FormatIntervalUz(srs.RatingAgain, state, now),
+				"2": srs.FormatIntervalUz(srs.RatingHard, state, now),
+				"3": srs.FormatIntervalUz(srs.RatingGood, state, now),
+				"4": srs.FormatIntervalUz(srs.RatingEasy, state, now),
+			},
+		})
+	}
+	stats, _ := s.store.GetSRSStats(r.Context(), user.TelegramID, now)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"cards": cards,
+		"stats": stats,
+	})
+}
+
+func (s *Server) handleSRSEnroll(w http.ResponseWriter, r *http.Request, user db.User) {
+	var body struct {
+		Level string `json:"level"`
+	}
+	_ = decodeJSON(w, r, &body, 4096)
+	level := strings.ToUpper(strings.TrimSpace(body.Level))
+	if level != "A1" && level != "A2" && level != "B1" {
+		level = user.Level
+	}
+	now := time.Now()
+	added, err := s.store.EnrollWords(r.Context(), user.TelegramID, s.catalog.VocabIDsForLevel(level), 10, now)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "enroll failed"})
+		return
+	}
+	if added == 0 {
+		added, _ = s.store.EnrollWords(r.Context(), user.TelegramID, s.catalog.VocabIDsForLevel("ALL"), 10, now)
+	}
+	stats, _ := s.store.GetSRSStats(r.Context(), user.TelegramID, now)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"added": added,
+		"stats": stats,
+	})
+}
+
+func (s *Server) handleSRSReview(w http.ResponseWriter, r *http.Request, user db.User) {
+	var body struct {
+		WordID string `json:"word_id"`
+		Rating int    `json:"rating"`
+	}
+	if err := decodeJSON(w, r, &body, 4096); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	if body.Rating < 1 || body.Rating > 4 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "rating must be 1..4"})
+		return
+	}
+	if _, ok := s.catalog.VocabByID[body.WordID]; !ok {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "word not found"})
+		return
+	}
+
+	now := time.Now()
+	card, err := s.store.GetSRSCard(r.Context(), user.TelegramID, body.WordID)
+	if err != nil {
+		if db.IsNotFound(err) {
+			card = db.SRSCardRecord{
+				TelegramID:   user.TelegramID,
+				WordID:       body.WordID,
+				EaseFactor:   2.5,
+				NextReviewAt: now,
+			}
+		} else {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load card"})
+			return
+		}
+	}
+
+	next := srs.Review(srs.CardState{
+		Repetitions:  card.Repetitions,
+		IntervalDays: card.IntervalDays,
+		EaseFactor:   card.EaseFactor,
+		Lapses:       card.Lapses,
+		NextReviewAt: card.NextReviewAt,
+	}, body.Rating, now)
+
+	card.Repetitions = next.Repetitions
+	card.IntervalDays = next.IntervalDays
+	card.EaseFactor = next.EaseFactor
+	card.Lapses = next.Lapses
+	card.NextReviewAt = next.NextReviewAt
+
+	updatedUser, err := s.store.SaveSRSCard(r.Context(), card, 5, now)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to save review"})
+		return
+	}
+	stats, _ := s.store.GetSRSStats(r.Context(), user.TelegramID, now)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"xp_awarded": 5,
+		"user":       updatedUser,
+		"stats":      stats,
+	})
+}
+
+type publicQuizQuestion struct {
+	ID       string   `json:"id"`
+	Level    string   `json:"level"`
+	PromptUz string   `json:"prompt_uz"`
+	PromptRu string   `json:"prompt_ru"`
+	Options  []string `json:"options"`
+}
+
+func toPublicQuestions(qs []curriculum.QuizQuestion) []publicQuizQuestion {
+	out := make([]publicQuizQuestion, 0, len(qs))
+	for _, q := range qs {
+		out = append(out, publicQuizQuestion{
+			ID:       q.ID,
+			Level:    q.Level,
+			PromptUz: q.PromptUz,
+			PromptRu: q.PromptRu,
+			Options:  q.Options,
+		})
+	}
+	return out
+}
+
+func (s *Server) handleGetPlacement(w http.ResponseWriter, r *http.Request, _ db.User) {
+	writeJSON(w, http.StatusOK, map[string]any{
+		"questions": toPublicQuestions(s.catalog.PlacementQuestions),
+	})
+}
+
+func (s *Server) handleGetDailyQuiz(w http.ResponseWriter, r *http.Request, user db.User) {
+	level := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("level")))
+	if level != "A1" && level != "A2" && level != "B1" {
+		level = user.Level
+	}
+	pool := append([]curriculum.QuizQuestion(nil), s.catalog.QuizzesByLevel[level]...)
+	if len(pool) < 5 {
+		pool = append([]curriculum.QuizQuestion(nil), s.catalog.AllQuizzes...)
+	}
+	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+	rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	if len(pool) > 5 {
+		pool = pool[:5]
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"level":     level,
+		"questions": toPublicQuestions(pool),
+	})
+}
+
+type quizSubmission struct {
+	Answers []struct {
+		QuestionID    string `json:"question_id"`
+		SelectedIndex int    `json:"selected_index"`
+	} `json:"answers"`
+}
+
+func (s *Server) handleSubmitPlacement(w http.ResponseWriter, r *http.Request, user db.User) {
+	s.gradeQuizSubmission(w, r, user, "placement")
+}
+
+func (s *Server) handleSubmitDailyQuiz(w http.ResponseWriter, r *http.Request, user db.User) {
+	s.gradeQuizSubmission(w, r, user, "daily")
+}
+
+func (s *Server) gradeQuizSubmission(w http.ResponseWriter, r *http.Request, user db.User, quizType string) {
+	var sub quizSubmission
+	if err := decodeJSON(w, r, &sub, 32768); err != nil || len(sub.Answers) == 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "answers required"})
+		return
+	}
+
+	type gradedItem struct {
+		QuestionID    string `json:"question_id"`
+		Correct       bool   `json:"correct"`
+		SelectedIndex int    `json:"selected_index"`
+		CorrectIndex  int    `json:"correct_index"`
+		ExplanationUz string `json:"explanation_uz"`
+	}
+
+	score := 0
+	total := 0
+	results := make([]gradedItem, 0, len(sub.Answers))
+	for _, a := range sub.Answers {
+		q, ok := s.catalog.QuizByID[a.QuestionID]
+		if !ok {
+			continue
+		}
+		total++
+		isCorrect := a.SelectedIndex == q.CorrectIndex
+		if isCorrect {
+			score++
+		}
+		results = append(results, gradedItem{
+			QuestionID:    q.ID,
+			Correct:       isCorrect,
+			SelectedIndex: a.SelectedIndex,
+			CorrectIndex:  q.CorrectIndex,
+			ExplanationUz: q.ExplanationUz,
+		})
+	}
+	if total == 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no valid questions submitted"})
+		return
+	}
+
+	xpEarned := score*10 + 15
+	if quizType == "placement" {
+		xpEarned = 30 + score*5
+	}
+
+	updatedUser, err := s.store.RecordQuizAttempt(r.Context(), user.TelegramID, quizType, score, total, xpEarned, time.Now())
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to record quiz"})
+		return
+	}
+
+	newLevel := updatedUser.Level
+	if quizType == "placement" {
+		newLevel = bot.ComputePlacementLevel(score, total)
+		_ = s.store.SetUserLevel(r.Context(), user.TelegramID, newLevel, true)
+		updatedUser.Level = newLevel
+		updatedUser.PlacementDone = true
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"quiz_type":  quizType,
+		"score":      score,
+		"total":      total,
+		"xp_awarded": xpEarned,
+		"new_level":  newLevel,
+		"results":    results,
+		"user":       updatedUser,
+	})
+}
+
+func (s *Server) handleLeaderboard(w http.ResponseWriter, r *http.Request, user db.User) {
+	entries, err := s.store.GetLeaderboard(r.Context(), 20)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load leaderboard"})
+		return
+	}
+	rank, _ := s.store.GetUserRank(r.Context(), user.TelegramID)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"entries":   entries,
+		"your_rank": rank,
+	})
+}
+
+func (s *Server) handleGetAIHistory(w http.ResponseWriter, r *http.Request, user db.User) {
+	mode := normalizeAIMode(r.URL.Query().Get("mode"))
+	msgs, err := s.store.ListAIMessages(r.Context(), user.TelegramID, mode, 16)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load history"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"mode":     mode,
+		"messages": msgs,
+	})
+}
+
+func (s *Server) handleClearAIHistory(w http.ResponseWriter, r *http.Request, user db.User) {
+	mode := normalizeAIMode(r.URL.Query().Get("mode"))
+	if err := s.store.ClearAIMessages(r.Context(), user.TelegramID, mode); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to clear history"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (s *Server) handleAIChat(w http.ResponseWriter, r *http.Request, user db.User) {
+	if !s.gemini.IsEnabled() {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "AI Repetitor uchun GEMINI_API_KEY sozlanmagan"})
+		return
+	}
+	var body struct {
+		Mode    string `json:"mode"`
+		Message string `json:"message"`
+	}
+	if err := decodeJSON(w, r, &body, 16384); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	msg := strings.TrimSpace(body.Message)
+	if msg == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "message is required"})
+		return
+	}
+	mode := normalizeAIMode(body.Mode)
+
+	allowed, remaining, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, time.Now())
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "rate limit check failed"})
+		return
+	}
+	if !allowed {
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "Bugungi AI limitingiz tugadi"})
+		return
+	}
+
+	historyRows, _ := s.store.ListAIMessages(r.Context(), user.TelegramID, mode, 12)
+	history := make([]ai.ChatMessage, 0, len(historyRows))
+	for _, h := range historyRows {
+		history = append(history, ai.ChatMessage{Role: h.Role, Content: h.Content})
+	}
+
+	reply, err := s.gemini.Chat(r.Context(), mode, user.Level, history, msg)
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
+		return
+	}
+
+	_ = s.store.AddAIMessage(r.Context(), user.TelegramID, mode, "user", msg)
+	_ = s.store.AddAIMessage(r.Context(), user.TelegramID, mode, "model", reply)
+	updatedUser, _ := s.store.AddXPAndUpdateStreak(r.Context(), user.TelegramID, 5, 0, 0, time.Now())
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"reply":        reply,
+		"ai_remaining": remaining,
+		"xp_awarded":   5,
+		"user":         updatedUser,
+	})
+}
+
+func (s *Server) handleGetDrills(w http.ResponseWriter, r *http.Request, user db.User) {
+	level := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("level")))
+	var drills []curriculum.PronunciationDrill
+	if level == "A1" || level == "A2" || level == "B1" {
+		drills = s.catalog.DrillsByLevel[level]
+	} else {
+		drills = s.catalog.PronunciationDrills
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"drills": drills})
+}
+
+func (s *Server) handleEvaluatePronunciation(w http.ResponseWriter, r *http.Request, user db.User) {
+	if !s.gemini.IsEnabled() {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Talaffuz tahlili uchun GEMINI_API_KEY sozlanmagan"})
+		return
+	}
+	const maxUpload = 5 * 1024 * 1024
+	r.Body = http.MaxBytesReader(w, r.Body, maxUpload+64*1024)
+	if err := r.ParseMultipartForm(maxUpload); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "audio hajmi 5 MB dan oshmasligi kerak"})
+		return
+	}
+	file, header, err := r.FormFile("audio")
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "audio fayl yuborilmadi"})
+		return
+	}
+	defer file.Close()
+
+	audioBytes, err := io.ReadAll(io.LimitReader(file, maxUpload+1))
+	if err != nil || len(audioBytes) == 0 || len(audioBytes) > maxUpload {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "audio fayl noto‘g‘ri"})
+		return
+	}
+
+	targetPhrase := strings.TrimSpace(r.FormValue("target_phrase"))
+	mimeType := strings.TrimSpace(r.FormValue("mime_type"))
+	if mimeType == "" && header != nil {
+		mimeType = header.Header.Get("Content-Type")
+	}
+	if mimeType == "" {
+		mimeType = "audio/wav"
+	}
+
+	allowed, remaining, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, time.Now())
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "rate limit error"})
+		return
+	}
+	if !allowed {
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "Bugungi AI limitingiz tugadi"})
+		return
+	}
+
+	eval, err := s.gemini.EvaluatePronunciation(r.Context(), user.Level, targetPhrase, audioBytes, mimeType)
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
+		return
+	}
+	updatedUser, _ := s.store.AddXPAndUpdateStreak(r.Context(), user.TelegramID, 15, 0, 0, time.Now())
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"evaluation":   eval,
+		"ai_remaining": remaining,
+		"xp_awarded":   15,
+		"user":         updatedUser,
+	})
+}
+
+func (s *Server) handleTTS(w http.ResponseWriter, r *http.Request, _ db.User) {
+	text := strings.TrimSpace(r.URL.Query().Get("text"))
+	if text == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "text query param is required"})
+		return
+	}
+	wav, err := s.tts.GetOrSynthesize(r.Context(), text)
+	if err != nil {
+		if errors.Is(err, ai.ErrDisabled) {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{
+				"error":    "gemini tts disabled",
+				"fallback": "speech_synthesis",
+			})
+			return
+		}
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
+		return
+	}
+
+	w.Header().Set("Content-Type", "audio/wav")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(wav)
+}
+
+func normalizeAIMode(m string) string {
+	switch strings.ToLower(strings.TrimSpace(m)) {
+	case "fix", "translate":
+		return strings.ToLower(strings.TrimSpace(m))
+	default:
+		return "chat"
+	}
+}
+
+func decodeJSON(w http.ResponseWriter, r *http.Request, dst any, maxBytes int64) error {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
+	dec := json.NewDecoder(r.Body)
+	return dec.Decode(dst)
+}
+
+func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
+}

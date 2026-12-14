@@ -1,0 +1,274 @@
+package db
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"time"
+)
+
+// User represents a learner profile stored in SQLite.
+type User struct {
+	TelegramID    int64     `json:"telegram_id"`
+	Username      string    `json:"username"`
+	FirstName     string    `json:"first_name"`
+	Level         string    `json:"level"`
+	XP            int       `json:"xp"`
+	StreakDays    int       `json:"streak_days"`
+	LongestStreak int       `json:"longest_streak"`
+	LastActive    string    `json:"last_active_date"`
+	DailyGoalXP   int       `json:"daily_goal_xp"`
+	AIMode        string    `json:"ai_mode"`
+	PlacementDone bool      `json:"placement_done"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
+}
+
+// DailyActivity summarizes one day's learning metrics for a user.
+type DailyActivity struct {
+	Date             string `json:"date"`
+	XPEarned         int    `json:"xp_earned"`
+	WordsReviewed    int    `json:"words_reviewed"`
+	QuizzesCompleted int    `json:"quizzes_completed"`
+	AIRequests       int    `json:"ai_requests"`
+}
+
+// LeaderboardEntry represents one row on the XP leaderboard.
+type LeaderboardEntry struct {
+	TelegramID int64  `json:"telegram_id"`
+	Username   string `json:"username"`
+	FirstName  string `json:"first_name"`
+	Level      string `json:"level"`
+	XP         int    `json:"xp"`
+	StreakDays int    `json:"streak_days"`
+	Rank       int    `json:"rank"`
+}
+
+// UpsertUser creates a new user if missing or refreshes username/first_name, then returns the full profile.
+func (s *Store) UpsertUser(ctx context.Context, telegramID int64, username, firstName string) (User, error) {
+	if firstName == "" && username != "" {
+		firstName = username
+	}
+	if firstName == "" {
+		firstName = "O'quvchi"
+	}
+	_, err := s.sql.ExecContext(ctx, `
+		INSERT INTO users (telegram_id, username, first_name)
+		VALUES (?, ?, ?)
+		ON CONFLICT(telegram_id) DO UPDATE SET
+			username = excluded.username,
+			first_name = excluded.first_name,
+			updated_at = CURRENT_TIMESTAMP
+	`, telegramID, username, firstName)
+	if err != nil {
+		return User{}, fmt.Errorf("upsert user: %w", err)
+	}
+	return s.GetUser(ctx, telegramID)
+}
+
+// GetUser fetches a user by telegram_id.
+func (s *Store) GetUser(ctx context.Context, telegramID int64) (User, error) {
+	var u User
+	var placementInt int
+	err := s.sql.QueryRowContext(ctx, `
+		SELECT telegram_id, username, first_name, level, xp, streak_days, longest_streak,
+		       last_active_date, daily_goal_xp, ai_mode, placement_done, created_at, updated_at
+		FROM users
+		WHERE telegram_id = ?
+	`, telegramID).Scan(
+		&u.TelegramID, &u.Username, &u.FirstName, &u.Level, &u.XP,
+		&u.StreakDays, &u.LongestStreak, &u.LastActive, &u.DailyGoalXP,
+		&u.AIMode, &placementInt, &u.CreatedAt, &u.UpdatedAt,
+	)
+	if err != nil {
+		return User{}, err
+	}
+	u.PlacementDone = placementInt == 1
+	return u, nil
+}
+
+// SetUserLevel updates the user's active study level (A1, A2, or B1) and optionally marks placement done.
+func (s *Store) SetUserLevel(ctx context.Context, telegramID int64, level string, placementDone bool) error {
+	p := 0
+	if placementDone {
+		p = 1
+	}
+	_, err := s.sql.ExecContext(ctx, `
+		UPDATE users
+		SET level = ?,
+		    placement_done = CASE WHEN ? = 1 THEN 1 ELSE placement_done END,
+		    updated_at = CURRENT_TIMESTAMP
+		WHERE telegram_id = ?
+	`, level, p, telegramID)
+	return err
+}
+
+// SetAIMode stores the user's active AI mode in Telegram chat ("", "chat", "fix", "translate", "pronounce").
+func (s *Store) SetAIMode(ctx context.Context, telegramID int64, mode string) error {
+	_, err := s.sql.ExecContext(ctx, `
+		UPDATE users SET ai_mode = ?, updated_at = CURRENT_TIMESTAMP WHERE telegram_id = ?
+	`, mode, telegramID)
+	return err
+}
+
+// AddXPAndUpdateStreak adds XP, updates Tashkent-local streak, and updates daily_activity atomically.
+func (s *Store) AddXPAndUpdateStreak(ctx context.Context, telegramID int64, xpDelta, wordsDelta, quizzesDelta int, now time.Time) (User, error) {
+	tx, err := s.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return User{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if err := addXPInTx(ctx, tx, telegramID, xpDelta, wordsDelta, quizzesDelta, now); err != nil {
+		return User{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return User{}, err
+	}
+	return s.GetUser(ctx, telegramID)
+}
+
+func addXPInTx(ctx context.Context, tx *sql.Tx, telegramID int64, xpDelta, wordsDelta, quizzesDelta int, now time.Time) error {
+	var streak, longest int
+	var lastActive string
+	err := tx.QueryRowContext(ctx, `
+		SELECT streak_days, longest_streak, last_active_date
+		FROM users WHERE telegram_id = ?
+	`, telegramID).Scan(&streak, &longest, &lastActive)
+	if err != nil {
+		return fmt.Errorf("select user for xp update: %w", err)
+	}
+
+	today := LocalDateString(now)
+	yesterday := LocalDateString(now.AddDate(0, 0, -1))
+
+	if xpDelta > 0 || wordsDelta > 0 || quizzesDelta > 0 {
+		switch lastActive {
+		case today:
+			if streak == 0 {
+				streak = 1
+			}
+		case yesterday:
+			streak++
+		default:
+			streak = 1
+		}
+		if streak > longest {
+			longest = streak
+		}
+		lastActive = today
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE users
+		SET xp = xp + ?,
+		    streak_days = ?,
+		    longest_streak = ?,
+		    last_active_date = ?,
+		    updated_at = CURRENT_TIMESTAMP
+		WHERE telegram_id = ?
+	`, xpDelta, streak, longest, lastActive, telegramID); err != nil {
+		return fmt.Errorf("update user xp/streak: %w", err)
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO daily_activity (telegram_id, activity_date, xp_earned, words_reviewed, quizzes_completed)
+		VALUES (?, ?, ?, ?, ?)
+		ON CONFLICT(telegram_id, activity_date) DO UPDATE SET
+			xp_earned = daily_activity.xp_earned + excluded.xp_earned,
+			words_reviewed = daily_activity.words_reviewed + excluded.words_reviewed,
+			quizzes_completed = daily_activity.quizzes_completed + excluded.quizzes_completed
+	`, telegramID, today, xpDelta, wordsDelta, quizzesDelta); err != nil {
+		return fmt.Errorf("upsert daily_activity: %w", err)
+	}
+
+	return nil
+}
+
+// GetTodayActivity returns the user's activity for today in Tashkent time.
+func (s *Store) GetTodayActivity(ctx context.Context, telegramID int64, now time.Time) (DailyActivity, error) {
+	today := LocalDateString(now)
+	act := DailyActivity{Date: today}
+	err := s.sql.QueryRowContext(ctx, `
+		SELECT xp_earned, words_reviewed, quizzes_completed, ai_requests
+		FROM daily_activity
+		WHERE telegram_id = ? AND activity_date = ?
+	`, telegramID, today).Scan(&act.XPEarned, &act.WordsReviewed, &act.QuizzesCompleted, &act.AIRequests)
+	if errors.Is(err, sql.ErrNoRows) {
+		return act, nil
+	}
+	return act, err
+}
+
+// GetLeaderboard returns top users ordered by XP descending.
+func (s *Store) GetLeaderboard(ctx context.Context, limit int) ([]LeaderboardEntry, error) {
+	if limit <= 0 {
+		limit = 10
+	}
+	rows, err := s.sql.QueryContext(ctx, `
+		SELECT telegram_id, username, first_name, level, xp, streak_days
+		FROM users
+		ORDER BY xp DESC, streak_days DESC, telegram_id ASC
+		LIMIT ?
+	`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var out []LeaderboardEntry
+	rank := 1
+	for rows.Next() {
+		var e LeaderboardEntry
+		if err := rows.Scan(&e.TelegramID, &e.Username, &e.FirstName, &e.Level, &e.XP, &e.StreakDays); err != nil {
+			return nil, err
+		}
+		e.Rank = rank
+		rank++
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}
+
+// GetUserRank returns 1-based XP rank for a user.
+func (s *Store) GetUserRank(ctx context.Context, telegramID int64) (int, error) {
+	var rank int
+	err := s.sql.QueryRowContext(ctx, `
+		SELECT 1 + COUNT(*)
+		FROM users
+		WHERE xp > (SELECT xp FROM users WHERE telegram_id = ?)
+	`, telegramID).Scan(&rank)
+	if err != nil {
+		return 0, err
+	}
+	return rank, nil
+}
+
+// SaveQuizSession persists an active in-chat Telegram quiz state JSON blob.
+func (s *Store) SaveQuizSession(ctx context.Context, telegramID int64, payloadJSON string) error {
+	_, err := s.sql.ExecContext(ctx, `
+		INSERT INTO user_quiz_sessions (telegram_id, payload_json, updated_at)
+		VALUES (?, ?, CURRENT_TIMESTAMP)
+		ON CONFLICT(telegram_id) DO UPDATE SET
+			payload_json = excluded.payload_json,
+			updated_at = CURRENT_TIMESTAMP
+	`, telegramID, payloadJSON)
+	return err
+}
+
+// GetQuizSession retrieves the active in-chat quiz state JSON blob.
+func (s *Store) GetQuizSession(ctx context.Context, telegramID int64) (string, error) {
+	var payload string
+	err := s.sql.QueryRowContext(ctx, `SELECT payload_json FROM user_quiz_sessions WHERE telegram_id = ?`, telegramID).Scan(&payload)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return payload, err
+}
+
+// DeleteQuizSession deletes the active in-chat quiz state for a user.
+func (s *Store) DeleteQuizSession(ctx context.Context, telegramID int64) error {
+	_, err := s.sql.ExecContext(ctx, `DELETE FROM user_quiz_sessions WHERE telegram_id = ?`, telegramID)
+	return err
+}

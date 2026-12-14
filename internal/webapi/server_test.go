@@ -1,0 +1,135 @@
+package webapi
+
+import (
+	"bytes"
+	"encoding/json"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"rus_tili_bot/internal/ai"
+	"rus_tili_bot/internal/curriculum"
+	"rus_tili_bot/internal/db"
+)
+
+func setupTestServer(t *testing.T, devMode bool) *Server {
+	t.Helper()
+	store, err := db.Open(t.TempDir())
+	if err != nil {
+		t.Fatalf("open db: %v", err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+
+	cat, err := curriculum.Load()
+	if err != nil {
+		t.Fatalf("load catalog: %v", err)
+	}
+	gemini := ai.NewClient("", "", "", "")
+	tts, err := ai.NewTTSCache(t.TempDir(), gemini)
+	if err != nil {
+		t.Fatalf("tts cache: %v", err)
+	}
+	return NewServer(":0", "test-token", "wh-secret", devMode, 40, store, cat, gemini, tts, nil, slog.Default())
+}
+
+func TestAuthEnforcementAndMiniAppFlows(t *testing.T) {
+	// 1. Strict auth when DEV_MODE=false.
+	prodSrv := setupTestServer(t, false)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/me", nil)
+	rec := httptest.NewRecorder()
+	prodSrv.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 without initData when DEV_MODE=false, got %d", rec.Code)
+	}
+
+	// 2. Full flow in DEV_MODE=true.
+	devSrv := setupTestServer(t, true)
+	h := devSrv.Handler()
+
+	// Healthcheck.
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on /healthz, got %d", rec.Code)
+	}
+
+	// Static Mini App HTML.
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte("Rus Tili Akademiyasi")) {
+		t.Fatalf("expected Mini App HTML on /, got %d", rec.Code)
+	}
+
+	// /api/v1/me
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/me", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on /api/v1/me, got %d", rec.Code)
+	}
+
+	// Complete lesson a1_01
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/lessons/a1_01/complete", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("complete lesson failed: %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Fetch SRS due & submit review
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/srs/due?level=A1", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("srs due failed: %d", rec.Code)
+	}
+	var srsResp struct {
+		Cards []struct {
+			Word struct {
+				ID string `json:"id"`
+			} `json:"word"`
+		} `json:"cards"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &srsResp); err != nil || len(srsResp.Cards) == 0 {
+		t.Fatalf("expected non-empty due cards: %v", err)
+	}
+
+	reviewBody, _ := json.Marshal(map[string]any{"word_id": srsResp.Cards[0].Word.ID, "rating": 3})
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/srs/review", bytes.NewReader(reviewBody)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("srs review failed: %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Placement quiz get & submit
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/quiz/placement", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("get placement failed: %d", rec.Code)
+	}
+	var plResp struct {
+		Questions []struct {
+			ID string `json:"id"`
+		} `json:"questions"`
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &plResp)
+	if len(plResp.Questions) != 12 {
+		t.Fatalf("expected 12 placement questions, got %d", len(plResp.Questions))
+	}
+
+	answers := make([]map[string]any, 0, len(plResp.Questions))
+	for _, q := range plResp.Questions {
+		answers = append(answers, map[string]any{"question_id": q.ID, "selected_index": 1})
+	}
+	subBytes, _ := json.Marshal(map[string]any{"answers": answers})
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/quiz/placement/submit", bytes.NewReader(subBytes)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("submit placement failed: %d %s", rec.Code, rec.Body.String())
+	}
+
+	// TTS fallback returns 503 when Gemini API key is disabled.
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/tts?text=Привет", nil))
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("expected 503 on /api/v1/tts when disabled, got %d", rec.Code)
+	}
+}

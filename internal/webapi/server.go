@@ -1,0 +1,186 @@
+package webapi
+
+import (
+	"context"
+	"embed"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"strings"
+	"time"
+
+	"rus_tili_bot/internal/ai"
+	"rus_tili_bot/internal/bot"
+	"rus_tili_bot/internal/curriculum"
+	"rus_tili_bot/internal/db"
+	"rus_tili_bot/internal/telegram"
+)
+
+//go:embed static/*
+var staticFS embed.FS
+
+// Server serves the Telegram webhook, Mini App static SPA, and authenticated REST API.
+type Server struct {
+	addr          string
+	botToken      string
+	webhookSecret string
+	devMode       bool
+	aiDailyLimit  int
+	store         *db.Store
+	catalog       *curriculum.Catalog
+	gemini        *ai.Client
+	tts           *ai.TTSCache
+	router        *bot.Router
+	logger        *slog.Logger
+	httpServer    *http.Server
+}
+
+// NewServer configures all routes and timeouts for the HTTP server.
+func NewServer(
+	addr string,
+	botToken string,
+	webhookSecret string,
+	devMode bool,
+	aiDailyLimit int,
+	store *db.Store,
+	catalog *curriculum.Catalog,
+	gemini *ai.Client,
+	tts *ai.TTSCache,
+	router *bot.Router,
+	logger *slog.Logger,
+) *Server {
+	if logger == nil {
+		logger = slog.Default()
+	}
+	if aiDailyLimit < 1 {
+		aiDailyLimit = 40
+	}
+	s := &Server{
+		addr:          addr,
+		botToken:      botToken,
+		webhookSecret: webhookSecret,
+		devMode:       devMode,
+		aiDailyLimit:  aiDailyLimit,
+		store:         store,
+		catalog:       catalog,
+		gemini:        gemini,
+		tts:           tts,
+		router:        router,
+		logger:        logger,
+	}
+
+	mux := s.buildMux()
+	s.httpServer = &http.Server{
+		Addr:              addr,
+		Handler:           mux,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+	return s
+}
+
+// Handler returns the configured HTTP handler (used in tests).
+func (s *Server) Handler() http.Handler {
+	return s.httpServer.Handler
+}
+
+// Start runs the HTTP server until closed.
+func (s *Server) Start() error {
+	s.logger.Info("http server listening", "addr", s.addr, "dev_mode", s.devMode)
+	err := s.httpServer.ListenAndServe()
+	if err == http.ErrServerClosed {
+		return nil
+	}
+	return err
+}
+
+// Shutdown gracefully drains HTTP connections.
+func (s *Server) Shutdown(ctx context.Context) error {
+	return s.httpServer.Shutdown(ctx)
+}
+
+func (s *Server) buildMux() http.Handler {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /healthz", s.handleHealth)
+	mux.HandleFunc("POST /telegram/webhook", s.handleTelegramWebhook)
+
+	// Authenticated Mini App API endpoints.
+	mux.Handle("GET /api/v1/me", s.withAuth(s.handleGetMe))
+	mux.Handle("POST /api/v1/me/level", s.withAuth(s.handleSetLevel))
+	mux.Handle("GET /api/v1/lessons", s.withAuth(s.handleListLessons))
+	mux.Handle("GET /api/v1/lessons/{id}", s.withAuth(s.handleGetLesson))
+	mux.Handle("POST /api/v1/lessons/{id}/complete", s.withAuth(s.handleCompleteLesson))
+
+	mux.Handle("GET /api/v1/srs/due", s.withAuth(s.handleSRSDue))
+	mux.Handle("POST /api/v1/srs/enroll", s.withAuth(s.handleSRSEnroll))
+	mux.Handle("POST /api/v1/srs/review", s.withAuth(s.handleSRSReview))
+
+	mux.Handle("GET /api/v1/quiz/placement", s.withAuth(s.handleGetPlacement))
+	mux.Handle("POST /api/v1/quiz/placement/submit", s.withAuth(s.handleSubmitPlacement))
+	mux.Handle("GET /api/v1/quiz/daily", s.withAuth(s.handleGetDailyQuiz))
+	mux.Handle("POST /api/v1/quiz/daily/submit", s.withAuth(s.handleSubmitDailyQuiz))
+
+	mux.Handle("GET /api/v1/leaderboard", s.withAuth(s.handleLeaderboard))
+	mux.Handle("GET /api/v1/ai/history", s.withAuth(s.handleGetAIHistory))
+	mux.Handle("POST /api/v1/ai/chat", s.withAuth(s.handleAIChat))
+	mux.Handle("DELETE /api/v1/ai/history", s.withAuth(s.handleClearAIHistory))
+
+	mux.Handle("GET /api/v1/pronunciation/drills", s.withAuth(s.handleGetDrills))
+	mux.Handle("POST /api/v1/pronunciation/evaluate", s.withAuth(s.handleEvaluatePronunciation))
+	mux.Handle("GET /api/v1/tts", s.withAuth(s.handleTTS))
+
+	sub, _ := fs.Sub(staticFS, "static")
+	fileServer := http.FileServer(http.FS(sub))
+	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
+			return
+		}
+		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+			w.Header().Set("Cache-Control", "no-cache")
+		} else {
+			w.Header().Set("Cache-Control", "public, max-age=3600")
+		}
+		fileServer.ServeHTTP(w, r)
+	})
+
+	return mux
+}
+
+type ctxKey string
+
+const userCtxKey ctxKey = "auth_user"
+
+func (s *Server) withAuth(next func(http.ResponseWriter, *http.Request, db.User)) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		initData := strings.TrimSpace(r.Header.Get("X-Telegram-Init-Data"))
+		var tgUser telegram.WebAppUser
+		if initData != "" {
+			u, err := telegram.ValidateInitData(initData, s.botToken, 24*time.Hour)
+			if err != nil {
+				writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "invalid telegram initData"})
+				return
+			}
+			tgUser = u
+		} else if s.devMode {
+			tgUser = telegram.WebAppUser{
+				ID:        100001,
+				FirstName: "Demo O‘quvchi",
+				Username:  "demo_learner",
+			}
+		} else {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "missing X-Telegram-Init-Data"})
+			return
+		}
+
+		user, err := s.store.UpsertUser(r.Context(), tgUser.ID, tgUser.Username, tgUser.FirstName)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load user"})
+			return
+		}
+		next(w, r, user)
+	})
+}
