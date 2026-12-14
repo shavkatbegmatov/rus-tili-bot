@@ -198,7 +198,8 @@ func (r *Router) handleAITextMessage(ctx context.Context, user db.User, chatID i
 		return
 	}
 
-	_ = r.tg.SendChatAction(ctx, chatID, "typing")
+	stopTyping := r.startTypingLoop(ctx, chatID)
+	defer stopTyping()
 
 	historyRows, _ := r.store.ListAIMessages(ctx, user.TelegramID, user.AIMode, 12)
 	history := make([]ai.ChatMessage, 0, len(historyRows))
@@ -272,7 +273,8 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 		return
 	}
 
-	_ = r.tg.SendChatAction(ctx, msg.Chat.ID, "typing")
+	stopTyping := r.startTypingLoop(ctx, msg.Chat.ID)
+	defer stopTyping()
 	tgFile, err := r.tg.GetFile(ctx, fileID)
 	if err != nil || tgFile.FilePath == "" {
 		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Ovozli faylni yuklab bo‘lmadi.", nil)
@@ -299,6 +301,32 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 		telegram.FormatAITextHTML(eval) +
 		fmt.Sprintf("\n\n<i>+15 XP · Bugungi AI limit: %d qoldi</i>", remaining)
 	_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, out, nil)
+}
+
+func (r *Router) startTypingLoop(ctx context.Context, chatID int64) func() {
+	_ = r.tg.SendChatAction(ctx, chatID, "typing")
+	done := make(chan struct{})
+	go func() {
+		ticker := time.NewTicker(4 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-done:
+				return
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				_ = r.tg.SendChatAction(ctx, chatID, "typing")
+			}
+		}
+	}()
+	return func() {
+		select {
+		case <-done:
+		default:
+			close(done)
+		}
+	}
 }
 
 func (r *Router) getDrill(level string, idx int) (curriculum.PronunciationDrill, bool) {

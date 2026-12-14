@@ -142,7 +142,7 @@ func (r *Router) safeHandle(parent context.Context, upd telegram.Update) {
 			r.logger.Error("panic in update handler", "recover", rec)
 		}
 	}()
-	ctx, cancel := context.WithTimeout(parent, 50*time.Second)
+	ctx, cancel := context.WithTimeout(parent, 70*time.Second)
 	defer cancel()
 	r.HandleUpdate(ctx, upd)
 }

@@ -131,3 +131,58 @@ func TestGeminiClientAndTTSCache(t *testing.T) {
 		t.Fatalf("legacy 2.5 TTS call failed: %v", err)
 	}
 }
+
+func TestGeminiThinkingConfigAndThoughtFiltering(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		var req geminiRequest
+		if err := json.Unmarshal(raw, &req); err != nil {
+			t.Fatalf("decode request: %v", err)
+		}
+		if req.GenerationConfig == nil || req.GenerationConfig.ThinkingConfig == nil {
+			t.Fatalf("expected thinkingConfig to be set")
+		}
+		tc := req.GenerationConfig.ThinkingConfig
+		if strings.Contains(r.URL.Path, "gemini-4-hydrogen") {
+			if tc.ThinkingLevel != "LOW" || tc.ThinkingBudget != nil {
+				t.Fatalf("expected thinkingLevel=LOW and nil budget for gemini-4, got %+v", tc)
+			}
+			if req.GenerationConfig.MaxOutputTokens != 2048 {
+				t.Fatalf("expected maxOutputTokens=2048, got %d", req.GenerationConfig.MaxOutputTokens)
+			}
+		} else if strings.Contains(r.URL.Path, "gemini-2.5-flash") {
+			if tc.ThinkingBudget == nil || *tc.ThinkingBudget != 0 || tc.ThinkingLevel != "" {
+				t.Fatalf("expected thinkingBudget=0 and empty level for gemini-2.5, got %+v", tc)
+			}
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"candidates": []any{
+				map[string]any{
+					"content": map[string]any{
+						"parts": []any{
+							map[string]any{"text": "internal thought process", "thought": true},
+							map[string]any{"text": "Привет! Как дела?"},
+						},
+					},
+				},
+			},
+		})
+	}))
+	defer srv.Close()
+
+	c4 := NewClient("test-key", "gemini-4-hydrogen", "gemini-3.8-flash-tts", "Kore")
+	c4.SetBaseURL(srv.URL)
+	reply, err := c4.Chat(t.Context(), "chat", "A1", nil, "Привет")
+	if err != nil {
+		t.Fatalf("gemini-4 Chat failed: %v", err)
+	}
+	if reply != "Привет! Как дела?" {
+		t.Fatalf("expected thought part skipped, got %q", reply)
+	}
+
+	c25 := NewClient("test-key", "gemini-2.5-flash", "gemini-3.8-flash-tts", "Kore")
+	c25.SetBaseURL(srv.URL)
+	if _, err := c25.Chat(t.Context(), "chat", "A1", nil, "Привет"); err != nil {
+		t.Fatalf("gemini-2.5 Chat failed: %v", err)
+	}
+}

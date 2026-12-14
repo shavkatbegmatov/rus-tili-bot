@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -47,13 +48,19 @@ func NewClient(apiKey, model, ttsModel, ttsVoice string) *Client {
 	if ttsVoice == "" {
 		ttsVoice = "Kore"
 	}
+	transport := &http.Transport{
+		DialContext:           (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ResponseHeaderTimeout: 55 * time.Second,
+		IdleConnTimeout:       60 * time.Second,
+	}
 	return &Client{
 		apiKey:   strings.TrimSpace(apiKey),
 		model:    model,
 		ttsModel: ttsModel,
 		ttsVoice: ttsVoice,
 		baseURL:  defaultGeminiBaseURL,
-		http:     &http.Client{Timeout: 45 * time.Second},
+		http:     &http.Client{Timeout: 60 * time.Second, Transport: transport},
 	}
 }
 
@@ -80,6 +87,7 @@ type geminiContent struct {
 
 type geminiPart struct {
 	Text           string          `json:"text,omitempty"`
+	Thought        bool            `json:"thought,omitempty"`
 	InlineData     *inlineData     `json:"inlineData,omitempty"`
 	SpeechMetadata *speechMetadata `json:"speechMetadata,omitempty"`
 }
@@ -95,10 +103,16 @@ type inlineData struct {
 }
 
 type genConfig struct {
-	Temperature        *float64      `json:"temperature,omitempty"`
-	MaxOutputTokens    int           `json:"maxOutputTokens,omitempty"`
-	ResponseModalities []string      `json:"responseModalities,omitempty"`
-	SpeechConfig       *speechConfig `json:"speechConfig,omitempty"`
+	Temperature        *float64        `json:"temperature,omitempty"`
+	MaxOutputTokens    int             `json:"maxOutputTokens,omitempty"`
+	ThinkingConfig     *thinkingConfig `json:"thinkingConfig,omitempty"`
+	ResponseModalities []string        `json:"responseModalities,omitempty"`
+	SpeechConfig       *speechConfig   `json:"speechConfig,omitempty"`
+}
+
+type thinkingConfig struct {
+	ThinkingLevel  string `json:"thinkingLevel,omitempty"`
+	ThinkingBudget *int   `json:"thinkingBudget,omitempty"`
 }
 
 type speechConfig struct {
@@ -156,7 +170,8 @@ func (c *Client) Chat(ctx context.Context, mode, userLevel string, history []Cha
 		Contents: contents,
 		GenerationConfig: &genConfig{
 			Temperature:     &temp,
-			MaxOutputTokens: 700,
+			MaxOutputTokens: 2048,
+			ThinkingConfig:  fastThinkingConfig(c.model),
 		},
 	}
 
@@ -164,12 +179,8 @@ func (c *Client) Chat(ctx context.Context, mode, userLevel string, history []Cha
 	if err != nil {
 		return "", err
 	}
-	for _, cand := range resp.Candidates {
-		for _, p := range cand.Content.Parts {
-			if txt := strings.TrimSpace(p.Text); txt != "" {
-				return txt, nil
-			}
-		}
+	if txt := extractText(resp); txt != "" {
+		return txt, nil
 	}
 	return "", errors.New("empty response from gemini")
 }
@@ -213,7 +224,8 @@ func (c *Client) EvaluatePronunciation(ctx context.Context, userLevel, targetPhr
 		},
 		GenerationConfig: &genConfig{
 			Temperature:     &temp,
-			MaxOutputTokens: 700,
+			MaxOutputTokens: 2048,
+			ThinkingConfig:  fastThinkingConfig(c.model),
 		},
 	}
 
@@ -221,12 +233,8 @@ func (c *Client) EvaluatePronunciation(ctx context.Context, userLevel, targetPhr
 	if err != nil {
 		return "", err
 	}
-	for _, cand := range resp.Candidates {
-		for _, p := range cand.Content.Parts {
-			if txt := strings.TrimSpace(p.Text); txt != "" {
-				return txt, nil
-			}
-		}
+	if txt := extractText(resp); txt != "" {
+		return txt, nil
 	}
 	return "", errors.New("empty pronunciation evaluation from gemini")
 }
@@ -307,7 +315,10 @@ func (c *Client) generateContent(ctx context.Context, model string, payload gemi
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return geminiResponse{}, fmt.Errorf("gemini request failed: %w", err)
+		if errors.Is(err, context.DeadlineExceeded) {
+			return geminiResponse{}, errors.New("gemini javob berish vaqti tugadi (timeout)")
+		}
+		return geminiResponse{}, fmt.Errorf("gemini ulanish xatosi (%s): %v", model, err)
 	}
 	defer resp.Body.Close()
 
@@ -376,4 +387,34 @@ func normalizeAudioMime(mime string) string {
 	default:
 		return "audio/ogg"
 	}
+}
+
+func fastThinkingConfig(model string) *thinkingConfig {
+	m := strings.ToLower(strings.TrimSpace(model))
+	if strings.HasPrefix(m, "gemini-2.5") {
+		zero := 0
+		return &thinkingConfig{ThinkingBudget: &zero}
+	}
+	if strings.HasPrefix(m, "gemini-3") || strings.HasPrefix(m, "gemini-4") {
+		return &thinkingConfig{ThinkingLevel: "LOW"}
+	}
+	return nil
+}
+
+func extractText(resp geminiResponse) string {
+	var out []string
+	for _, cand := range resp.Candidates {
+		for _, p := range cand.Content.Parts {
+			if p.Thought {
+				continue
+			}
+			if txt := strings.TrimSpace(p.Text); txt != "" {
+				out = append(out, txt)
+			}
+		}
+		if len(out) > 0 {
+			break
+		}
+	}
+	return strings.Join(out, "\n")
 }
