@@ -17,7 +17,7 @@ RUN go build -trimpath -ldflags="-s -w -X rus_tili_bot/internal/version.Commit=$
 FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates tzdata wget curl \
+      ca-certificates tzdata wget curl jq \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -29,6 +29,8 @@ RUN curl -fsSL "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/
     && rm -f /tmp/piper.tar.gz \
     && curl -fsSL "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx" -o /app/piper/ru_RU-irina-medium.onnx \
     && curl -fsSL "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx.json" -o /app/piper/ru_RU-irina-medium.onnx.json \
+    && jq '.phoneme_id_map |= with_entries(select((.key | length) == 1))' /app/piper/ru_RU-irina-medium.onnx.json > /tmp/irina.json \
+    && mv /tmp/irina.json /app/piper/ru_RU-irina-medium.onnx.json \
     && printf 'Привет\n' | /app/piper/piper --model /app/piper/ru_RU-irina-medium.onnx --output_file /tmp/test.wav \
     && test -s /tmp/test.wav \
     && rm -f /tmp/test.wav
