@@ -2,6 +2,8 @@ package config
 
 import (
 	"bufio"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -26,6 +28,11 @@ type Config struct {
 	DevMode               bool
 	PiperBin              string
 	PiperModel            string
+	TTSCacheMaxMB         int
+
+	// WebhookSecretGenerated is true when TELEGRAM_WEBHOOK_SECRET was empty in webhook mode
+	// and a random per-process secret was created instead.
+	WebhookSecretGenerated bool
 }
 
 // Load reads .env (if present, without overriding existing OS environment variables) and parses Config.
@@ -54,10 +61,31 @@ func LoadFromEnv() (Config, error) {
 		DevMode:               getEnvBool("DEV_MODE", false),
 		PiperBin:              getEnvDefault("PIPER_BIN", "/app/piper/piper"),
 		PiperModel:            getEnvDefault("PIPER_MODEL", "/app/piper/ru_RU-irina-medium.onnx"),
+		TTSCacheMaxMB:         getEnvInt("TTS_CACHE_MAX_MB", 512),
 	}
 
 	if cfg.TelegramBotToken == "" && !cfg.DevMode {
 		return Config{}, errors.New("TELEGRAM_BOT_TOKEN is required unless DEV_MODE=true")
+	}
+
+	if cfg.TelegramWebhookURL == "" {
+		// Polling mode: updates never arrive over HTTP, so the webhook endpoint stays closed.
+		cfg.TelegramWebhookSecret = ""
+	} else if cfg.TelegramWebhookSecret == "" {
+		// Webhook mode must never accept unsigned updates. setWebhook runs on every start,
+		// so a fresh random secret per process is enough when none is configured.
+		secret, err := randomWebhookSecret()
+		if err != nil {
+			return Config{}, fmt.Errorf("generate webhook secret: %w", err)
+		}
+		cfg.TelegramWebhookSecret = secret
+		cfg.WebhookSecretGenerated = true
+	} else if !validWebhookSecret(cfg.TelegramWebhookSecret) {
+		return Config{}, errors.New("TELEGRAM_WEBHOOK_SECRET must be 1-256 characters of A-Z, a-z, 0-9, _ or -")
+	}
+
+	if cfg.TTSCacheMaxMB < 1 {
+		cfg.TTSCacheMaxMB = 512
 	}
 	if cfg.AIDailyLimit < 1 {
 		cfg.AIDailyLimit = 40
@@ -104,6 +132,29 @@ func loadDotEnv(path string) error {
 		return fmt.Errorf("read %s: %w", path, err)
 	}
 	return nil
+}
+
+func randomWebhookSecret() (string, error) {
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(buf), nil
+}
+
+// validWebhookSecret mirrors Telegram's secret_token rules for setWebhook.
+func validWebhookSecret(s string) bool {
+	if len(s) < 1 || len(s) > 256 {
+		return false
+	}
+	for _, c := range s {
+		switch {
+		case c >= 'A' && c <= 'Z', c >= 'a' && c <= 'z', c >= '0' && c <= '9', c == '_', c == '-':
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 func getEnvDefault(key, fallback string) string {

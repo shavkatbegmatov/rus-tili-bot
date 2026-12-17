@@ -178,7 +178,12 @@ func (s *Store) GetSRSCard(ctx context.Context, telegramID int64, wordID string)
 	return c, nil
 }
 
-// SaveSRSCard persists updated SM-2 state and awards review XP atomically.
+// ErrCardNotDue is returned when a review targets a card that is not enrolled or not due yet.
+var ErrCardNotDue = errors.New("srs card is not due")
+
+// SaveSRSCard persists updated SM-2 state and awards review XP atomically, but only while the
+// stored card is still due at now. Otherwise it changes nothing and returns ErrCardNotDue, so
+// repeated or replayed reviews cannot farm XP.
 func (s *Store) SaveSRSCard(ctx context.Context, card SRSCardRecord, xpEarned int, now time.Time) (User, error) {
 	tx, err := s.sql.BeginTx(ctx, nil)
 	if err != nil {
@@ -186,19 +191,24 @@ func (s *Store) SaveSRSCard(ctx context.Context, card SRSCardRecord, xpEarned in
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	_, err = tx.ExecContext(ctx, `
-		INSERT INTO user_srs (telegram_id, word_id, repetitions, interval_days, ease_factor, next_review_at, last_reviewed_at, lapses)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-		ON CONFLICT(telegram_id, word_id) DO UPDATE SET
-			repetitions = excluded.repetitions,
-			interval_days = excluded.interval_days,
-			ease_factor = excluded.ease_factor,
-			next_review_at = excluded.next_review_at,
-			last_reviewed_at = excluded.last_reviewed_at,
-			lapses = excluded.lapses
-	`, card.TelegramID, card.WordID, card.Repetitions, card.IntervalDays, card.EaseFactor, card.NextReviewAt.UTC(), now.UTC(), card.Lapses)
+	res, err := tx.ExecContext(ctx, `
+		UPDATE user_srs
+		SET repetitions = ?,
+		    interval_days = ?,
+		    ease_factor = ?,
+		    next_review_at = ?,
+		    last_reviewed_at = ?,
+		    lapses = ?
+		WHERE telegram_id = ? AND word_id = ? AND next_review_at <= ?
+	`, card.Repetitions, card.IntervalDays, card.EaseFactor, card.NextReviewAt.UTC(), now.UTC(), card.Lapses,
+		card.TelegramID, card.WordID, now.UTC())
 	if err != nil {
-		return User{}, fmt.Errorf("upsert user_srs: %w", err)
+		return User{}, fmt.Errorf("update user_srs: %w", err)
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return User{}, err
+	} else if n == 0 {
+		return User{}, ErrCardNotDue
 	}
 
 	if err := addXPInTx(ctx, tx, card.TelegramID, xpEarned, 1, 0, now); err != nil {

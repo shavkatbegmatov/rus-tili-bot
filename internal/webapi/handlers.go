@@ -1,6 +1,7 @@
 package webapi
 
 import (
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -41,12 +42,15 @@ func (s *Server) handleVersion(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
-	if s.webhookSecret != "" {
-		got := r.Header.Get("X-Telegram-Bot-Api-Secret-Token")
-		if subtle.ConstantTimeCompare([]byte(got), []byte(s.webhookSecret)) != 1 {
-			writeJSON(w, http.StatusForbidden, map[string]string{"error": "forbidden"})
-			return
-		}
+	// No secret means polling mode (config clears it): forged updates must not reach the router.
+	if s.webhookSecret == "" {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
+		return
+	}
+	got := r.Header.Get("X-Telegram-Bot-Api-Secret-Token")
+	if subtle.ConstantTimeCompare([]byte(got), []byte(s.webhookSecret)) != 1 {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "forbidden"})
+		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	var upd telegram.Update
@@ -302,18 +306,13 @@ func (s *Server) handleSRSReview(w http.ResponseWriter, r *http.Request, user db
 
 	now := time.Now()
 	card, err := s.store.GetSRSCard(r.Context(), user.TelegramID, body.WordID)
+	if db.IsNotFound(err) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "Bu so‘z kartochkalaringizda yo‘q"})
+		return
+	}
 	if err != nil {
-		if db.IsNotFound(err) {
-			card = db.SRSCardRecord{
-				TelegramID:   user.TelegramID,
-				WordID:       body.WordID,
-				EaseFactor:   2.5,
-				NextReviewAt: now,
-			}
-		} else {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load card"})
-			return
-		}
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load card"})
+		return
 	}
 
 	next := srs.Review(srs.CardState{
@@ -331,6 +330,10 @@ func (s *Server) handleSRSReview(w http.ResponseWriter, r *http.Request, user db
 	card.NextReviewAt = next.NextReviewAt
 
 	updatedUser, err := s.store.SaveSRSCard(r.Context(), card, 5, now)
+	if errors.Is(err, db.ErrCardNotDue) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "Bu kartochkani takrorlash vaqti hali kelmagan"})
+		return
+	}
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to save review"})
 		return
@@ -365,9 +368,22 @@ func toPublicQuestions(qs []curriculum.QuizQuestion) []publicQuizQuestion {
 	return out
 }
 
-func (s *Server) handleGetPlacement(w http.ResponseWriter, r *http.Request, _ db.User) {
+func questionIDs(qs []curriculum.QuizQuestion) []string {
+	ids := make([]string, 0, len(qs))
+	for _, q := range qs {
+		ids = append(ids, q.ID)
+	}
+	return ids
+}
+
+func (s *Server) handleGetPlacement(w http.ResponseWriter, r *http.Request, user db.User) {
+	qs := s.catalog.PlacementQuestions
+	if err := s.store.SaveWebQuizSession(r.Context(), user.TelegramID, "placement", questionIDs(qs)); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to start quiz"})
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"questions": toPublicQuestions(s.catalog.PlacementQuestions),
+		"questions": toPublicQuestions(qs),
 	})
 }
 
@@ -384,6 +400,10 @@ func (s *Server) handleGetDailyQuiz(w http.ResponseWriter, r *http.Request, user
 	rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
 	if len(pool) > 5 {
 		pool = pool[:5]
+	}
+	if err := s.store.SaveWebQuizSession(r.Context(), user.TelegramID, "daily", questionIDs(pool)); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to start quiz"})
+		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"level":     level,
@@ -413,6 +433,26 @@ func (s *Server) gradeQuizSubmission(w http.ResponseWriter, r *http.Request, use
 		return
 	}
 
+	// Grade only the questions the server issued for this quiz; the session is consumed here,
+	// so the same quiz cannot be submitted twice.
+	issued, err := s.store.TakeWebQuizSession(r.Context(), user.TelegramID, quizType)
+	if errors.Is(err, db.ErrNoQuizSession) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "Faol test topilmadi. Testni qaytadan boshlang."})
+		return
+	}
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load quiz"})
+		return
+	}
+
+	// First answer per question wins; answers to questions outside the session are ignored.
+	selected := make(map[string]int, len(sub.Answers))
+	for _, a := range sub.Answers {
+		if _, seen := selected[a.QuestionID]; !seen {
+			selected[a.QuestionID] = a.SelectedIndex
+		}
+	}
+
 	type gradedItem struct {
 		QuestionID    string `json:"question_id"`
 		Correct       bool   `json:"correct"`
@@ -423,36 +463,39 @@ func (s *Server) gradeQuizSubmission(w http.ResponseWriter, r *http.Request, use
 
 	score := 0
 	total := 0
-	results := make([]gradedItem, 0, len(sub.Answers))
-	for _, a := range sub.Answers {
-		q, ok := s.catalog.QuizByID[a.QuestionID]
+	results := make([]gradedItem, 0, len(issued))
+	for _, id := range issued {
+		q, ok := s.catalog.QuizByID[id]
 		if !ok {
 			continue
 		}
 		total++
-		isCorrect := a.SelectedIndex == q.CorrectIndex
+		sel, answered := selected[id]
+		if !answered {
+			sel = -1
+		}
+		isCorrect := answered && sel == q.CorrectIndex
 		if isCorrect {
 			score++
 		}
 		results = append(results, gradedItem{
 			QuestionID:    q.ID,
 			Correct:       isCorrect,
-			SelectedIndex: a.SelectedIndex,
+			SelectedIndex: sel,
 			CorrectIndex:  q.CorrectIndex,
 			ExplanationUz: q.ExplanationUz,
 		})
 	}
 	if total == 0 {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no valid questions submitted"})
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "Faol test topilmadi. Testni qaytadan boshlang."})
 		return
 	}
 
-	xpEarned := score*10 + 15
-	if quizType == "placement" {
-		xpEarned = 30 + score*5
-	}
+	now := time.Now()
+	dailyToday, _ := s.store.CountQuizAttemptsToday(r.Context(), user.TelegramID, "daily", now)
+	xpEarned := bot.QuizXP(quizType, score, user.PlacementDone, dailyToday)
 
-	updatedUser, err := s.store.RecordQuizAttempt(r.Context(), user.TelegramID, quizType, score, total, xpEarned, time.Now())
+	updatedUser, err := s.store.RecordQuizAttempt(r.Context(), user.TelegramID, quizType, score, total, xpEarned, now)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to record quiz"})
 		return
@@ -466,11 +509,17 @@ func (s *Server) gradeQuizSubmission(w http.ResponseWriter, r *http.Request, use
 		updatedUser.PlacementDone = true
 	}
 
+	xpNote := ""
+	if xpEarned == 0 {
+		xpNote = bot.QuizNoXPNoteUz
+	}
+
 	writeJSON(w, http.StatusOK, map[string]any{
 		"quiz_type":  quizType,
 		"score":      score,
 		"total":      total,
 		"xp_awarded": xpEarned,
+		"xp_note":    xpNote,
 		"new_level":  newLevel,
 		"results":    results,
 		"user":       updatedUser,
@@ -518,7 +567,24 @@ func (s *Server) handleClearAIHistory(w http.ResponseWriter, r *http.Request, us
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
+// aiRequestTimeout bounds a whole AI handler (body read, Gemini call and its retry). It must stay
+// below the server's WriteTimeout (60s), otherwise the reply is computed but never delivered.
+const aiRequestTimeout = 50 * time.Second
+
+// refundAIRequest gives the quota back after a failed AI call. It runs on a fresh short context
+// because the request context may already be cancelled or past its deadline.
+func (s *Server) refundAIRequest(parent context.Context, telegramID int64, at time.Time) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(parent), 5*time.Second)
+	defer cancel()
+	if err := s.store.RefundAIRequest(ctx, telegramID, at); err != nil {
+		s.logger.Warn("ai quota refund failed", "err", err)
+	}
+}
+
 func (s *Server) handleAIChat(w http.ResponseWriter, r *http.Request, user db.User) {
+	aiCtx, cancel := context.WithTimeout(r.Context(), aiRequestTimeout)
+	defer cancel()
+
 	if !s.gemini.IsEnabled() {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "AI Repetitor uchun GEMINI_API_KEY sozlanmagan"})
 		return
@@ -538,7 +604,8 @@ func (s *Server) handleAIChat(w http.ResponseWriter, r *http.Request, user db.Us
 	}
 	mode := normalizeAIMode(body.Mode)
 
-	allowed, remaining, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, time.Now())
+	chargedAt := time.Now()
+	allowed, remaining, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, chargedAt)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "rate limit check failed"})
 		return
@@ -554,9 +621,11 @@ func (s *Server) handleAIChat(w http.ResponseWriter, r *http.Request, user db.Us
 		history = append(history, ai.ChatMessage{Role: h.Role, Content: h.Content})
 	}
 
-	reply, err := s.gemini.Chat(r.Context(), mode, user.Level, history, msg)
+	reply, err := s.gemini.Chat(aiCtx, mode, user.Level, history, msg)
 	if err != nil {
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
+		s.refundAIRequest(r.Context(), user.TelegramID, chargedAt)
+		s.logger.Warn("gemini chat failed", "err", err)
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": ai.FriendlyErrorUz(err)})
 		return
 	}
 
@@ -587,6 +656,10 @@ func (s *Server) handleGetDrills(w http.ResponseWriter, r *http.Request, user db
 }
 
 func (s *Server) handleEvaluatePronunciation(w http.ResponseWriter, r *http.Request, user db.User) {
+	// Started before the upload is read, so slow uploads also count against the deadline.
+	aiCtx, cancel := context.WithTimeout(r.Context(), aiRequestTimeout)
+	defer cancel()
+
 	if !s.gemini.IsEnabled() {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Talaffuz tahlili uchun GEMINI_API_KEY sozlanmagan"})
 		return
@@ -619,7 +692,8 @@ func (s *Server) handleEvaluatePronunciation(w http.ResponseWriter, r *http.Requ
 		mimeType = "audio/wav"
 	}
 
-	allowed, remaining, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, time.Now())
+	chargedAt := time.Now()
+	allowed, remaining, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, chargedAt)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "rate limit error"})
 		return
@@ -629,9 +703,11 @@ func (s *Server) handleEvaluatePronunciation(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	eval, err := s.gemini.EvaluatePronunciation(r.Context(), user.Level, targetPhrase, audioBytes, mimeType)
+	eval, err := s.gemini.EvaluatePronunciation(aiCtx, user.Level, targetPhrase, audioBytes, mimeType)
 	if err != nil {
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
+		s.refundAIRequest(r.Context(), user.TelegramID, chargedAt)
+		s.logger.Warn("gemini pronunciation eval failed", "err", err)
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": ai.FriendlyErrorUz(err)})
 		return
 	}
 	updatedUser, _ := s.store.AddXPAndUpdateStreak(r.Context(), user.TelegramID, 15, 0, 0, time.Now())
@@ -644,10 +720,28 @@ func (s *Server) handleEvaluatePronunciation(w http.ResponseWriter, r *http.Requ
 	})
 }
 
-func (s *Server) handleTTS(w http.ResponseWriter, r *http.Request, _ db.User) {
+// ttsAllowed limits synthesis to curriculum phrases and the user's own AI tutor replies: both are
+// bounded (the replies by the AI daily quota), so arbitrary text cannot run up TTS cost or disk use.
+func (s *Server) ttsAllowed(ctx context.Context, telegramID int64, text string) bool {
+	if s.catalog.IsTTSPhrase(text) {
+		return true
+	}
+	ok, err := s.store.HasAIModelReply(ctx, telegramID, text)
+	return err == nil && ok
+}
+
+func (s *Server) handleTTS(w http.ResponseWriter, r *http.Request, user db.User) {
 	text := strings.TrimSpace(r.URL.Query().Get("text"))
 	if text == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "text query param is required"})
+		return
+	}
+	if !s.ttsAllowed(r.Context(), user.TelegramID, text) {
+		// The Mini App falls back to the browser's ru-RU voice on any non-200 response.
+		writeJSON(w, http.StatusForbidden, map[string]string{
+			"error":    "bu matn uchun audio yaratilmaydi",
+			"fallback": "speech_synthesis",
+		})
 		return
 	}
 	wav, err := s.tts.GetOrSynthesize(r.Context(), text)
@@ -659,7 +753,8 @@ func (s *Server) handleTTS(w http.ResponseWriter, r *http.Request, _ db.User) {
 			})
 			return
 		}
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
+		s.logger.Warn("tts synthesis failed", "err", err)
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": ai.FriendlyErrorUz(err)})
 		return
 	}
 

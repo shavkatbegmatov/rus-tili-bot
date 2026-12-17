@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"rus_tili_bot/internal/ai"
@@ -14,6 +15,11 @@ import (
 )
 
 func setupTestServer(t *testing.T, devMode bool) *Server {
+	t.Helper()
+	return newTestServer(t, devMode, "wh-secret", ai.NewClient("", "", "", ""))
+}
+
+func newTestServer(t *testing.T, devMode bool, webhookSecret string, gemini *ai.Client) *Server {
 	t.Helper()
 	store, err := db.Open(t.TempDir())
 	if err != nil {
@@ -25,12 +31,11 @@ func setupTestServer(t *testing.T, devMode bool) *Server {
 	if err != nil {
 		t.Fatalf("load catalog: %v", err)
 	}
-	gemini := ai.NewClient("", "", "", "")
 	tts, err := ai.NewTTSCache(t.TempDir(), gemini)
 	if err != nil {
 		t.Fatalf("tts cache: %v", err)
 	}
-	return NewServer(":0", "test-token", "wh-secret", devMode, 40, store, cat, gemini, tts, nil, slog.Default())
+	return NewServer(":0", "test-token", webhookSecret, devMode, 40, store, cat, gemini, tts, nil, slog.Default())
 }
 
 func TestAuthEnforcementAndMiniAppFlows(t *testing.T) {
@@ -144,9 +149,10 @@ func TestAuthEnforcementAndMiniAppFlows(t *testing.T) {
 		t.Fatalf("submit placement failed: %d %s", rec.Code, rec.Body.String())
 	}
 
-	// TTS fallback returns 503 when Gemini API key is disabled.
+	// TTS fallback returns 503 for a curriculum phrase when Gemini API key is disabled.
+	phrase := devSrv.catalog.AllVocab[0].Ru
 	rec = httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/tts?text=Привет", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/tts?text="+url.QueryEscape(phrase), nil))
 	if rec.Code != http.StatusServiceUnavailable {
 		t.Fatalf("expected 503 on /api/v1/tts when disabled, got %d", rec.Code)
 	}

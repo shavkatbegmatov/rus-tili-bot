@@ -85,6 +85,28 @@ func (s *Store) ClearAIMessages(ctx context.Context, telegramID int64, mode stri
 	return err
 }
 
+// HasAIModelReply reports whether content is one of the user's stored AI tutor replies.
+func (s *Store) HasAIModelReply(ctx context.Context, telegramID int64, content string) (bool, error) {
+	var exists bool
+	err := s.sql.QueryRowContext(ctx, `
+		SELECT EXISTS(
+			SELECT 1 FROM ai_messages
+			WHERE telegram_id = ? AND role = 'model' AND content = ?
+		)
+	`, telegramID, content).Scan(&exists)
+	return exists, err
+}
+
+// RefundAIRequest returns one AI request to the daily quota of the day of at (used when the AI call failed).
+func (s *Store) RefundAIRequest(ctx context.Context, telegramID int64, at time.Time) error {
+	_, err := s.sql.ExecContext(ctx, `
+		UPDATE daily_activity
+		SET ai_requests = ai_requests - 1
+		WHERE telegram_id = ? AND activity_date = ? AND ai_requests > 0
+	`, telegramID, LocalDateString(at))
+	return err
+}
+
 // CheckAndIncrementAIRateLimit enforces daily_activity.ai_requests < dailyLimit and increments it on success.
 func (s *Store) CheckAndIncrementAIRateLimit(ctx context.Context, telegramID int64, dailyLimit int, now time.Time) (allowed bool, remaining int, err error) {
 	today := LocalDateString(now)

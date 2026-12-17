@@ -2,6 +2,7 @@ package bot
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"time"
@@ -200,6 +201,12 @@ func (r *Router) handleSRSCallback(ctx context.Context, cb *telegram.CallbackQue
 		card.NextReviewAt = next.NextReviewAt
 
 		updatedUser, err := r.store.SaveSRSCard(ctx, card, 5, now)
+		if errors.Is(err, db.ErrCardNotDue) {
+			// Old message button or double tap: the card was already reviewed.
+			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Bu so‘z allaqachon takrorlangan")
+			r.sendSRSCard(ctx, chatID, messageID, user, false)
+			return
+		}
 		if err != nil {
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Saqlashda xatolik")
 			return

@@ -2,6 +2,26 @@ package curriculum
 
 import "testing"
 
+func TestIsTTSPhrase(t *testing.T) {
+	cat, err := Load()
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	for _, text := range []string{
+		cat.AllVocab[0].Ru,
+		"  " + cat.AllVocab[0].ExampleRu + "\n",
+		cat.PronunciationDrills[0].Stress,
+		cat.AllLessons[0].Dialogue[0].Ru,
+	} {
+		if !cat.IsTTSPhrase(text) {
+			t.Errorf("expected curriculum phrase to be allowed: %q", text)
+		}
+	}
+	if cat.IsTTSPhrase("Это произвольный текст") || cat.IsTTSPhrase("") {
+		t.Error("arbitrary or empty text must not be allowed")
+	}
+}
+
 func TestLoadCatalogIntegrity(t *testing.T) {
 	cat, err := Load()
 	if err != nil {

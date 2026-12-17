@@ -25,6 +25,9 @@ func main() {
 		logger.Error("config load failed", "err", err)
 		os.Exit(1)
 	}
+	if cfg.WebhookSecretGenerated {
+		logger.Warn("TELEGRAM_WEBHOOK_SECRET is empty: generated a random secret for this process")
+	}
 
 	store, err := db.Open(cfg.DataDir)
 	if err != nil {
@@ -45,6 +48,7 @@ func main() {
 		logger.Error("init tts cache failed", "err", err)
 		os.Exit(1)
 	}
+	ttsCache.SetMaxBytes(int64(cfg.TTSCacheMaxMB) << 20)
 	piperTTS := ai.NewPiperTTS(cfg.PiperBin, cfg.PiperModel)
 	ttsCache.SetLocalFallback(piperTTS)
 	logger.Info("tts initialized", "gemini_enabled", geminiClient.IsEnabled(), "piper_enabled", piperTTS.IsEnabled())

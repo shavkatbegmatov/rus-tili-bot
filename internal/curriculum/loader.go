@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
+	"strings"
 )
 
 //go:embed data/*.json
@@ -24,6 +25,47 @@ type Catalog struct {
 	QuizByID            map[string]QuizQuestion
 	PronunciationDrills []PronunciationDrill
 	DrillsByLevel       map[string][]PronunciationDrill
+
+	// ttsPhrases is the finite set of curriculum Russian texts the Mini App may synthesize.
+	ttsPhrases map[string]struct{}
+}
+
+// IsTTSPhrase reports whether text is one of the curriculum's Russian phrases
+// (lesson examples, dialogue, practice phrases, vocabulary, drills).
+func (c *Catalog) IsTTSPhrase(text string) bool {
+	_, ok := c.ttsPhrases[strings.TrimSpace(text)]
+	return ok
+}
+
+func (c *Catalog) addTTSPhrases(texts ...string) {
+	for _, t := range texts {
+		if t = strings.TrimSpace(t); t != "" {
+			c.ttsPhrases[t] = struct{}{}
+		}
+	}
+}
+
+func (c *Catalog) buildTTSPhrases() {
+	c.ttsPhrases = make(map[string]struct{})
+	for _, l := range c.AllLessons {
+		for _, sec := range l.GrammarSections {
+			for _, ex := range sec.Examples {
+				c.addTTSPhrases(ex.Ru, ex.Stress)
+			}
+		}
+		for _, d := range l.Dialogue {
+			c.addTTSPhrases(d.Ru)
+		}
+		for _, p := range l.PracticePhrases {
+			c.addTTSPhrases(p.Ru, p.Stress)
+		}
+	}
+	for _, w := range c.AllVocab {
+		c.addTTSPhrases(w.Ru, w.Stress, w.ExampleRu)
+	}
+	for _, d := range c.PronunciationDrills {
+		c.addTTSPhrases(d.Ru, d.Stress)
+	}
 }
 
 // Load parses all embedded curriculum JSON files and builds lookup indexes.
@@ -96,6 +138,7 @@ func Load() (*Catalog, error) {
 		cat.DrillsByLevel[d.Level] = append(cat.DrillsByLevel[d.Level], d)
 	}
 
+	cat.buildTTSPhrases()
 	return cat, nil
 }
 

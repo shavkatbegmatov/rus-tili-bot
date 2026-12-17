@@ -147,14 +147,21 @@ func (r *Router) handleQuizCallback(ctx context.Context, cb *telegram.CallbackQu
 		correct := optIdx == q.CorrectIndex
 		if correct {
 			sess.Score++
+		}
+		sess.Index++
+
+		// Compare-and-swap: a second tap on the same question (handled by another worker) loses.
+		updatedRaw, _ := json.Marshal(sess)
+		swapped, err := r.store.UpdateQuizSession(ctx, user.TelegramID, raw, string(updatedRaw))
+		if err != nil || !swapped {
+			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Bu savol allaqachon javoblangan")
+			return
+		}
+		if correct {
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "✅ To‘g‘ri!")
 		} else {
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "❌ Noto‘g‘ri")
 		}
-		sess.Index++
-
-		updatedRaw, _ := json.Marshal(sess)
-		_ = r.store.SaveQuizSession(ctx, user.TelegramID, string(updatedRaw))
 
 		statusLine := "✅ <b>To‘g‘ri javob!</b>"
 		if !correct {
@@ -183,14 +190,15 @@ func (r *Router) handleQuizCallback(ctx context.Context, cb *telegram.CallbackQu
 }
 
 func (r *Router) finishQuiz(ctx context.Context, chatID, messageID int64, user db.User, sess activeQuizSession) {
-	_ = r.store.DeleteQuizSession(ctx, user.TelegramID)
+	// Only the press that actually deletes the session may record and reward the quiz.
+	if deleted, err := r.store.DeleteQuizSession(ctx, user.TelegramID); err != nil || !deleted {
+		return
+	}
 	total := len(sess.QuestionIDs)
 	now := time.Now()
 
-	xpEarned := sess.Score*10 + 15
-	if sess.Type == "placement" {
-		xpEarned = 30 + sess.Score*5
-	}
+	dailyToday, _ := r.store.CountQuizAttemptsToday(ctx, user.TelegramID, "daily", now)
+	xpEarned := QuizXP(sess.Type, sess.Score, user.PlacementDone, dailyToday)
 
 	updatedUser, err := r.store.RecordQuizAttempt(ctx, user.TelegramID, sess.Type, sess.Score, total, xpEarned, now)
 	if err == nil {
@@ -218,6 +226,9 @@ func (r *Router) finishQuiz(ctx context.Context, chatID, messageID int64, user d
 			sess.Score, total, xpEarned, user.StreakDays,
 		))
 	}
+	if xpEarned == 0 {
+		sb.WriteString("\n\n<i>" + telegram.EscapeHTML(QuizNoXPNoteUz) + "</i>")
+	}
 
 	markup := &telegram.InlineKeyboardMarkup{
 		InlineKeyboard: [][]telegram.InlineKeyboardButton{
@@ -229,6 +240,28 @@ func (r *Router) finishQuiz(ctx context.Context, chatID, messageID int64, user d
 		},
 	}
 	r.editOrSend(ctx, chatID, messageID, sb.String(), markup)
+}
+
+// MaxRewardedDailyQuizzes caps how many quizzes per Tashkent day earn XP; later attempts are still recorded.
+const MaxRewardedDailyQuizzes = 5
+
+// QuizNoXPNoteUz explains a zero-XP quiz result to the learner.
+var QuizNoXPNoteUz = fmt.Sprintf("XP daraja testi uchun faqat birinchi marta, kunlik test uchun esa kuniga %d martagacha beriladi.", MaxRewardedDailyQuizzes)
+
+// QuizXP returns the XP for a finished quiz (shared by the bot and the Mini App): the placement
+// test pays only the first time, and a daily quiz pays only while fewer than
+// MaxRewardedDailyQuizzes daily quizzes were already recorded today.
+func QuizXP(quizType string, score int, placementDone bool, dailyQuizzesToday int) int {
+	if quizType == "placement" {
+		if placementDone {
+			return 0
+		}
+		return 30 + score*5
+	}
+	if dailyQuizzesToday >= MaxRewardedDailyQuizzes {
+		return 0
+	}
+	return score*10 + 15
 }
 
 // ComputePlacementLevel maps placement score to CEFR level (A1, A2, B1).

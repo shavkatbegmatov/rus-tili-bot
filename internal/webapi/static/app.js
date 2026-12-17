@@ -479,6 +479,7 @@
           <div style="font-size:40px">🏁</div>
           <h2 class="card-title">${r.quiz_type === "placement" ? "Daraja testi yakunlandi!" : "Test yakunlandi!"}</h2>
           <p style="font-size:18px;font-weight:700;margin:6px 0">${r.score} / ${r.total} to‘g‘ri · +${r.xp_awarded} XP ⭐</p>
+          ${r.xp_note ? `<p class="muted" style="margin:0 0 6px">${esc(r.xp_note)}</p>` : ""}
           ${r.quiz_type === "placement" ? `<div class="badge" style="font-size:14px;padding:6px 14px">Sizning darajangiz: ${esc(r.new_level)}</div>` : ""}
           <button class="btn btn-primary btn-block" id="btnQuizAgain" style="margin-top:14px">Testlar menyusiga qaytish</button>
         </div>

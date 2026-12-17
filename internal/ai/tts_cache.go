@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -18,6 +19,7 @@ import (
 const (
 	maxTTSRunes          = 300
 	geminiQuotaCooldown  = 15 * time.Minute
+	defaultCacheMaxBytes = 512 << 20
 )
 
 // TTSCache stores synthesized WAV audio on disk and deduplicates concurrent requests per phrase.
@@ -31,6 +33,11 @@ type TTSCache struct {
 
 	mu       sync.Mutex
 	inFlight map[string]*inflightCall
+
+	// sizeMu guards disk usage accounting; beyond maxBytes the least recently used files are evicted.
+	sizeMu    sync.Mutex
+	sizeBytes int64
+	maxBytes  int64
 }
 
 type inflightCall struct {
@@ -45,11 +52,27 @@ func NewTTSCache(dataDir string, client *Client) (*TTSCache, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, fmt.Errorf("create tts_cache dir: %w", err)
 	}
-	return &TTSCache{
+	tc := &TTSCache{
 		dir:      dir,
 		client:   client,
 		inFlight: make(map[string]*inflightCall),
-	}, nil
+		maxBytes: defaultCacheMaxBytes,
+	}
+	for _, f := range tc.cacheFiles() {
+		tc.sizeBytes += f.size
+	}
+	return tc, nil
+}
+
+// SetMaxBytes sets the disk cache size limit (default 512 MiB) and evicts immediately if it is exceeded.
+func (tc *TTSCache) SetMaxBytes(n int64) {
+	if tc == nil || n <= 0 {
+		return
+	}
+	tc.sizeMu.Lock()
+	defer tc.sizeMu.Unlock()
+	tc.maxBytes = n
+	tc.evictLocked()
 }
 
 // SetLocalFallback configures a local zero-cost synthesizer (e.g., Piper) used when Gemini TTS is disabled, cooled down, or errors.
@@ -81,7 +104,7 @@ func (tc *TTSCache) GetOrSynthesize(ctx context.Context, text string) ([]byte, e
 	key := cacheKey(clean, tc.modelName(), tc.voiceName())
 	cachePath := filepath.Join(tc.dir, key+".wav")
 
-	if cached, err := os.ReadFile(cachePath); err == nil && len(cached) > 44 {
+	if cached, ok := tc.readCached(cachePath); ok {
 		return cached, nil
 	}
 
@@ -121,7 +144,7 @@ func (tc *TTSCache) synthesizeAndCache(ctx context.Context, clean, key, cachePat
 	if tc.client != nil && tc.client.IsEnabled() && !tc.inCooldown() {
 		wav, err := tc.client.SynthesizeSpeech(ctx, clean)
 		if err == nil && len(wav) > 44 {
-			writeCacheAtomic(cachePath, wav)
+			tc.writeCache(cachePath, wav)
 			return wav, nil
 		}
 		geminiErr = err
@@ -135,12 +158,12 @@ func (tc *TTSCache) synthesizeAndCache(ctx context.Context, clean, key, cachePat
 
 	if tc.local != nil && tc.local.IsEnabled() {
 		localPath := filepath.Join(tc.dir, "local_"+cacheKey(clean, "piper", "ru")+".wav")
-		if cached, err := os.ReadFile(localPath); err == nil && len(cached) > 44 {
+		if cached, ok := tc.readCached(localPath); ok {
 			return cached, nil
 		}
 		wav, err := tc.local.SynthesizeWAV(ctx, clean)
 		if err == nil && len(wav) > 44 {
-			writeCacheAtomic(localPath, wav)
+			tc.writeCache(localPath, wav)
 			return wav, nil
 		}
 		if err != nil {
@@ -170,11 +193,92 @@ func (tc *TTSCache) setCooldown(d time.Duration) {
 	tc.cooldownMu.Unlock()
 }
 
-func writeCacheAtomic(path string, wav []byte) {
-	tmpPath := path + ".tmp"
-	if err := os.WriteFile(tmpPath, wav, 0o644); err == nil {
-		_ = os.Rename(tmpPath, path)
+// readCached returns a cached WAV and refreshes its mtime, which eviction uses as "last used".
+func (tc *TTSCache) readCached(path string) ([]byte, bool) {
+	data, err := os.ReadFile(path)
+	if err != nil || len(data) <= 44 {
+		return nil, false
 	}
+	now := time.Now()
+	_ = os.Chtimes(path, now, now)
+	return data, true
+}
+
+// writeCache stores wav atomically (temp file + rename) and enforces the size limit.
+func (tc *TTSCache) writeCache(path string, wav []byte) {
+	tmpPath := path + ".tmp"
+	if err := os.WriteFile(tmpPath, wav, 0o644); err != nil {
+		return
+	}
+
+	tc.sizeMu.Lock()
+	defer tc.sizeMu.Unlock()
+	var oldSize int64
+	if info, err := os.Stat(path); err == nil {
+		oldSize = info.Size()
+	}
+	if err := os.Rename(tmpPath, path); err != nil {
+		_ = os.Remove(tmpPath)
+		return
+	}
+	tc.sizeBytes += int64(len(wav)) - oldSize
+	tc.evictLocked()
+}
+
+type cacheFile struct {
+	path    string
+	size    int64
+	modTime time.Time
+}
+
+func (tc *TTSCache) cacheFiles() []cacheFile {
+	entries, err := os.ReadDir(tc.dir)
+	if err != nil {
+		return nil
+	}
+	files := make([]cacheFile, 0, len(entries))
+	for _, e := range entries {
+		if !e.Type().IsRegular() || !strings.HasSuffix(e.Name(), ".wav") {
+			continue
+		}
+		info, err := e.Info()
+		if err != nil {
+			continue
+		}
+		files = append(files, cacheFile{path: filepath.Join(tc.dir, e.Name()), size: info.Size(), modTime: info.ModTime()})
+	}
+	return files
+}
+
+// evictLocked removes least recently used files down to 90% of maxBytes once the limit is exceeded.
+// Callers must hold sizeMu.
+func (tc *TTSCache) evictLocked() {
+	if tc.sizeBytes <= tc.maxBytes {
+		return
+	}
+	files := tc.cacheFiles()
+	var total int64
+	for _, f := range files {
+		total += f.size
+	}
+	tc.sizeBytes = total // resync with what is actually on disk
+	if total <= tc.maxBytes {
+		return
+	}
+
+	sort.Slice(files, func(i, j int) bool { return files[i].modTime.Before(files[j].modTime) })
+	target := tc.maxBytes / 10 * 9
+	removed := 0
+	for _, f := range files {
+		if tc.sizeBytes <= target {
+			break
+		}
+		if err := os.Remove(f.path); err == nil {
+			tc.sizeBytes -= f.size
+			removed++
+		}
+	}
+	slog.Info("tts cache evicted old files", "removed", removed, "size_bytes", tc.sizeBytes, "max_bytes", tc.maxBytes)
 }
 
 func (tc *TTSCache) modelName() string {

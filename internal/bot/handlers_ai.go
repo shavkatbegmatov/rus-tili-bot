@@ -192,7 +192,8 @@ func (r *Router) handleAITextMessage(ctx context.Context, user db.User, chatID i
 		_, _ = r.tg.SendMessage(ctx, chatID, "AI Repetitor o‘chiq (GEMINI_API_KEY sozlanmagan). Asosiy menyu: /start", nil)
 		return
 	}
-	allowed, remaining, err := r.store.CheckAndIncrementAIRateLimit(ctx, user.TelegramID, r.aiLimit, time.Now())
+	chargedAt := time.Now()
+	allowed, remaining, err := r.store.CheckAndIncrementAIRateLimit(ctx, user.TelegramID, r.aiLimit, chargedAt)
 	if err != nil {
 		_, _ = r.tg.SendMessage(ctx, chatID, "Xatolik yuz berdi.", nil)
 		return
@@ -213,6 +214,7 @@ func (r *Router) handleAITextMessage(ctx context.Context, user db.User, chatID i
 
 	reply, err := r.gemini.Chat(ctx, user.AIMode, user.Level, history, text)
 	if err != nil {
+		r.refundAI(ctx, user.TelegramID, chargedAt)
 		r.logger.Warn("gemini chat failed", "err", err)
 		_, _ = r.tg.SendMessage(ctx, chatID, telegram.EscapeHTML(ai.FriendlyErrorUz(err)), nil)
 		return
@@ -268,7 +270,8 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 		return
 	}
 
-	allowed, remaining, err := r.store.CheckAndIncrementAIRateLimit(ctx, user.TelegramID, r.aiLimit, time.Now())
+	chargedAt := time.Now()
+	allowed, remaining, err := r.store.CheckAndIncrementAIRateLimit(ctx, user.TelegramID, r.aiLimit, chargedAt)
 	if err != nil {
 		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Xatolik yuz berdi.", nil)
 		return
@@ -282,11 +285,13 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 	defer stopTyping()
 	tgFile, err := r.tg.GetFile(ctx, fileID)
 	if err != nil || tgFile.FilePath == "" {
+		r.refundAI(ctx, user.TelegramID, chargedAt)
 		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Ovozli faylni yuklab bo‘lmadi.", nil)
 		return
 	}
 	audioBytes, err := r.tg.DownloadFile(ctx, tgFile.FilePath, maxVoiceBytes)
 	if err != nil {
+		r.refundAI(ctx, user.TelegramID, chargedAt)
 		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Ovozli faylni o‘qishda xatolik.", nil)
 		return
 	}
@@ -297,6 +302,7 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 
 	eval, err := r.gemini.EvaluatePronunciation(ctx, user.Level, targetPhrase, audioBytes, mimeType)
 	if err != nil {
+		r.refundAI(ctx, user.TelegramID, chargedAt)
 		r.logger.Warn("gemini pronunciation eval failed", "err", err)
 		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, telegram.EscapeHTML(ai.FriendlyErrorUz(err)), nil)
 		return
@@ -307,6 +313,15 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 		telegram.FormatAITextHTML(eval) +
 		fmt.Sprintf("\n\n<i>+15 XP · Bugungi AI limit: %d qoldi</i>", remaining)
 	_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, out, nil)
+}
+
+// refundAI gives the AI quota back after a failed call, on a fresh context because ctx may have expired.
+func (r *Router) refundAI(ctx context.Context, telegramID int64, at time.Time) {
+	refundCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	if err := r.store.RefundAIRequest(refundCtx, telegramID, at); err != nil {
+		r.logger.Warn("ai quota refund failed", "err", err)
+	}
 }
 
 func (r *Router) startTypingLoop(ctx context.Context, chatID int64) func() {

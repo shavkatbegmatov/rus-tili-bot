@@ -267,8 +267,28 @@ func (s *Store) GetQuizSession(ctx context.Context, telegramID int64) (string, e
 	return payload, err
 }
 
-// DeleteQuizSession deletes the active in-chat quiz state for a user.
-func (s *Store) DeleteQuizSession(ctx context.Context, telegramID int64) error {
-	_, err := s.sql.ExecContext(ctx, `DELETE FROM user_quiz_sessions WHERE telegram_id = ?`, telegramID)
-	return err
+// UpdateQuizSession replaces the quiz state only if it still equals oldPayload (compare-and-swap),
+// so two concurrent button presses cannot both advance the same question.
+func (s *Store) UpdateQuizSession(ctx context.Context, telegramID int64, oldPayload, newPayload string) (bool, error) {
+	res, err := s.sql.ExecContext(ctx, `
+		UPDATE user_quiz_sessions
+		SET payload_json = ?, updated_at = CURRENT_TIMESTAMP
+		WHERE telegram_id = ? AND payload_json = ?
+	`, newPayload, telegramID, oldPayload)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
+// DeleteQuizSession deletes the active in-chat quiz state and reports whether a session existed,
+// letting callers finish (and reward) a quiz exactly once.
+func (s *Store) DeleteQuizSession(ctx context.Context, telegramID int64) (bool, error) {
+	res, err := s.sql.ExecContext(ctx, `DELETE FROM user_quiz_sessions WHERE telegram_id = ?`, telegramID)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
 }
