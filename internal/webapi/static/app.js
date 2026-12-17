@@ -425,12 +425,12 @@
     el.querySelectorAll("[data-rate]").forEach((b) => {
       b.onclick = async () => {
         const rating = Number(b.dataset.rate);
-        await api("/api/v1/srs/review", {
+        const res = await api("/api/v1/srs/review", {
           method: "POST",
           json: { word_id: card.word.id, rating }
         });
         haptic("medium");
-        showToast("+5 XP ⭐");
+        showToast(res.xp_awarded ? `+${res.xp_awarded} XP ⭐` : (res.xp_note || "Takrorlandi"));
         await Promise.all([loadSRS(), loadMe()]);
         renderSRS();
       };

@@ -329,7 +329,7 @@ func (s *Server) handleSRSReview(w http.ResponseWriter, r *http.Request, user db
 	card.Lapses = next.Lapses
 	card.NextReviewAt = next.NextReviewAt
 
-	updatedUser, err := s.store.SaveSRSCard(r.Context(), card, 5, now)
+	updatedUser, xpAwarded, err := s.store.SaveSRSCard(r.Context(), card, srs.ReviewXP, now)
 	if errors.Is(err, db.ErrCardNotDue) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "Bu kartochkani takrorlash vaqti hali kelmagan"})
 		return
@@ -339,11 +339,15 @@ func (s *Server) handleSRSReview(w http.ResponseWriter, r *http.Request, user db
 		return
 	}
 	stats, _ := s.store.GetSRSStats(r.Context(), user.TelegramID, now)
-	writeJSON(w, http.StatusOK, map[string]any{
-		"xp_awarded": 5,
+	resp := map[string]any{
+		"xp_awarded": xpAwarded,
 		"user":       updatedUser,
 		"stats":      stats,
-	})
+	}
+	if xpAwarded == 0 {
+		resp["xp_note"] = srs.NoReviewXPNoteUz
+	}
+	writeJSON(w, http.StatusOK, resp)
 }
 
 type publicQuizQuestion struct {

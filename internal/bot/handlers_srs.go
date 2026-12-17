@@ -200,7 +200,7 @@ func (r *Router) handleSRSCallback(ctx context.Context, cb *telegram.CallbackQue
 		card.Lapses = next.Lapses
 		card.NextReviewAt = next.NextReviewAt
 
-		updatedUser, err := r.store.SaveSRSCard(ctx, card, 5, now)
+		updatedUser, xpAwarded, err := r.store.SaveSRSCard(ctx, card, srs.ReviewXP, now)
 		if errors.Is(err, db.ErrCardNotDue) {
 			// Old message button or double tap: the card was already reviewed.
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Bu so‘z allaqachon takrorlangan")
@@ -211,7 +211,11 @@ func (r *Router) handleSRSCallback(ctx context.Context, cb *telegram.CallbackQue
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Saqlashda xatolik")
 			return
 		}
-		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "+5 XP ⭐")
+		if xpAwarded > 0 {
+			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, fmt.Sprintf("+%d XP ⭐", xpAwarded))
+		} else {
+			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, srs.NoReviewXPNoteUz)
+		}
 		r.sendSRSCard(ctx, chatID, messageID, updatedUser, false)
 
 	case "audio":

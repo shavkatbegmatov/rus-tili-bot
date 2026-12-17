@@ -184,12 +184,31 @@ var ErrCardNotDue = errors.New("srs card is not due")
 // SaveSRSCard persists updated SM-2 state and awards review XP atomically, but only while the
 // stored card is still due at now. Otherwise it changes nothing and returns ErrCardNotDue, so
 // repeated or replayed reviews cannot farm XP.
-func (s *Store) SaveSRSCard(ctx context.Context, card SRSCardRecord, xpEarned int, now time.Time) (User, error) {
+//
+// Review XP is paid at most once per card per Tashkent day: a card rated "Again" comes back in
+// 10 minutes and is reviewed again, but that repeat review earns 0 XP. The XP actually awarded
+// is returned.
+func (s *Store) SaveSRSCard(ctx context.Context, card SRSCardRecord, xpEarned int, now time.Time) (User, int, error) {
 	tx, err := s.sql.BeginTx(ctx, nil)
 	if err != nil {
-		return User{}, err
+		return User{}, 0, err
 	}
 	defer func() { _ = tx.Rollback() }()
+
+	var lastReviewed sql.NullTime
+	err = tx.QueryRowContext(ctx, `
+		SELECT last_reviewed_at FROM user_srs
+		WHERE telegram_id = ? AND word_id = ? AND next_review_at <= ?
+	`, card.TelegramID, card.WordID, now.UTC()).Scan(&lastReviewed)
+	if errors.Is(err, sql.ErrNoRows) {
+		return User{}, 0, ErrCardNotDue
+	}
+	if err != nil {
+		return User{}, 0, fmt.Errorf("select user_srs: %w", err)
+	}
+	if lastReviewed.Valid && !lastReviewed.Time.Before(LocalDayStart(now)) {
+		xpEarned = 0
+	}
 
 	res, err := tx.ExecContext(ctx, `
 		UPDATE user_srs
@@ -203,21 +222,22 @@ func (s *Store) SaveSRSCard(ctx context.Context, card SRSCardRecord, xpEarned in
 	`, card.Repetitions, card.IntervalDays, card.EaseFactor, card.NextReviewAt.UTC(), now.UTC(), card.Lapses,
 		card.TelegramID, card.WordID, now.UTC())
 	if err != nil {
-		return User{}, fmt.Errorf("update user_srs: %w", err)
+		return User{}, 0, fmt.Errorf("update user_srs: %w", err)
 	}
 	if n, err := res.RowsAffected(); err != nil {
-		return User{}, err
+		return User{}, 0, err
 	} else if n == 0 {
-		return User{}, ErrCardNotDue
+		return User{}, 0, ErrCardNotDue
 	}
 
 	if err := addXPInTx(ctx, tx, card.TelegramID, xpEarned, 1, 0, now); err != nil {
-		return User{}, err
+		return User{}, 0, err
 	}
 	if err := tx.Commit(); err != nil {
-		return User{}, err
+		return User{}, 0, err
 	}
-	return s.GetUser(ctx, card.TelegramID)
+	user, err := s.GetUser(ctx, card.TelegramID)
+	return user, xpEarned, err
 }
 
 // GetSRSStats returns enrolled, due, mastered (>=21d), and reviewed-today counts.

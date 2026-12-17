@@ -66,7 +66,7 @@ func TestStoreWALAndLearningFlows(t *testing.T) {
 	card.Repetitions = 1
 	card.IntervalDays = 1
 	card.NextReviewAt = day4.Add(24 * time.Hour)
-	u, err = store.SaveSRSCard(ctx, card, 5, day4)
+	u, _, err = store.SaveSRSCard(ctx, card, 5, day4)
 	if err != nil || u.XP != 40 {
 		t.Fatalf("SaveSRSCard unexpected user=%+v err=%v", u, err)
 	}

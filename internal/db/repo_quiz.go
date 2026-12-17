@@ -33,8 +33,7 @@ func (s *Store) SaveWebQuizSession(ctx context.Context, telegramID int64, quizTy
 
 // CountQuizAttemptsToday counts the user's recorded attempts of quizType since midnight Tashkent time.
 func (s *Store) CountQuizAttemptsToday(ctx context.Context, telegramID int64, quizType string, now time.Time) (int, error) {
-	local := now.In(TashkentTZ)
-	dayStart := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, TashkentTZ).UTC()
+	dayStart := LocalDayStart(now).UTC()
 	var n int
 	// created_at is SQLite CURRENT_TIMESTAMP text in UTC ("YYYY-MM-DD HH:MM:SS"), so compare as text.
 	err := s.sql.QueryRowContext(ctx, `

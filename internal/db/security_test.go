@@ -4,6 +4,8 @@ import (
 	"errors"
 	"testing"
 	"time"
+
+	"rus_tili_bot/internal/srs"
 )
 
 func openTestStore(t *testing.T) *Store {
@@ -32,17 +34,17 @@ func TestSaveSRSCardOnlyWhenDue(t *testing.T) {
 		t.Fatalf("GetSRSCard: %v", err)
 	}
 	card.NextReviewAt = now.Add(24 * time.Hour)
-	u, err := store.SaveSRSCard(ctx, card, 5, now)
+	u, _, err := store.SaveSRSCard(ctx, card, 5, now)
 	if err != nil || u.XP != 5 {
 		t.Fatalf("due review: xp=%d err=%v", u.XP, err)
 	}
 
 	// Card is now scheduled for tomorrow: reviewing it again must fail and award nothing.
-	if _, err := store.SaveSRSCard(ctx, card, 5, now.Add(time.Minute)); !errors.Is(err, ErrCardNotDue) {
+	if _, _, err := store.SaveSRSCard(ctx, card, 5, now.Add(time.Minute)); !errors.Is(err, ErrCardNotDue) {
 		t.Fatalf("expected ErrCardNotDue for a not-yet-due card, got %v", err)
 	}
 	// A word that was never enrolled is rejected too (no implicit insert).
-	if _, err := store.SaveSRSCard(ctx, SRSCardRecord{TelegramID: 7, WordID: "ghost", EaseFactor: 2.5}, 5, now); !errors.Is(err, ErrCardNotDue) {
+	if _, _, err := store.SaveSRSCard(ctx, SRSCardRecord{TelegramID: 7, WordID: "ghost", EaseFactor: 2.5}, 5, now); !errors.Is(err, ErrCardNotDue) {
 		t.Fatalf("expected ErrCardNotDue for an unenrolled word, got %v", err)
 	}
 	if u, _ := store.GetUser(ctx, 7); u.XP != 5 {
@@ -50,8 +52,75 @@ func TestSaveSRSCardOnlyWhenDue(t *testing.T) {
 	}
 
 	// Once due again, the review goes through.
-	if _, err := store.SaveSRSCard(ctx, card, 5, now.Add(25*time.Hour)); err != nil {
+	if _, _, err := store.SaveSRSCard(ctx, card, 5, now.Add(25*time.Hour)); err != nil {
 		t.Fatalf("review after due time: %v", err)
+	}
+}
+
+// reviewWord rates the enrolled word at the given time like the bot and Mini App do and returns
+// the XP that was awarded.
+func reviewWord(t *testing.T, store *Store, wordID string, rating int, at time.Time) int {
+	t.Helper()
+	card, err := store.GetSRSCard(t.Context(), 7, wordID)
+	if err != nil {
+		t.Fatalf("GetSRSCard: %v", err)
+	}
+	next := srs.Review(srs.CardState{
+		Repetitions:  card.Repetitions,
+		IntervalDays: card.IntervalDays,
+		EaseFactor:   card.EaseFactor,
+		Lapses:       card.Lapses,
+		NextReviewAt: card.NextReviewAt,
+	}, rating, at)
+	card.Repetitions, card.IntervalDays, card.EaseFactor = next.Repetitions, next.IntervalDays, next.EaseFactor
+	card.Lapses, card.NextReviewAt = next.Lapses, next.NextReviewAt
+	_, xp, err := store.SaveSRSCard(t.Context(), card, srs.ReviewXP, at)
+	if err != nil {
+		t.Fatalf("review %s at %s: %v", wordID, at, err)
+	}
+	return xp
+}
+
+func TestSRSReviewXPOncePerCardPerDay(t *testing.T) {
+	store := openTestStore(t)
+	ctx := t.Context()
+	now := time.Date(2026, 12, 17, 10, 0, 0, 0, TashkentTZ)
+	if _, err := store.EnrollWords(ctx, 7, []string{"w1", "w2"}, 10, now); err != nil {
+		t.Fatalf("EnrollWords: %v", err)
+	}
+
+	// "Again" brings the card back every 10 minutes, but only the first review of the day pays.
+	at := now
+	if xp := reviewWord(t, store, "w1", srs.RatingAgain, at); xp != srs.ReviewXP {
+		t.Fatalf("first review of the day: xp=%d", xp)
+	}
+	for i := 0; i < 3; i++ {
+		at = at.Add(11 * time.Minute)
+		if xp := reviewWord(t, store, "w1", srs.RatingAgain, at); xp != 0 {
+			t.Fatalf("repeat review %d the same day: xp=%d", i+1, xp)
+		}
+	}
+	at = at.Add(11 * time.Minute)
+	if xp := reviewWord(t, store, "w1", srs.RatingGood, at); xp != 0 {
+		t.Fatalf("recovering the card the same day: xp=%d", xp)
+	}
+	// Good schedules it for tomorrow: the next day's review pays again.
+	if xp := reviewWord(t, store, "w1", srs.RatingGood, at.Add(24*time.Hour)); xp != srs.ReviewXP {
+		t.Fatalf("next day's review: xp=%d", xp)
+	}
+
+	// The day is the Tashkent calendar day (UTC+5), not the UTC one: 23:55 and 00:06 are
+	// different days here although both fall on the same UTC date.
+	lateEvening := time.Date(2026, 12, 18, 23, 55, 0, 0, TashkentTZ)
+	if xp := reviewWord(t, store, "w2", srs.RatingAgain, lateEvening); xp != srs.ReviewXP {
+		t.Fatalf("late evening review: xp=%d", xp)
+	}
+	if xp := reviewWord(t, store, "w2", srs.RatingAgain, lateEvening.Add(11*time.Minute)); xp != srs.ReviewXP {
+		t.Fatalf("review after Tashkent midnight: xp=%d", xp)
+	}
+
+	if u, _ := store.GetUser(ctx, 7); u.XP != 4*srs.ReviewXP {
+		t.Fatalf("total XP: got %d, want %d", u.XP, 4*srs.ReviewXP)
 	}
 }
 

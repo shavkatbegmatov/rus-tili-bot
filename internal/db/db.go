@@ -144,3 +144,9 @@ func (s *Store) migrate(ctx context.Context) error {
 func LocalDateString(t time.Time) string {
 	return t.In(TashkentTZ).Format("2006-01-02")
 }
+
+// LocalDayStart returns midnight of t's Tashkent calendar day.
+func LocalDayStart(t time.Time) time.Time {
+	local := t.In(TashkentTZ)
+	return time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, TashkentTZ)
+}

@@ -189,8 +189,14 @@ func TestSRSReviewOnlyForDueCards(t *testing.T) {
 	wordID := due.Cards[0].Word.ID
 
 	review := map[string]any{"word_id": wordID, "rating": 4}
-	if rec := serve(t, h, http.MethodPost, "/api/v1/srs/review", review, nil); rec.Code != http.StatusOK {
+	rec := serve(t, h, http.MethodPost, "/api/v1/srs/review", review, nil)
+	if rec.Code != http.StatusOK {
 		t.Fatalf("first review: %d %s", rec.Code, rec.Body.String())
+	}
+	if got := decode[struct {
+		XPAwarded int `json:"xp_awarded"`
+	}](t, rec).XPAwarded; got != 5 {
+		t.Fatalf("first review: xp_awarded=%d, want 5", got)
 	}
 	xpAfterFirst := decode[struct {
 		User struct {

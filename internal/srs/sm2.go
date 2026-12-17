@@ -13,6 +13,13 @@ const (
 	RatingEasy  = 4
 )
 
+// ReviewXP is the XP for reviewing a due card. It is paid once per card per day: a card rated
+// "Again" comes back in 10 minutes, but the repeat review earns nothing.
+const ReviewXP = 5
+
+// NoReviewXPNoteUz explains a review that earned no XP.
+const NoReviewXPNoteUz = "Takrorlandi. Bu so‘z uchun bugungi XP allaqachon olingan."
+
 // CardState represents SM-2 scheduling parameters for one flashcard.
 type CardState struct {
 	Repetitions  int
