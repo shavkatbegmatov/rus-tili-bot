@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -155,5 +156,42 @@ func TestAuthEnforcementAndMiniAppFlows(t *testing.T) {
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/tts?text="+url.QueryEscape(phrase), nil))
 	if rec.Code != http.StatusServiceUnavailable {
 		t.Fatalf("expected 503 on /api/v1/tts when disabled, got %d", rec.Code)
+	}
+}
+
+func TestListenFailsOnBusyPortAndServesOtherwise(t *testing.T) {
+	busy, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer busy.Close()
+
+	srv := setupTestServer(t, true)
+	srv.addr = busy.Addr().String()
+	if err := srv.Listen(); err == nil {
+		t.Fatal("Listen must fail while the port is taken")
+	}
+
+	srv.addr = "127.0.0.1:0"
+	if err := srv.Listen(); err != nil {
+		t.Fatalf("Listen on a free port: %v", err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- srv.Start() }()
+
+	resp, err := http.Get("http://" + srv.listener.Addr().String() + "/healthz")
+	if err != nil {
+		t.Fatalf("GET /healthz: %v", err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("/healthz: %d", resp.StatusCode)
+	}
+
+	if err := srv.Shutdown(t.Context()); err != nil {
+		t.Fatalf("Shutdown: %v", err)
+	}
+	if err := <-done; err != nil {
+		t.Fatalf("Start after Shutdown must return nil, got %v", err)
 	}
 }

@@ -3,8 +3,10 @@ package webapi
 import (
 	"context"
 	"embed"
+	"errors"
 	"io/fs"
 	"log/slog"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -33,6 +35,7 @@ type Server struct {
 	router        *bot.Router
 	logger        *slog.Logger
 	httpServer    *http.Server
+	listener      net.Listener
 }
 
 // NewServer configures all routes and timeouts for the HTTP server.
@@ -86,11 +89,28 @@ func (s *Server) Handler() http.Handler {
 	return s.httpServer.Handler
 }
 
-// Start runs the HTTP server until closed.
+// Listen binds the HTTP address. Calling it before Start makes a busy port fail at startup,
+// before the bot changes anything on Telegram's side.
+func (s *Server) Listen() error {
+	ln, err := net.Listen("tcp", s.addr)
+	if err != nil {
+		return err
+	}
+	s.listener = ln
+	return nil
+}
+
+// Start serves HTTP until the server is shut down, on the listener from Listen if it was called.
 func (s *Server) Start() error {
-	s.logger.Info("http server listening", "addr", s.addr, "dev_mode", s.devMode)
-	err := s.httpServer.ListenAndServe()
-	if err == http.ErrServerClosed {
+	var err error
+	if s.listener != nil {
+		s.logger.Info("http server listening", "addr", s.listener.Addr().String(), "dev_mode", s.devMode)
+		err = s.httpServer.Serve(s.listener)
+	} else {
+		s.logger.Info("http server listening", "addr", s.addr, "dev_mode", s.devMode)
+		err = s.httpServer.ListenAndServe()
+	}
+	if errors.Is(err, http.ErrServerClosed) {
 		return nil
 	}
 	return err

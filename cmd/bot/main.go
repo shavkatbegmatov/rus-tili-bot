@@ -19,12 +19,19 @@ import (
 )
 
 func main() {
+	os.Exit(run())
+}
+
+// run starts the bot and returns the process exit code: 0 after a normal shutdown, 1 when it
+// could not start or the HTTP server failed. Returning instead of calling os.Exit lets deferred
+// cleanup (closing the database) run on every path.
+func run() int {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 
 	cfg, err := config.Load()
 	if err != nil {
 		logger.Error("config load failed", "err", err)
-		os.Exit(1)
+		return 1
 	}
 	if cfg.WebhookSecretGenerated {
 		logger.Warn("TELEGRAM_WEBHOOK_SECRET is empty: generated a random secret for this process")
@@ -33,21 +40,21 @@ func main() {
 	store, err := db.Open(cfg.DataDir)
 	if err != nil {
 		logger.Error("open sqlite store failed", "err", err)
-		os.Exit(1)
+		return 1
 	}
 	defer store.Close()
 
 	catalog, err := curriculum.Load()
 	if err != nil {
 		logger.Error("load embedded curriculum failed", "err", err)
-		os.Exit(1)
+		return 1
 	}
 
 	geminiClient := ai.NewClient(cfg.GeminiAPIKey, cfg.GeminiModel, cfg.GeminiTTSModel, cfg.GeminiTTSVoice)
 	ttsCache, err := ai.NewTTSCache(cfg.DataDir, geminiClient)
 	if err != nil {
 		logger.Error("init tts cache failed", "err", err)
-		os.Exit(1)
+		return 1
 	}
 	ttsCache.SetMaxBytes(int64(cfg.TTSCacheMaxMB) << 20)
 	piperTTS := ai.NewPiperTTS(cfg.PiperBin, cfg.PiperModel)
@@ -80,6 +87,12 @@ func main() {
 		router,
 		logger,
 	)
+	// Bind the port before talking to Telegram, so an instance that cannot serve does not
+	// change the webhook or start polling.
+	if err := srv.Listen(); err != nil {
+		logger.Error("http listen failed", "addr", cfg.HTTPAddr, "err", err)
+		return 1
+	}
 
 	rootCtx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stopSignals()
@@ -133,11 +146,13 @@ func main() {
 		logger.Info("TELEGRAM_BOT_TOKEN empty in DEV_MODE: running Mini App HTTP server only")
 	}
 
+	exitCode := 0
 	select {
 	case <-rootCtx.Done():
 		logger.Info("shutting down gracefully...")
 	case err := <-errCh:
 		logger.Error("http server stopped unexpectedly", "err", err)
+		exitCode = 1
 		stopSignals()
 	}
 
@@ -147,7 +162,12 @@ func main() {
 		logger.Warn("http shutdown error", "err", err)
 	}
 	router.Wait()
+	if exitCode != 0 {
+		logger.Error("stopped after a failure", "exit_code", exitCode)
+		return exitCode
+	}
 	logger.Info("stopped cleanly")
+	return 0
 }
 
 func runPolling(ctx context.Context, tg *telegram.Client, router *bot.Router, logger *slog.Logger) {
