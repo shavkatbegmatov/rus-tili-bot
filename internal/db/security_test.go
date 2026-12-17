@@ -197,3 +197,26 @@ func TestQuizAttemptCountAndAIRefund(t *testing.T) {
 		t.Fatalf("expected ai_requests=0 after refund, got %d", act.AIRequests)
 	}
 }
+
+func TestLatestAIModelReply(t *testing.T) {
+	store := openTestStore(t)
+	ctx := t.Context()
+
+	if got, err := store.LatestAIModelReply(ctx, 7); err != nil || got != "" {
+		t.Fatalf("no replies yet: got %q, err=%v", got, err)
+	}
+	for _, m := range []struct{ mode, role, content string }{
+		{"chat", "user", "Как дела?"},
+		{"chat", "model", "Хорошо!"},
+		{"fix", "user", "Я идти"},
+		{"fix", "model", "Я иду."},
+		{"fix", "user", "Спасибо"},
+	} {
+		if err := store.AddAIMessage(ctx, 7, m.mode, m.role, m.content); err != nil {
+			t.Fatalf("AddAIMessage: %v", err)
+		}
+	}
+	if got, err := store.LatestAIModelReply(ctx, 7); err != nil || got != "Я иду." {
+		t.Fatalf("latest model reply across modes: got %q, err=%v", got, err)
+	}
+}

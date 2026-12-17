@@ -311,3 +311,27 @@ func TestAIChatRefundsQuotaOnFailure(t *testing.T) {
 		t.Fatalf("successful call must use one request: remaining=%d", got)
 	}
 }
+
+func TestSecurityHeaders(t *testing.T) {
+	srv := setupTestServer(t, true)
+	h := srv.Handler()
+
+	for _, path := range []string{"/", "/app.js", "/api/v1/me", "/healthz"} {
+		rec := serve(t, h, http.MethodGet, path, nil, nil)
+		csp := rec.Header().Get("Content-Security-Policy")
+		for _, want := range []string{"default-src 'self'", "script-src 'self' https://telegram.org/js/telegram-web-app.js", "object-src 'none'", "frame-ancestors 'self' https://*.telegram.org"} {
+			if !strings.Contains(csp, want) {
+				t.Fatalf("%s: CSP %q lacks %q", path, csp, want)
+			}
+		}
+		if strings.Contains(csp, "'unsafe-eval'") || strings.Contains(strings.SplitN(csp, "style-src", 2)[0], "'unsafe-inline'") {
+			t.Fatalf("%s: scripts must not allow inline or eval: %q", path, csp)
+		}
+		if got := rec.Header().Get("X-Content-Type-Options"); got != "nosniff" {
+			t.Fatalf("%s: X-Content-Type-Options=%q", path, got)
+		}
+		if got := rec.Header().Get("Referrer-Policy"); got != "no-referrer" {
+			t.Fatalf("%s: Referrer-Policy=%q", path, got)
+		}
+	}
+}

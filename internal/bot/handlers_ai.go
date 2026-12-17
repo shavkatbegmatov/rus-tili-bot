@@ -80,9 +80,7 @@ func (r *Router) enterPronounceMode(ctx context.Context, chatID, messageID int64
 	drillIdx = drillIdx % len(drills)
 	d := drills[drillIdx]
 
-	r.drillMu.Lock()
-	r.drillState[user.TelegramID] = d.Ru
-	r.drillMu.Unlock()
+	r.drillState.Set(user.TelegramID, d.Ru)
 
 	aiNote := "🎙 <b>Telegram mikrofonini bosib ovozli xabar yuboring</b> — AI talaffuzingizni 10 ballik tizimda tekshiradi!"
 	if !r.gemini.IsEnabled() {
@@ -168,10 +166,8 @@ func (r *Router) handleAICallback(ctx context.Context, cb *telegram.CallbackQuer
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "TTS o‘chiq")
 			return
 		}
-		r.replyMu.RLock()
-		txt := r.lastReplies[chatID]
-		r.replyMu.RUnlock()
-		if txt == "" {
+		txt, err := r.store.LatestAIModelReply(ctx, user.TelegramID)
+		if err != nil || txt == "" {
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Matn topilmadi")
 			return
 		}
@@ -223,10 +219,6 @@ func (r *Router) handleAITextMessage(ctx context.Context, user db.User, chatID i
 	_ = r.store.AddAIMessage(ctx, user.TelegramID, user.AIMode, "user", text)
 	_ = r.store.AddAIMessage(ctx, user.TelegramID, user.AIMode, "model", reply)
 	_, _ = r.store.AddXPAndUpdateStreak(ctx, user.TelegramID, 5, 0, 0, time.Now())
-
-	r.replyMu.Lock()
-	r.lastReplies[chatID] = reply
-	r.replyMu.Unlock()
 
 	formatted := telegram.FormatAITextHTML(reply) + fmt.Sprintf("\n\n<i>+5 XP · Bugungi AI limit: %d qoldi</i>", remaining)
 	var rows [][]telegram.InlineKeyboardButton
@@ -296,9 +288,7 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 		return
 	}
 
-	r.drillMu.RLock()
-	targetPhrase := r.drillState[user.TelegramID]
-	r.drillMu.RUnlock()
+	targetPhrase, _ := r.drillState.Get(user.TelegramID)
 
 	eval, err := r.gemini.EvaluatePronunciation(ctx, user.Level, targetPhrase, audioBytes, mimeType)
 	if err != nil {

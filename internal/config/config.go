@@ -30,6 +30,11 @@ type Config struct {
 	PiperModel            string
 	TTSCacheMaxMB         int
 
+	// BackupIntervalHours is how often a database snapshot is written to <DATA_DIR>/backups
+	// (0 turns backups off); BackupKeep is how many snapshots are kept.
+	BackupIntervalHours int
+	BackupKeep          int
+
 	// WebhookSecretGenerated is true when TELEGRAM_WEBHOOK_SECRET was empty in webhook mode
 	// and a random per-process secret was created instead.
 	WebhookSecretGenerated bool
@@ -62,6 +67,8 @@ func LoadFromEnv() (Config, error) {
 		PiperBin:              getEnvDefault("PIPER_BIN", "/app/piper/piper"),
 		PiperModel:            getEnvDefault("PIPER_MODEL", "/app/piper/ru_RU-irina-medium.onnx"),
 		TTSCacheMaxMB:         getEnvInt("TTS_CACHE_MAX_MB", 512),
+		BackupIntervalHours:   getEnvInt("BACKUP_INTERVAL_HOURS", 24),
+		BackupKeep:            getEnvInt("BACKUP_KEEP", 7),
 	}
 
 	if cfg.TelegramBotToken == "" && !cfg.DevMode {
@@ -86,6 +93,12 @@ func LoadFromEnv() (Config, error) {
 
 	if cfg.TTSCacheMaxMB < 1 {
 		cfg.TTSCacheMaxMB = 512
+	}
+	if cfg.BackupIntervalHours < 0 {
+		cfg.BackupIntervalHours = 0
+	}
+	if cfg.BackupKeep < 1 {
+		cfg.BackupKeep = 7
 	}
 	if cfg.AIDailyLimit < 1 {
 		cfg.AIDailyLimit = 40

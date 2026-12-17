@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -84,6 +85,14 @@ func main() {
 	defer stopSignals()
 
 	router.StartWorkers(rootCtx)
+
+	if cfg.BackupIntervalHours > 0 {
+		backupDir := filepath.Join(cfg.DataDir, "backups")
+		go store.RunBackups(rootCtx, backupDir, time.Duration(cfg.BackupIntervalHours)*time.Hour, cfg.BackupKeep, logger)
+		logger.Info("database backups enabled", "dir", backupDir, "every_hours", cfg.BackupIntervalHours, "keep", cfg.BackupKeep)
+	} else {
+		logger.Warn("database backups are disabled (BACKUP_INTERVAL_HOURS=0)")
+	}
 
 	errCh := make(chan error, 1)
 	go func() {

@@ -15,26 +15,27 @@ import (
 
 // Router dispatches Telegram updates across a bounded worker pool.
 type Router struct {
-	tg         *telegram.Client
-	store      *db.Store
-	catalog    *curriculum.Catalog
-	gemini     *ai.Client
-	tts        *ai.TTSCache
-	webAppURL  string
-	aiLimit    int
-	workerCnt  int
-	updates    chan telegram.Update
-	logger     *slog.Logger
-	wg         sync.WaitGroup
+	tg        *telegram.Client
+	store     *db.Store
+	catalog   *curriculum.Catalog
+	gemini    *ai.Client
+	tts       *ai.TTSCache
+	webAppURL string
+	aiLimit   int
+	workerCnt int
+	updates   chan telegram.Update
+	logger    *slog.Logger
+	wg        sync.WaitGroup
 
 	// Per-user active pronunciation drill phrase for voice evaluation in Telegram chat.
-	drillMu    sync.RWMutex
-	drillState map[int64]string
-
-	// Last AI tutor reply per chat for optional "🔊 Javobni tinglash" button.
-	replyMu    sync.RWMutex
-	lastReplies map[int64]string
+	// Short-lived and bounded; the "🔊 Javobni tinglash" button reads the last AI reply from the DB.
+	drillState *ttlMap[int64, string]
 }
+
+const (
+	drillStateTTL = 24 * time.Hour
+	drillStateMax = 10000
+)
 
 // NewRouter constructs a Telegram bot update router.
 func NewRouter(
@@ -58,18 +59,17 @@ func NewRouter(
 		logger = slog.Default()
 	}
 	return &Router{
-		tg:          tg,
-		store:       store,
-		catalog:     catalog,
-		gemini:      gemini,
-		tts:         tts,
-		webAppURL:   strings.TrimRight(webAppURL, "/"),
-		aiLimit:     aiLimit,
-		workerCnt:   workerCnt,
-		updates:     make(chan telegram.Update, 256),
-		logger:      logger,
-		drillState:  make(map[int64]string),
-		lastReplies: make(map[int64]string),
+		tg:         tg,
+		store:      store,
+		catalog:    catalog,
+		gemini:     gemini,
+		tts:        tts,
+		webAppURL:  strings.TrimRight(webAppURL, "/"),
+		aiLimit:    aiLimit,
+		workerCnt:  workerCnt,
+		updates:    make(chan telegram.Update, 256),
+		logger:     logger,
+		drillState: newTTLMap[int64, string](drillStateTTL, drillStateMax),
 	}
 }
 

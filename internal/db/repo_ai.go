@@ -97,6 +97,21 @@ func (s *Store) HasAIModelReply(ctx context.Context, telegramID int64, content s
 	return exists, err
 }
 
+// LatestAIModelReply returns the user's most recent AI tutor reply in any mode, or "" if there is none.
+func (s *Store) LatestAIModelReply(ctx context.Context, telegramID int64) (string, error) {
+	var content string
+	err := s.sql.QueryRowContext(ctx, `
+		SELECT content FROM ai_messages
+		WHERE telegram_id = ? AND role = 'model'
+		ORDER BY id DESC
+		LIMIT 1
+	`, telegramID).Scan(&content)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return content, err
+}
+
 // RefundAIRequest returns one AI request to the daily quota of the day of at (used when the AI call failed).
 func (s *Store) RefundAIRequest(ctx context.Context, telegramID int64, at time.Time) error {
 	_, err := s.sql.ExecContext(ctx, `

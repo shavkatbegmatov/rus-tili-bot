@@ -12,8 +12,20 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
 - **🃏 Aqlli so‘z yodlash (SM-2 SRS):** Qayta / Qiyin / Yaxshi / Oson tugmalari va takrorlash oralig‘i prognozi.
 - **🎯 Kunlik test va 🧭 Daraja aniqlash testi:** 12 savolli placement test natijasiga ko‘ra A1/A2/B1 darajasini avtomatik belgilash.
 - **🤖 Gemini AI Repetitor:** Erkin ruscha suhbat (`chat`), grammatik xato tekshirish (`fix`), aqlli tarjima (`translate`) va kunlik AI limit nazorati.
-- **🎙 Ovozli talaffuz tahlili + TTS kesh:** Telegram ovozli xabarlari yoki Mini App mikrofoni orqali talaffuzni baholash, hamda `<DATA_DIR>/tts_cache/` disk keshli Gemini TTS (API kalit bo‘lmasa Mini App brauzer `ru-RU` ovoziga avtomatik tushadi).
+- **🎙 Ovozli talaffuz tahlili:** Telegram ovozli xabarlari yoki Mini App mikrofoni orqali talaffuzni 10 ballik tizimda baholash.
+- **🔊 Audio (TTS):** Gemini TTS → arzonroq Gemini TTS modeli → lokal **Piper** (`ru_RU-irina-medium`, bepul va cheksiz) → brauzerning `ru-RU` ovozi. Audio `<DATA_DIR>/tts_cache/` da keshlanadi.
 - **🏆 Streak & Reyting:** Toshkent vaqti (`UTC+5`) bo‘yicha kunlik streak, XP maqsadi va umumiy reyting.
+
+### XP qoidalari
+| Faoliyat | XP |
+|---|---|
+| Darsni yakunlash | darsdagi `xp_reward`, faqat birinchi marta |
+| Daraja testi | `30 + 5 × to‘g‘ri javob`, faqat birinchi marta |
+| Kunlik test | `15 + 10 × to‘g‘ri javob`, kuniga 5 tagacha |
+| So‘z takrorlash (SRS) | 5 XP, har bir so‘z uchun kuniga bir marta |
+| AI suhbat / talaffuz tahlili | 5 / 15 XP, kunlik AI limiti doirasida |
+
+Testlar server bergan savollar bo‘yicha baholanadi va har bir test sessiyasi bir marta topshiriladi.
 
 ---
 
@@ -29,10 +41,47 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
    ```powershell
    go run ./cmd/bot
    ```
+5. Testlar:
+   ```powershell
+   go vet ./... ; go test ./...
+   ```
+
+## ⚙️ Sozlamalar (`.env`)
+
+| O‘zgaruvchi | Standart | Izoh |
+|---|---|---|
+| `TELEGRAM_BOT_TOKEN` | — | `@BotFather` tokeni |
+| `TELEGRAM_WEBHOOK_URL` | — | HTTPS domen. Bo‘sh bo‘lsa long polling ishlaydi va `/telegram/webhook` yopiq |
+| `TELEGRAM_WEBHOOK_SECRET` | tasodifiy | Faqat `A-Z a-z 0-9 _ -`. Webhook rejimida bo‘sh qolsa, har ishga tushishda yangisi yaratiladi |
+| `WEBAPP_URL` | — | Mini App HTTPS manzili |
+| `HTTP_ADDR` | `:8080` | HTTP server manzili |
+| `DATA_DIR` | `./data` | Baza, TTS kesh va zaxira nusxalari papkasi |
+| `GEMINI_API_KEY` | — | Bo‘sh bo‘lsa AI repetitor va Gemini TTS o‘chiq |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Suhbat va talaffuz modeli |
+| `GEMINI_TTS_MODEL` / `GEMINI_TTS_VOICE` | `gemini-3.8-flash-tts` / `Kore` | TTS modeli va ovozi |
+| `AI_DAILY_LIMIT` | `40` | Foydalanuvchiga kunlik AI so‘rovlar. Gemini xato bersa, so‘rov limitga qaytariladi |
+| `TTS_CACHE_MAX_MB` | `512` | Audio keshi chegarasi. Oshsa, eng uzoq ishlatilmagan fayllar o‘chiriladi |
+| `BACKUP_INTERVAL_HOURS` / `BACKUP_KEEP` | `24` / `7` | Baza zaxirasi oralig‘i va saqlanadigan nusxalar soni (`0` zaxirani o‘chiradi) |
+| `WORKER_COUNT` | `8` | Telegram update’larni qayta ishlovchi goroutine’lar |
+| `PIPER_BIN` / `PIPER_MODEL` | `/app/piper/...` | Lokal Piper TTS (Docker image ichida tayyor) |
+| `DEV_MODE` | `false` | Telegram `initData` siz lokal sinov. **Productionda doim `false`** |
 
 ---
 
-## 🚀 VPS ga Deploy qilish (Ubuntu/Debian)
+## 🚀 Deploy: GitHub Actions → GHCR → Coolify (asosiy yo‘l)
+
+`main` ga har push qilinganda `.github/workflows/docker-publish.yml`:
+1. `go vet` va `go test` ni ishga tushiradi.
+2. Docker image yig‘adi va uni `.github/scripts/smoke-test-image.sh` bilan sinaydi: bot `app` foydalanuvchisi nomidan ishlayotgani, `/data` egasi, `/healthz` va Piper audio tekshiriladi.
+3. Faqat sinov o‘tsa, image `ghcr.io/shavkatbegmatov/rus-tili-bot` ga push qilinadi.
+4. Coolify deployini chaqiradi va `/api/version` yangi commit’ni ko‘rsatguncha kutadi.
+
+Docker image haqida:
+- Bot root emas, `app` (uid 10001) foydalanuvchisi nomidan ishlaydi. `deploy/docker-entrypoint.sh` ishga tushishda `/data` ni shu foydalanuvchiga o‘tkazadi.
+- `/data` ni doimiy volume sifatida ulang: unda baza, TTS kesh va zaxira nusxalari turadi.
+- Piper va ovoz modeli versiyaga qulflangan va sha256 bilan tekshiriladi. Yangilash uchun `Dockerfile` dagi `PIPER_*` / `VOICE_*` argumentlarini yangi qiymat va hash’ga almashtiring.
+
+## 🖥 Muqobil: VPS’da systemd bilan
 
 1. Windows’dan statik Linux binary yig‘ing:
    ```powershell
@@ -44,7 +93,7 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
    scp dist/rus-tili-bot-linux-amd64 root@YOUR_VPS_IP:/opt/rus-tili-bot/
    scp .env.example root@YOUR_VPS_IP:/opt/rus-tili-bot/.env
    ```
-3. Serverda `/opt/rus-tili-bot/.env` ni to‘ldiring (`TELEGRAM_BOT_TOKEN`, `GEMINI_API_KEY`, `WEBAPP_URL=https://sizning-domeningiz.uz`, webhook kerak bo‘lsa `TELEGRAM_WEBHOOK_URL=https://sizning-domeningiz.uz`).
+3. Serverda `/opt/rus-tili-bot/.env` ni to‘ldiring (`TELEGRAM_BOT_TOKEN`, `GEMINI_API_KEY`, `WEBAPP_URL=https://sizning-domeningiz.uz`, webhook kerak bo‘lsa `TELEGRAM_WEBHOOK_URL=https://sizning-domeningiz.uz`). Piper o‘rnatilmagan bo‘lsa, audio Gemini TTS yoki brauzer ovozi orqali ishlaydi.
 4. `systemd` servisini yoqing:
    ```bash
    sudo useradd -r -s /bin/false rusbot || true
@@ -56,3 +105,30 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
    sudo systemctl status rus-tili-bot
    ```
 5. HTTPS (Telegram Mini App va Webhook uchun majburiy) uchun **Caddy** (`deploy/Caddyfile.example`) ni sozlang — Let’s Encrypt sertifikatini avtomatik oladi.
+
+---
+
+## 💾 Zaxira va tiklash
+
+Bot `<DATA_DIR>/backups/` ga `BACKUP_INTERVAL_HOURS` da bir marta bazaning to‘liq nusxasini yozadi (`rus_tili_bot-YYYYMMDD-HHMMSS.db`, UTC). Oxirgi `BACKUP_KEEP` ta nusxa saqlanadi. Nusxa `VACUUM INTO` bilan olinadi, shuning uchun bot to‘xtamaydi. Tez-tez deploy qilish ortiqcha nusxa yaratmaydi.
+
+> ⚠️ Nusxalar baza bilan bir diskda turadi: ular xato migratsiya yoki buzilgan fayldan himoya qiladi, lekin server yo‘qolishidan emas. Ularni muntazam ravishda serverdan tashqariga ham ko‘chiring (masalan, Coolify’ning S3 zaxirasi yoki `rsync`). Nusxalarda foydalanuvchi ma’lumotlari bor, ularni faqat yopiq joyda saqlang.
+
+Tiklash (Docker/Coolify):
+```bash
+docker stop <konteyner>
+docker run --rm -v <volume>:/data debian:bookworm-slim sh -c '
+  cd /data &&
+  mv rus_tili_bot.db rus_tili_bot.db.old &&
+  rm -f rus_tili_bot.db-wal rus_tili_bot.db-shm &&
+  cp backups/rus_tili_bot-YYYYMMDD-HHMMSS.db rus_tili_bot.db'
+docker start <konteyner>
+```
+systemd’da ham xuddi shunday: servisni to‘xtating, `data/` ichida yuqoridagi uchta buyruqni bajaring va servisni qayta ishga tushiring.
+
+## 🔒 Xavfsizlik
+- Webhook faqat `X-Telegram-Bot-Api-Secret-Token` to‘g‘ri bo‘lsa qabul qilinadi; polling rejimida endpoint yopiq.
+- Mini App API har so‘rovda Telegram `initData` HMAC imzosini tekshiradi.
+- TTS faqat darslik iboralari va foydalanuvchining o‘z AI javoblari uchun ishlaydi.
+- Barcha javoblarda `Content-Security-Policy` (faqat o‘z skriptlari va Telegram WebApp SDK), `X-Content-Type-Options: nosniff` va `Referrer-Policy: no-referrer` bor.
+- Reyting API Telegram ID va username’ni qaytarmaydi.

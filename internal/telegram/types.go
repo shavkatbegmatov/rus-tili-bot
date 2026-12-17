@@ -63,10 +63,10 @@ type InlineKeyboardMarkup struct {
 
 // InlineKeyboardButton represents one inline keyboard button.
 type InlineKeyboardButton struct {
-	Text         string       `json:"text"`
-	CallbackData string       `json:"callback_data,omitempty"`
-	URL          string       `json:"url,omitempty"`
-	WebApp       *WebAppInfo  `json:"web_app,omitempty"`
+	Text         string      `json:"text"`
+	CallbackData string      `json:"callback_data,omitempty"`
+	URL          string      `json:"url,omitempty"`
+	WebApp       *WebAppInfo `json:"web_app,omitempty"`
 }
 
 // WebAppInfo holds a Telegram Mini App URL.
