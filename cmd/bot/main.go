@@ -14,6 +14,7 @@ import (
 	"rus_tili_bot/internal/config"
 	"rus_tili_bot/internal/curriculum"
 	"rus_tili_bot/internal/db"
+	"rus_tili_bot/internal/offsite"
 	"rus_tili_bot/internal/telegram"
 	"rus_tili_bot/internal/webapi"
 )
@@ -62,6 +63,11 @@ func run() int {
 	logger.Info("tts initialized", "gemini_enabled", geminiClient.IsEnabled(), "piper_enabled", piperTTS.IsEnabled())
 
 	tgClient := telegram.NewClient(cfg.TelegramBotToken)
+	offsiteSinks, err := buildOffsiteSinks(cfg, tgClient, logger)
+	if err != nil {
+		logger.Error("offsite backup config failed", "err", err)
+		return 1
+	}
 	router := bot.NewRouter(
 		tgClient,
 		store,
@@ -101,8 +107,20 @@ func run() int {
 
 	if cfg.BackupIntervalHours > 0 {
 		backupDir := filepath.Join(cfg.DataDir, "backups")
-		go store.RunBackups(rootCtx, backupDir, time.Duration(cfg.BackupIntervalHours)*time.Hour, cfg.BackupKeep, logger)
-		logger.Info("database backups enabled", "dir", backupDir, "every_hours", cfg.BackupIntervalHours, "keep", cfg.BackupKeep)
+		var afterCheck func(context.Context)
+		names := make([]string, 0, len(offsiteSinks))
+		for _, s := range offsiteSinks {
+			names = append(names, s.Name())
+		}
+		if len(offsiteSinks) > 0 {
+			syncer := offsite.NewSyncer(backupDir, offsiteSinks, logger)
+			afterCheck = func(ctx context.Context) { _ = syncer.Sync(ctx) }
+		}
+		go store.RunBackups(rootCtx, backupDir, time.Duration(cfg.BackupIntervalHours)*time.Hour, cfg.BackupKeep, logger, afterCheck)
+		logger.Info("database backups enabled", "dir", backupDir, "every_hours", cfg.BackupIntervalHours, "keep", cfg.BackupKeep, "offsite", names)
+		if len(offsiteSinks) == 0 {
+			logger.Warn("database backups stay on this server only: set BACKUP_S3_* or BACKUP_TELEGRAM_CHAT_ID to copy them off it")
+		}
 	} else {
 		logger.Warn("database backups are disabled (BACKUP_INTERVAL_HOURS=0)")
 	}
@@ -168,6 +186,27 @@ func run() int {
 	}
 	logger.Info("stopped cleanly")
 	return 0
+}
+
+// buildOffsiteSinks returns the off-server backup destinations configured in cfg.
+func buildOffsiteSinks(cfg config.Config, tg *telegram.Client, logger *slog.Logger) ([]offsite.Sink, error) {
+	var sinks []offsite.Sink
+	if cfg.BackupS3Endpoint != "" {
+		s3, err := offsite.NewS3(cfg.BackupS3Endpoint, cfg.BackupS3Region, cfg.BackupS3Bucket, cfg.BackupS3Prefix,
+			cfg.BackupS3AccessKeyID, cfg.BackupS3SecretAccessKey)
+		if err != nil {
+			return nil, err
+		}
+		sinks = append(sinks, s3)
+	}
+	if cfg.BackupTelegramChatID != 0 {
+		if tg.IsConfigured() {
+			sinks = append(sinks, offsite.NewTelegram(tg, cfg.BackupTelegramChatID))
+		} else {
+			logger.Warn("BACKUP_TELEGRAM_CHAT_ID is set but TELEGRAM_BOT_TOKEN is empty: Telegram backups are off")
+		}
+	}
+	return sinks, nil
 }
 
 func runPolling(ctx context.Context, tg *telegram.Client, router *bot.Router, logger *slog.Logger) {

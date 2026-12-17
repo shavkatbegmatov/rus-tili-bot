@@ -2,6 +2,7 @@ package bot
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"strings"
 	"sync"
@@ -204,6 +205,9 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 			r.sendLeaderboard(ctx, msg.Chat.ID, 0, user)
 		case "/help":
 			r.sendHelp(ctx, msg.Chat.ID, 0)
+		case "/chatid":
+			// Unlisted helper: shows this chat's own ID (needed for BACKUP_TELEGRAM_CHAT_ID).
+			_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, fmt.Sprintf("Bu chatning ID raqami: <code>%d</code>", msg.Chat.ID), nil)
 		default:
 			_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Noma'lum buyruq. Asosiy menyu uchun /start yoki /help bosing.", nil)
 		}

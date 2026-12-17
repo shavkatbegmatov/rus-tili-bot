@@ -1,6 +1,9 @@
 package config
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func setBaseEnv(t *testing.T) {
 	t.Helper()
@@ -8,6 +11,10 @@ func setBaseEnv(t *testing.T) {
 	t.Setenv("DEV_MODE", "false")
 	t.Setenv("TELEGRAM_WEBHOOK_URL", "")
 	t.Setenv("TELEGRAM_WEBHOOK_SECRET", "")
+	for _, k := range []string{"BACKUP_S3_ENDPOINT", "BACKUP_S3_REGION", "BACKUP_S3_BUCKET", "BACKUP_S3_PREFIX",
+		"BACKUP_S3_ACCESS_KEY_ID", "BACKUP_S3_SECRET_ACCESS_KEY", "BACKUP_TELEGRAM_CHAT_ID"} {
+		t.Setenv(k, "")
+	}
 }
 
 func TestWebhookSecretGeneratedInWebhookMode(t *testing.T) {
@@ -62,5 +69,45 @@ func TestInvalidWebhookSecretRejected(t *testing.T) {
 
 	if _, err := LoadFromEnv(); err == nil {
 		t.Fatal("expected error for secret with invalid characters")
+	}
+}
+
+func TestOffsiteBackupConfig(t *testing.T) {
+	setBaseEnv(t)
+	cfg, err := LoadFromEnv()
+	if err != nil || cfg.BackupS3Endpoint != "" || cfg.BackupTelegramChatID != 0 {
+		t.Fatalf("offsite backups are off by default: cfg=%+v err=%v", cfg, err)
+	}
+
+	// A half-filled S3 configuration fails loudly instead of silently not backing up.
+	t.Setenv("BACKUP_S3_ENDPOINT", "https://acc.r2.cloudflarestorage.com/")
+	t.Setenv("BACKUP_S3_BUCKET", "rus-tili-bot-backups")
+	_, err = LoadFromEnv()
+	if err == nil || !strings.Contains(err.Error(), "BACKUP_S3_ACCESS_KEY_ID") || !strings.Contains(err.Error(), "BACKUP_S3_SECRET_ACCESS_KEY") {
+		t.Fatalf("want missing-keys error, got %v", err)
+	}
+
+	t.Setenv("BACKUP_S3_ACCESS_KEY_ID", "test-access-key")
+	t.Setenv("BACKUP_S3_SECRET_ACCESS_KEY", "test-secret-key")
+	t.Setenv("BACKUP_S3_PREFIX", "/prod")
+	t.Setenv("BACKUP_TELEGRAM_CHAT_ID", "-1001234567890")
+	cfg, err = LoadFromEnv()
+	if err != nil {
+		t.Fatalf("full config: %v", err)
+	}
+	if cfg.BackupS3Endpoint != "https://acc.r2.cloudflarestorage.com" || cfg.BackupS3Region != "auto" ||
+		cfg.BackupS3Prefix != "prod/" || cfg.BackupTelegramChatID != -1001234567890 {
+		t.Fatalf("unexpected config: endpoint=%q region=%q prefix=%q chat=%d",
+			cfg.BackupS3Endpoint, cfg.BackupS3Region, cfg.BackupS3Prefix, cfg.BackupTelegramChatID)
+	}
+
+	t.Setenv("BACKUP_TELEGRAM_CHAT_ID", "@admin")
+	if _, err := LoadFromEnv(); err == nil {
+		t.Fatal("a non-numeric chat ID must be rejected")
+	}
+	t.Setenv("BACKUP_TELEGRAM_CHAT_ID", "")
+	t.Setenv("BACKUP_S3_ENDPOINT", "acc.r2.cloudflarestorage.com")
+	if _, err := LoadFromEnv(); err == nil {
+		t.Fatal("an endpoint without https:// must be rejected")
 	}
 }

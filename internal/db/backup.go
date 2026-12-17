@@ -46,13 +46,22 @@ func (s *Store) Backup(ctx context.Context, dir string, keep int, now time.Time)
 	return final, nil
 }
 
-// LatestBackupTime returns when the newest snapshot in dir was taken, or the zero time if there is none.
-func LatestBackupTime(dir string) (time.Time, error) {
+// LatestBackup returns the file name of the newest snapshot in dir, or "" if there is none.
+func LatestBackup(dir string) (string, error) {
 	names, err := listBackups(dir)
 	if err != nil || len(names) == 0 {
+		return "", err
+	}
+	return names[len(names)-1], nil
+}
+
+// LatestBackupTime returns when the newest snapshot in dir was taken, or the zero time if there is none.
+func LatestBackupTime(dir string) (time.Time, error) {
+	name, err := LatestBackup(dir)
+	if err != nil || name == "" {
 		return time.Time{}, err
 	}
-	return backupTime(names[len(names)-1]), nil
+	return backupTime(name), nil
 }
 
 // BackupIfStale writes a snapshot when the newest one in dir is older than interval or there is
@@ -71,8 +80,9 @@ func (s *Store) BackupIfStale(ctx context.Context, dir string, interval time.Dur
 // RunBackups takes a snapshot whenever the newest one in dir is older than interval, checking
 // shortly after start and then every hour (or every interval, if shorter) until ctx is done.
 // It goes by the existing snapshots rather than by process uptime, so frequent restarts during
-// deploys neither skip a day nor push older days out of the rotation.
-func (s *Store) RunBackups(ctx context.Context, dir string, interval time.Duration, keep int, logger *slog.Logger) {
+// deploys neither skip a day nor push older days out of the rotation. If afterCheck is not nil,
+// it runs after every check (e.g. to copy the newest snapshot off the server and retry failures).
+func (s *Store) RunBackups(ctx context.Context, dir string, interval time.Duration, keep int, logger *slog.Logger, afterCheck func(context.Context)) {
 	check := func() {
 		path, err := s.BackupIfStale(ctx, dir, interval, keep, time.Now())
 		if err != nil {
@@ -94,6 +104,9 @@ func (s *Store) RunBackups(ctx context.Context, dir string, interval time.Durati
 			return
 		case <-timer.C:
 			check()
+			if afterCheck != nil && ctx.Err() == nil {
+				afterCheck(ctx)
+			}
 			timer.Reset(min(interval, time.Hour))
 		}
 	}

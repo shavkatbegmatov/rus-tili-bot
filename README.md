@@ -62,6 +62,10 @@ Testlar server bergan savollar bo‘yicha baholanadi va har bir test sessiyasi b
 | `AI_DAILY_LIMIT` | `40` | Foydalanuvchiga kunlik AI so‘rovlar. Gemini xato bersa, so‘rov limitga qaytariladi |
 | `TTS_CACHE_MAX_MB` | `512` | Audio keshi chegarasi. Oshsa, eng uzoq ishlatilmagan fayllar o‘chiriladi |
 | `BACKUP_INTERVAL_HOURS` / `BACKUP_KEEP` | `24` / `7` | Baza zaxirasi oralig‘i va saqlanadigan nusxalar soni (`0` zaxirani o‘chiradi) |
+| `BACKUP_S3_ENDPOINT` / `BACKUP_S3_BUCKET` | — | Nusxani S3-mos xizmatga ham yuklash (R2: `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`) |
+| `BACKUP_S3_ACCESS_KEY_ID` / `BACKUP_S3_SECRET_ACCESS_KEY` | — | S3 kalitlari. To‘rttala `BACKUP_S3_*` birga beriladi, aks holda bot ishga tushmaydi |
+| `BACKUP_S3_REGION` / `BACKUP_S3_PREFIX` | `auto` / `rus-tili-bot/` | R2 uchun `auto` |
+| `BACKUP_TELEGRAM_CHAT_ID` | — | Nusxani shu Telegram chatiga ham yuborish. ID’ni bilish uchun botga `/chatid` yozing |
 | `WORKER_COUNT` | `8` | Telegram update’larni qayta ishlovchi goroutine’lar |
 | `PIPER_BIN` / `PIPER_MODEL` | `/app/piper/...` | Lokal Piper TTS (Docker image ichida tayyor) |
 | `DEV_MODE` | `false` | Telegram `initData` siz lokal sinov. **Productionda doim `false`** |
@@ -112,7 +116,30 @@ Docker image haqida:
 
 Bot `<DATA_DIR>/backups/` ga `BACKUP_INTERVAL_HOURS` da bir marta bazaning to‘liq nusxasini yozadi (`rus_tili_bot-YYYYMMDD-HHMMSS.db`, UTC). Oxirgi `BACKUP_KEEP` ta nusxa saqlanadi. Nusxa `VACUUM INTO` bilan olinadi, shuning uchun bot to‘xtamaydi. Tez-tez deploy qilish ortiqcha nusxa yaratmaydi.
 
-> ⚠️ Nusxalar baza bilan bir diskda turadi: ular xato migratsiya yoki buzilgan fayldan himoya qiladi, lekin server yo‘qolishidan emas. Ularni muntazam ravishda serverdan tashqariga ham ko‘chiring (masalan, Coolify’ning S3 zaxirasi yoki `rsync`). Nusxalarda foydalanuvchi ma’lumotlari bor, ularni faqat yopiq joyda saqlang.
+Bu nusxalar baza bilan bir diskda turadi: xato migratsiya yoki buzilgan fayldan himoya qiladi, lekin server yo‘qolishidan emas. Shuning uchun bot har yangi nusxani gzip bilan siqib, serverdan tashqariga ham yuboradi: S3-mos bucket’ga va/yoki Telegram chatiga. Yuborish xato bersa, har soatda qayta uriniladi. Qaysi nusxa qayerga yetib borgani `backups/offsite-state.json` da yoziladi, shuning uchun restartlardan keyin nusxa qayta yuborilmaydi.
+
+> ⚠️ Nusxalar shifrlanmaydi: ularda hamma foydalanuvchilarning ismi, Telegram ID’si va AI suhbatlari bor. Bucket’ni ochiq (public) qilmang, R2 kalitini va zaxira keladigan Telegram chatini begonalarga bermang, fayllarni boshqa chatlarga yubormang.
+
+### ☁️ Cloudflare R2’ni sozlash
+1. Cloudflare dashboard → **R2 Object Storage**. R2’ni yoqish uchun hisobga to‘lov usuli qo‘shilgan bo‘lishi kerak, lekin 10 GB gacha saqlash bepul.
+2. **Create bucket**: nomi masalan `rus-tili-bot-backups`. Bucket’ni ochiq qilmang: `r2.dev` havolasi va custom domain kerak emas.
+3. **Manage API tokens → Create API token**: ruxsat **Object Read & Write**, faqat shu bucket uchun. Token yaratilgach, **Access Key ID**, **Secret Access Key** va S3 endpoint’ni (`https://<ACCOUNT_ID>.r2.cloudflarestorage.com`) nusxalab oling. Secret faqat bir marta ko‘rsatiladi.
+4. Eski nusxalar uchun: bucket → **Settings → Object lifecycle rules → Add rule**, prefiks `rus-tili-bot/`, obyektlarni 30 kundan keyin o‘chirish.
+
+### 💬 Telegram’ni sozlash
+1. Telegram’da botga `/chatid` yozing: bot shu chatning ID raqamini qaytaradi.
+2. Nusxalar shu chatga hujjat bo‘lib keladi. Telegram 50 MB dan katta faylni qabul qilmaydi; nusxa undan oshsa, bot buni chatga yozib qo‘yadi va nusxa faqat S3’ga ketadi.
+
+### ⚙️ Coolify’da yoqish
+Ilovaning **Environment Variables** bo‘limiga qo‘shing va ilovani qayta deploy qiling:
+```env
+BACKUP_S3_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com
+BACKUP_S3_BUCKET=rus-tili-bot-backups
+BACKUP_S3_ACCESS_KEY_ID=<Access Key ID>
+BACKUP_S3_SECRET_ACCESS_KEY=<Secret Access Key>
+BACKUP_TELEGRAM_CHAT_ID=<"/chatid" ko‘rsatgan raqam>
+```
+Ishga tushgandan ~1 daqiqa o‘tib loglarda `offsite backup uploaded sink=s3` va `sink=telegram` qatorlari chiqishi kerak. `offsite backup upload failed` chiqsa, xato matnida sababi yoziladi (masalan, `InvalidAccessKeyId`).
 
 Tiklash (Docker/Coolify):
 ```bash
@@ -125,6 +152,8 @@ docker run --rm -v <volume>:/data debian:bookworm-slim sh -c '
 docker start <konteyner>
 ```
 systemd’da ham xuddi shunday: servisni to‘xtating, `data/` ichida yuqoridagi uchta buyruqni bajaring va servisni qayta ishga tushiring.
+
+Server yo‘qolgan bo‘lsa, nusxani R2’dan (bucket → obyekt → **Download**) yoki Telegram chatidan yuklab oling va oching: `gunzip rus_tili_bot-YYYYMMDD-HHMMSS.db.gz`. Keyin uni to‘xtatilgan konteynerga ko‘chiring (`docker cp rus_tili_bot-YYYYMMDD-HHMMSS.db <konteyner>:/data/backups/`) va yuqoridagi tiklash buyruqlarini bajaring.
 
 ## 🔒 Xavfsizlik
 - Webhook faqat `X-Telegram-Bot-Api-Secret-Token` to‘g‘ri bo‘lsa qabul qilinadi; polling rejimida endpoint yopiq.

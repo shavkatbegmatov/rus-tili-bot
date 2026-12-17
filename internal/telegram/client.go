@@ -10,27 +10,33 @@ import (
 	"mime/multipart"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
 
 const defaultTelegramAPIBase = "https://api.telegram.org"
 
+// MaxUploadBytes is the Bot API limit for files uploaded with multipart/form-data.
+const MaxUploadBytes = 50 << 20
+
 // Client communicates with the Telegram Bot REST API without external dependencies.
 type Client struct {
-	token    string
-	baseURL  string
-	http     *http.Client
-	pollHTTP *http.Client
+	token      string
+	baseURL    string
+	http       *http.Client
+	pollHTTP   *http.Client
+	uploadHTTP *http.Client
 }
 
 // NewClient creates a Telegram Bot API client.
 func NewClient(token string) *Client {
 	return &Client{
-		token:    strings.TrimSpace(token),
-		baseURL:  defaultTelegramAPIBase,
-		http:     &http.Client{Timeout: 25 * time.Second},
-		pollHTTP: &http.Client{Timeout: 45 * time.Second},
+		token:      strings.TrimSpace(token),
+		baseURL:    defaultTelegramAPIBase,
+		http:       &http.Client{Timeout: 25 * time.Second},
+		pollHTTP:   &http.Client{Timeout: 45 * time.Second},
+		uploadHTTP: &http.Client{Timeout: 5 * time.Minute},
 	}
 }
 
@@ -186,20 +192,70 @@ func (c *Client) SendAudio(ctx context.Context, chatID int64, filename string, a
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return fmt.Errorf("telegram sendAudio failed: %w", err)
+		// The request error would include the endpoint URL, which holds the bot token.
+		return fmt.Errorf("telegram sendAudio request failed")
 	}
 	defer resp.Body.Close()
+	return readUploadResult("sendAudio", resp)
+}
 
+// SendDocument uploads a file as a document, streaming it from r so large files are not held
+// in memory. Telegram accepts at most MaxUploadBytes this way.
+func (c *Client) SendDocument(ctx context.Context, chatID int64, filename string, r io.Reader, caption string) error {
+	pr, pw := io.Pipe()
+	defer pr.Close() // unblocks the writer if the request ends before the whole body was sent
+	mw := multipart.NewWriter(pw)
+	go func() {
+		pw.CloseWithError(func() error {
+			if err := mw.WriteField("chat_id", strconv.FormatInt(chatID, 10)); err != nil {
+				return err
+			}
+			if caption != "" {
+				if err := mw.WriteField("caption", truncateRunes(caption, 900)); err != nil {
+					return err
+				}
+				if err := mw.WriteField("parse_mode", "HTML"); err != nil {
+					return err
+				}
+			}
+			fw, err := mw.CreateFormFile("document", filename)
+			if err != nil {
+				return err
+			}
+			if _, err := io.Copy(fw, r); err != nil {
+				return err
+			}
+			return mw.Close()
+		}())
+	}()
+
+	endpoint := fmt.Sprintf("%s/bot%s/sendDocument", c.baseURL, c.token)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, pr)
+	if err != nil {
+		return fmt.Errorf("telegram sendDocument: build request failed")
+	}
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+
+	resp, err := c.uploadHTTP.Do(req)
+	if err != nil {
+		// The request error would include the endpoint URL, which holds the bot token.
+		return fmt.Errorf("telegram sendDocument request failed")
+	}
+	defer resp.Body.Close()
+	return readUploadResult("sendDocument", resp)
+}
+
+func readUploadResult(method string, resp *http.Response) error {
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1024*1024))
 	if err != nil {
-		return err
+		return fmt.Errorf("telegram %s read failed: %w", method, err)
 	}
 	var parsed apiResponse
 	if err := json.Unmarshal(raw, &parsed); err != nil {
-		return fmt.Errorf("telegram sendAudio status %d: invalid json", resp.StatusCode)
+		return fmt.Errorf("telegram %s status %d: invalid json", method, resp.StatusCode)
 	}
 	if !parsed.OK {
-		return fmt.Errorf("telegram sendAudio error %d: %s", parsed.ErrorCode, parsed.Description)
+		return fmt.Errorf("telegram %s error %d: %s", method, parsed.ErrorCode, parsed.Description)
 	}
 	return nil
 }

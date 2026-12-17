@@ -35,6 +35,16 @@ type Config struct {
 	BackupIntervalHours int
 	BackupKeep          int
 
+	// Off-server copies of every snapshot (gzip). S3 is used when its endpoint is set; Telegram
+	// when BackupTelegramChatID is not 0.
+	BackupS3Endpoint        string
+	BackupS3Region          string
+	BackupS3Bucket          string
+	BackupS3Prefix          string
+	BackupS3AccessKeyID     string
+	BackupS3SecretAccessKey string
+	BackupTelegramChatID    int64
+
 	// WebhookSecretGenerated is true when TELEGRAM_WEBHOOK_SECRET was empty in webhook mode
 	// and a random per-process secret was created instead.
 	WebhookSecretGenerated bool
@@ -69,6 +79,24 @@ func LoadFromEnv() (Config, error) {
 		TTSCacheMaxMB:         getEnvInt("TTS_CACHE_MAX_MB", 512),
 		BackupIntervalHours:   getEnvInt("BACKUP_INTERVAL_HOURS", 24),
 		BackupKeep:            getEnvInt("BACKUP_KEEP", 7),
+
+		BackupS3Endpoint:        strings.TrimRight(strings.TrimSpace(os.Getenv("BACKUP_S3_ENDPOINT")), "/"),
+		BackupS3Region:          getEnvDefault("BACKUP_S3_REGION", "auto"),
+		BackupS3Bucket:          strings.TrimSpace(os.Getenv("BACKUP_S3_BUCKET")),
+		BackupS3Prefix:          getEnvDefault("BACKUP_S3_PREFIX", "rus-tili-bot/"),
+		BackupS3AccessKeyID:     strings.TrimSpace(os.Getenv("BACKUP_S3_ACCESS_KEY_ID")),
+		BackupS3SecretAccessKey: strings.TrimSpace(os.Getenv("BACKUP_S3_SECRET_ACCESS_KEY")),
+	}
+
+	if raw := strings.TrimSpace(os.Getenv("BACKUP_TELEGRAM_CHAT_ID")); raw != "" {
+		id, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || id == 0 {
+			return Config{}, errors.New("BACKUP_TELEGRAM_CHAT_ID must be a numeric Telegram chat ID (send /chatid to the bot to see yours)")
+		}
+		cfg.BackupTelegramChatID = id
+	}
+	if err := validateBackupS3(&cfg); err != nil {
+		return Config{}, err
 	}
 
 	if cfg.TelegramBotToken == "" && !cfg.DevMode {
@@ -107,6 +135,40 @@ func LoadFromEnv() (Config, error) {
 		cfg.WorkerCount = 8
 	}
 	return cfg, nil
+}
+
+// validateBackupS3 requires all S3 settings once any of them is set, so a half-filled
+// configuration fails at startup instead of silently not backing up.
+func validateBackupS3(cfg *Config) error {
+	set := map[string]string{
+		"BACKUP_S3_ENDPOINT":          cfg.BackupS3Endpoint,
+		"BACKUP_S3_BUCKET":            cfg.BackupS3Bucket,
+		"BACKUP_S3_ACCESS_KEY_ID":     cfg.BackupS3AccessKeyID,
+		"BACKUP_S3_SECRET_ACCESS_KEY": cfg.BackupS3SecretAccessKey,
+	}
+	var missing []string
+	any := false
+	for _, name := range []string{"BACKUP_S3_ENDPOINT", "BACKUP_S3_BUCKET", "BACKUP_S3_ACCESS_KEY_ID", "BACKUP_S3_SECRET_ACCESS_KEY"} {
+		if set[name] == "" {
+			missing = append(missing, name)
+		} else {
+			any = true
+		}
+	}
+	if !any {
+		return nil
+	}
+	if len(missing) > 0 {
+		return fmt.Errorf("S3 backup is partly configured, also set: %s", strings.Join(missing, ", "))
+	}
+	if !strings.HasPrefix(cfg.BackupS3Endpoint, "https://") && !strings.HasPrefix(cfg.BackupS3Endpoint, "http://") {
+		return errors.New("BACKUP_S3_ENDPOINT must start with https://")
+	}
+	cfg.BackupS3Prefix = strings.TrimLeft(cfg.BackupS3Prefix, "/")
+	if cfg.BackupS3Prefix != "" && !strings.HasSuffix(cfg.BackupS3Prefix, "/") {
+		cfg.BackupS3Prefix += "/"
+	}
+	return nil
 }
 
 func loadDotEnv(path string) error {
