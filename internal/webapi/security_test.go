@@ -240,6 +240,28 @@ func TestTTSAllowlist(t *testing.T) {
 	}
 }
 
+func TestLeaderboardHidesTelegramIdentity(t *testing.T) {
+	srv := setupTestServer(t, true)
+	h := srv.Handler()
+	if _, err := srv.store.UpsertUser(t.Context(), 424242, "secret_handle", "Ali"); err != nil {
+		t.Fatalf("UpsertUser: %v", err)
+	}
+
+	rec := serve(t, h, http.MethodGet, "/api/v1/leaderboard", nil, nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("leaderboard: %d", rec.Code)
+	}
+	body := rec.Body.String()
+	for _, leak := range []string{"telegram_id", "username", "424242", "secret_handle"} {
+		if strings.Contains(body, leak) {
+			t.Fatalf("leaderboard must not expose %q: %s", leak, body)
+		}
+	}
+	if !strings.Contains(body, `"first_name":"Ali"`) {
+		t.Fatalf("leaderboard should still show first names: %s", body)
+	}
+}
+
 func TestAIChatRefundsQuotaOnFailure(t *testing.T) {
 	var fail atomic.Bool
 	gem := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

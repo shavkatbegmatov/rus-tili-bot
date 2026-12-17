@@ -34,10 +34,11 @@ type DailyActivity struct {
 	AIRequests       int    `json:"ai_requests"`
 }
 
-// LeaderboardEntry represents one row on the XP leaderboard.
+// LeaderboardEntry represents one row on the XP leaderboard. The leaderboard is shown to every
+// user, so the Telegram ID and @username stay server-side (the bot uses the ID to mark "you").
 type LeaderboardEntry struct {
-	TelegramID int64  `json:"telegram_id"`
-	Username   string `json:"username"`
+	TelegramID int64  `json:"-"`
+	Username   string `json:"-"`
 	FirstName  string `json:"first_name"`
 	Level      string `json:"level"`
 	XP         int    `json:"xp"`

@@ -47,6 +47,21 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Build image for smoke test
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          build-args: VERSION=${{ github.sha }}
+          tags: rus-tili-bot:smoke
+          cache-from: type=gha
+
+      # Runs the image as production does (root start, old root-owned /data) before anything is pushed.
+      - name: Smoke test image
+        run: bash .github/scripts/smoke-test-image.sh rus-tili-bot:smoke
+
+      # Same inputs as above, so every layer comes from the builder cache.
       - name: Build and push image
         uses: docker/build-push-action@v7
         with:
