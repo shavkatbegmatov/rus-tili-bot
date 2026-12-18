@@ -430,5 +430,618 @@
         "uz": "Boshim og‘riyapti, dori bering."
       }
     ]
+  },
+  {
+    "id": "a2_06",
+    "level": "A2",
+    "order": 6,
+    "title_uz": "Taqqoslash: больше, лучше, самый",
+    "title_ru": "Сравнительная и превосходная степень",
+    "summary_uz": "Narsalarni taqqoslash: «Поезд быстрее, чем автобус», «Это самый вкусный плов». Qiyosiy daraja (-ее) va orttirma daraja (самый).",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. Qiyosiy daraja: -ее va «чем»",
+        "explanation_uz": "Ko‘pchilik sifatlardan qiyosiy daraja «-ее» qo‘shimchasi bilan yasaladi: интересный → интереснее, быстрый → быстрее, тёплый → теплее. Taqqoslanayotgan narsa «чем» (…ga qaraganda) bilan keladi: «Поезд быстрее, чем автобус». Ba’zilari o‘ziga xos yasaladi, ularni yodlang: хороший → лучше, плохой → хуже, большой → больше, маленький → меньше, дорогой → дороже, дешёвый → дешевле.",
+        "examples": [
+          {
+            "ru": "Поезд быстрее, чем автобус.",
+            "stress": "По́езд быстре́е, чем авто́бус.",
+            "phonetic": "-ее + чем",
+            "uz": "Poyezd avtobusdan tezroq."
+          },
+          {
+            "ru": "Сегодня теплее, чем вчера.",
+            "stress": "Сего́дня тепле́е, чем вчера́.",
+            "phonetic": "тёплый → теплее",
+            "uz": "Bugun kechagidan iliqroq."
+          },
+          {
+            "ru": "Этот телефон лучше, но дороже.",
+            "stress": "Э́тот телефо́н лу́чше, но доро́же.",
+            "phonetic": "хороший → лучше",
+            "uz": "Bu telefon yaxshiroq, lekin qimmatroq."
+          }
+        ]
+      },
+      {
+        "heading": "2. Orttirma daraja: «самый»",
+        "explanation_uz": "«Eng» ma’nosini berish uchun sifat oldiga «самый» qo‘yiladi va u ham otga moslashadi: самый большой город, самая красивая улица, самое важное правило, самые вкусные фрукты.",
+        "examples": [
+          {
+            "ru": "Ташкент — самый большой город в Узбекистане.",
+            "stress": "Ташке́нт — са́мый большо́й го́род в Узбекиста́не.",
+            "phonetic": "самый (м)",
+            "uz": "Toshkent — O‘zbekistondagi eng katta shahar."
+          },
+          {
+            "ru": "Это самая интересная книга.",
+            "stress": "Э́то са́мая интере́сная кни́га.",
+            "phonetic": "самая (ж)",
+            "uz": "Bu eng qiziqarli kitob."
+          },
+          {
+            "ru": "Здоровье — самое главное.",
+            "stress": "Здоро́вье — са́мое гла́вное.",
+            "phonetic": "самое (ср)",
+            "uz": "Sog‘liq — eng muhimi."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Шахзод",
+        "ru": "Какой телефон лучше купить: этот или тот?",
+        "uz": "Qaysi telefonni olgan ma’qul: bunimi yoki unimi?"
+      },
+      {
+        "speaker": "Феруза",
+        "ru": "Этот дешевле, но тот быстрее и камера лучше.",
+        "uz": "Bunisi arzonroq, lekin unisi tezroq va kamerasi yaxshiroq."
+      },
+      {
+        "speaker": "Шахзод",
+        "ru": "А какой самый популярный?",
+        "uz": "Eng mashhuri qaysi?"
+      },
+      {
+        "speaker": "Феруза",
+        "ru": "Тот. Он самый дорогой, но и самый надёжный.",
+        "uz": "Unisi. Eng qimmati, lekin eng ishonchlisi ham."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Летом здесь жарче, чем в Москве",
+        "stress": "Ле́том здесь жа́рче, чем в Москве́",
+        "uz": "Yozda bu yer Moskvadan issiqroq"
+      },
+      {
+        "ru": "Мой брат старше меня на три года",
+        "stress": "Мой брат ста́рше меня́ на три го́да",
+        "uz": "Akam mendan uch yosh katta"
+      },
+      {
+        "ru": "Это самый быстрый путь до вокзала",
+        "stress": "Э́то са́мый бы́стрый путь до вокза́ла",
+        "uz": "Bu vokzalgacha eng tez yo‘l"
+      }
+    ]
+  },
+  {
+    "id": "a2_07",
+    "level": "A2",
+    "order": 7,
+    "title_uz": "Buyruq mayli: скажите, дайте, помогите",
+    "title_ru": "Повелительное наклонение",
+    "summary_uz": "Iltimos va buyruq: «Скажите, пожалуйста…», «Подождите минуту», «Не опаздывай!». «Ты» va «вы» shakllari, «давай(те)» bilan taklif.",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. Buyruq shakli qanday yasaladi",
+        "explanation_uz": "Hozirgi zamondagi «они» shaklidan oxirgi qo‘shimcha olib tashlanadi: unlidan keyin «-й» (читают → читай), undoshdan keyin «-и» (говорят → говори, пишут → пиши) qo‘shiladi. «Вы» uchun, ya’ni hurmat bilan murojaatda, oxiriga «-те» qo‘shiladi: читайте, говорите, пишите. Eng ko‘p ishlatiladiganlarini yodlab oling: дайте (bering), скажите (ayting), помогите (yordam bering), подождите (kuting).",
+        "examples": [
+          {
+            "ru": "Скажите, пожалуйста, где остановка?",
+            "stress": "Скажи́те, пожа́луйста, где остано́вка?",
+            "phonetic": "сказать → скажите",
+            "uz": "Ayting-chi, iltimos, bekat qayerda?"
+          },
+          {
+            "ru": "Подождите, пожалуйста, одну минуту.",
+            "stress": "Подожди́те, пожа́луйста, одну́ мину́ту.",
+            "phonetic": "padajdite",
+            "uz": "Iltimos, bir daqiqa kuting."
+          },
+          {
+            "ru": "Читай громче!",
+            "stress": "Чита́й гро́мче!",
+            "phonetic": "читают → читай",
+            "uz": "Balandroq o‘qi!"
+          }
+        ]
+      },
+      {
+        "heading": "2. Inkor buyruq va «давайте»",
+        "explanation_uz": "Taqiq yoki ogohlantirish uchun fe’l oldiga «не» qo‘yiladi: «Не опаздывай!», «Не волнуйтесь». Birgalikda biror ish qilishni taklif qilish uchun «давай» (senga) yoki «давайте» (sizga) ishlatiladi: «Давайте начнём», «Давай пойдём в кино».",
+        "examples": [
+          {
+            "ru": "Не волнуйтесь, всё будет хорошо.",
+            "stress": "Не волну́йтесь, всё бу́дет хорошо́.",
+            "phonetic": "ne valnuytes'",
+            "uz": "Xavotir olmang, hammasi yaxshi bo‘ladi."
+          },
+          {
+            "ru": "Не забудь ключи!",
+            "stress": "Не забу́дь ключи́!",
+            "phonetic": "ne zabud'",
+            "uz": "Kalitlarni unutma!"
+          },
+          {
+            "ru": "Давайте начнём урок.",
+            "stress": "Дава́йте начнём уро́к.",
+            "phonetic": "davayte",
+            "uz": "Keling, darsni boshlaymiz."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Врач",
+        "ru": "Садитесь, пожалуйста. Что у вас болит?",
+        "uz": "Iltimos, o‘tiring. Qayeringiz og‘riyapti?"
+      },
+      {
+        "speaker": "Рустам",
+        "ru": "У меня болит горло.",
+        "uz": "Tomog‘im og‘riyapti."
+      },
+      {
+        "speaker": "Врач",
+        "ru": "Откройте рот и скажите «а-а». Принимайте это лекарство три раза в день.",
+        "uz": "Og‘zingizni oching va «a-a» deng. Bu dorini kuniga uch mahal iching."
+      },
+      {
+        "speaker": "Рустам",
+        "ru": "Спасибо, доктор. А работать можно?",
+        "uz": "Rahmat, doktor. Ishlasam bo‘ladimi?"
+      },
+      {
+        "speaker": "Врач",
+        "ru": "Нет, отдыхайте три дня и пейте много чая.",
+        "uz": "Yo‘q, uch kun dam oling va ko‘p choy iching."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Помогите мне, пожалуйста",
+        "stress": "Помоги́те мне, пожа́луйста",
+        "uz": "Iltimos, menga yordam bering"
+      },
+      {
+        "ru": "Не говорите так быстро",
+        "stress": "Не говори́те так бы́стро",
+        "uz": "Unchalik tez gapirmang"
+      },
+      {
+        "ru": "Давай встретимся завтра у метро",
+        "stress": "Дава́й встре́тимся за́втра у метро́",
+        "uz": "Kel, ertaga metro yonida uchrashaylik"
+      }
+    ]
+  },
+  {
+    "id": "a2_08",
+    "level": "A2",
+    "order": 8,
+    "title_uz": "Sana va vaqt: oylar, «через», «назад»",
+    "title_ru": "Даты и выражения времени",
+    "summary_uz": "Oylar va sanalar: «в мае», «первое сентября». Vaqt iboralari: «через неделю» (bir haftadan keyin), «два дня назад» (ikki kun oldin), «с девяти до шести».",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. Oylar va sanalar",
+        "explanation_uz": "Oylar: январь, февраль, март, апрель, май, июнь, июль, август, сентябрь, октябрь, ноябрь, декабрь. «Qaysi oyda?» — «в» + O‘rin-payt kelishigi: в январе, в мае, в сентябре. Sana tartib son bilan aytiladi, oy esa Qaratqich kelishigida bo‘ladi: «первое сентября» (1-sentyabr), «Я родился десятого марта» (10-martda tug‘ilganman).",
+        "examples": [
+          {
+            "ru": "Мой день рождения в апреле.",
+            "stress": "Мой день рожде́ния в апре́ле.",
+            "phonetic": "апрель → в апреле",
+            "uz": "Mening tug‘ilgan kunim aprelda."
+          },
+          {
+            "ru": "Сегодня первое сентября.",
+            "stress": "Сего́дня пе́рвое сентября́.",
+            "phonetic": "первое + сентября",
+            "uz": "Bugun birinchi sentyabr."
+          },
+          {
+            "ru": "Навруз празднуют двадцать первого марта.",
+            "stress": "Навру́з пра́зднуют два́дцать пе́рвого ма́рта.",
+            "phonetic": "praznuyut («д» o‘qilmaydi)",
+            "uz": "Navro‘z 21-martda nishonlanadi."
+          }
+        ]
+      },
+      {
+        "heading": "2. «Через», «назад», «с … до …»",
+        "explanation_uz": "«Через» + vaqt — kelajakda, …dan keyin: через час, через неделю. Vaqt + «назад» — o‘tmishda, …oldin: год назад, два дня назад. Ish vaqti yoki muddat: «с» + Qaratqich … «до» + Qaratqich: с девяти до шести, с понедельника до пятницы.",
+        "examples": [
+          {
+            "ru": "Поезд отправляется через десять минут.",
+            "stress": "По́езд отправля́ется че́рез де́сять мину́т.",
+            "phonetic": "через + vaqt",
+            "uz": "Poyezd o‘n daqiqadan keyin jo‘naydi."
+          },
+          {
+            "ru": "Я приехал в Москву год назад.",
+            "stress": "Я прие́хал в Москву́ год наза́д.",
+            "phonetic": "vaqt + назад",
+            "uz": "Men Moskvaga bir yil oldin kelganman."
+          },
+          {
+            "ru": "Банк работает с девяти до шести.",
+            "stress": "Банк рабо́тает с девяти́ до шести́.",
+            "phonetic": "с … до …",
+            "uz": "Bank to‘qqizdan oltigacha ishlaydi."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Азиза",
+        "ru": "Здравствуйте, я хочу записаться к стоматологу.",
+        "uz": "Assalomu alaykum, stomatolog qabuliga yozilmoqchiman."
+      },
+      {
+        "speaker": "Администратор",
+        "ru": "Когда вам удобно? Есть время через два дня, в четверг.",
+        "uz": "Sizga qachon qulay? Ikki kundan keyin, payshanba kuni vaqt bor."
+      },
+      {
+        "speaker": "Азиза",
+        "ru": "А в какое время?",
+        "uz": "Soat nechada?"
+      },
+      {
+        "speaker": "Администратор",
+        "ru": "С десяти до двенадцати или после трёх.",
+        "uz": "O‘ndan o‘n ikkigacha yoki uchdan keyin."
+      },
+      {
+        "speaker": "Азиза",
+        "ru": "Хорошо, запишите меня на десять.",
+        "uz": "Yaxshi, meni soat o‘nga yozib qo‘ying."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Мы поедем домой через неделю",
+        "stress": "Мы пое́дем домо́й че́рез неде́лю",
+        "uz": "Biz bir haftadan keyin uyga ketamiz"
+      },
+      {
+        "ru": "Я начал учить русский два месяца назад",
+        "stress": "Я на́чал учи́ть ру́сский два ме́сяца наза́д",
+        "uz": "Men rus tilini ikki oy oldin o‘rgana boshladim"
+      },
+      {
+        "ru": "Магазин открыт с восьми утра до десяти вечера",
+        "stress": "Магази́н откры́т с восьми́ утра́ до десяти́ ве́чера",
+        "uz": "Do‘kon ertalab sakkizdan kechki o‘ngacha ochiq"
+      }
+    ]
+  },
+  {
+    "id": "a2_09",
+    "level": "A2",
+    "order": 9,
+    "title_uz": "Miqdor: много, мало, несколько va sonlar",
+    "title_ru": "Количество: много, мало, несколько",
+    "summary_uz": "«Пять столов», «много людей», «мало времени». 5 va undan katta sonlar hamda miqdor so‘zlaridan keyin ot ko‘plikdagi Qaratqich kelishigida keladi.",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. Son va ot: два стола, пять столов",
+        "explanation_uz": "1 dan keyin ot o‘zgarmaydi: один стол. 2, 3, 4 dan keyin — birlikdagi Qaratqich: два стола, три книги. 5 dan 20 gacha va ko‘pchilik katta sonlardan keyin — ko‘plikdagi Qaratqich: пять столов, десять книг. Ko‘plikdagi Qaratqich: erkak jinsi -ов/-ев (столов), ayol va o‘rta jinsda ko‘pincha qo‘shimchasiz (книга → книг, место → мест), -ь bilan tugaganlar -ей (рублей, дней).",
+        "examples": [
+          {
+            "ru": "У нас в классе двадцать студентов.",
+            "stress": "У нас в кла́ссе два́дцать студе́нтов.",
+            "phonetic": "студент → студентов",
+            "uz": "Sinfimizda yigirmata talaba bor."
+          },
+          {
+            "ru": "Я купил три книги и пять тетрадей.",
+            "stress": "Я купи́л три кни́ги и пять тетра́дей.",
+            "phonetic": "3 → книги, 5 → тетрадей",
+            "uz": "Men uchta kitob va beshta daftar sotib oldim."
+          },
+          {
+            "ru": "Мы отдыхали десять дней.",
+            "stress": "Мы отдыха́ли де́сять дней.",
+            "phonetic": "день → дней",
+            "uz": "Biz o‘n kun dam oldik."
+          }
+        ]
+      },
+      {
+        "heading": "2. Много, мало, несколько, сколько",
+        "explanation_uz": "«Много» (ko‘p), «мало» (kam), «несколько» (bir nechta), «сколько?» (qancha?) dan keyin ham ot Qaratqich kelishigida keladi. Sanaladigan narsalar ko‘plikda: много людей, несколько дней, сколько детей? Sanalmaydiganlar birlikda: много воды, мало времени, сколько сахара? Diqqat: человек → люди → много людей.",
+        "examples": [
+          {
+            "ru": "На рынке сегодня много людей.",
+            "stress": "На ры́нке сего́дня мно́го люде́й.",
+            "phonetic": "люди → людей",
+            "uz": "Bugun bozorda odam ko‘p."
+          },
+          {
+            "ru": "У меня мало времени.",
+            "stress": "У меня́ ма́ло вре́мени.",
+            "phonetic": "sanalmaydi → birlik",
+            "uz": "Vaqtim kam."
+          },
+          {
+            "ru": "Я подожду несколько минут.",
+            "stress": "Я подожду́ не́сколько мину́т.",
+            "phonetic": "минута → минут",
+            "uz": "Bir necha daqiqa kutaman."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Мама",
+        "ru": "Тимур, сходи, пожалуйста, в магазин.",
+        "uz": "Temur, iltimos, do‘konga borib kel."
+      },
+      {
+        "speaker": "Тимур",
+        "ru": "Хорошо. Что купить?",
+        "uz": "Xo‘p. Nima olay?"
+      },
+      {
+        "speaker": "Мама",
+        "ru": "Два литра молока, десять яиц и немного сахара.",
+        "uz": "Ikki litr sut, o‘nta tuxum va ozgina shakar."
+      },
+      {
+        "speaker": "Тимур",
+        "ru": "А сколько денег ты мне дашь?",
+        "uz": "Menga qancha pul berasiz?"
+      },
+      {
+        "speaker": "Мама",
+        "ru": "Вот пятьдесят тысяч. Сдачу принеси!",
+        "uz": "Mana ellik ming. Qaytimini olib kel!"
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "В этом городе много парков и музеев",
+        "stress": "В э́том го́роде мно́го па́рков и музе́ев",
+        "uz": "Bu shaharda bog‘ va muzeylar ko‘p"
+      },
+      {
+        "ru": "У меня есть несколько вопросов",
+        "stress": "У меня́ есть не́сколько вопро́сов",
+        "uz": "Menda bir nechta savol bor"
+      },
+      {
+        "ru": "Сколько у вас детей?",
+        "stress": "Ско́лько у вас дете́й?",
+        "uz": "Nechta farzandingiz bor?"
+      }
+    ]
+  },
+  {
+    "id": "a2_10",
+    "level": "A2",
+    "order": 10,
+    "title_uz": "Telefonda gaplashish va uchrashuv belgilash",
+    "title_ru": "Разговор по телефону и встреча",
+    "summary_uz": "Telefon odobi: «Алло», «Можно Анвара?», «Перезвоните, пожалуйста». Uchrashuv belgilash: «Давай встретимся…», «Тебе удобно в пять?», «Договорились!».",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. Telefon iboralari",
+        "explanation_uz": "Telefonni ko‘targanda «Алло!» deyiladi. Kimnidir so‘rash: «Можно + kimni (Tushum kelishigi)?» — «Можно Анвара?», «Можно Ольгу?». U yo‘q bo‘lsa: «Его нет. Что ему передать?» (U yo‘q. Unga nima deb qo‘yay?). Yaxshi eshitilmasa: «Вас плохо слышно» (Sizni yaxshi eshitmayapman), «Перезвоните, пожалуйста» (Iltimos, qayta qo‘ng‘iroq qiling).",
+        "examples": [
+          {
+            "ru": "Алло! Можно Анвара?",
+            "stress": "Алло́! Мо́жно Анва́ра?",
+            "phonetic": "Анвар → Анвара",
+            "uz": "Allo! Anvarni chaqirib bera olasizmi?"
+          },
+          {
+            "ru": "Вас плохо слышно, перезвоните, пожалуйста.",
+            "stress": "Вас пло́хо слы́шно, перезвони́те, пожа́луйста.",
+            "phonetic": "slishna",
+            "uz": "Sizni yaxshi eshitmayapman, iltimos, qayta qo‘ng‘iroq qiling."
+          },
+          {
+            "ru": "Передайте ему, что я звонил.",
+            "stress": "Переда́йте ему́, что я звони́л.",
+            "phonetic": "shto ya zvanil",
+            "uz": "Unga men qo‘ng‘iroq qilganimni ayting."
+          }
+        ]
+      },
+      {
+        "heading": "2. Uchrashuv belgilash",
+        "explanation_uz": "Taklif: «Давай(те) встретимся…» (Keling, uchrashaylik). Vaqt va joyni so‘rash: «Когда тебе удобно?», «Где встретимся?». Rozilik: «Договорились!» (Kelishdik!), «Хорошо, до встречи!» (Yaxshi, ko‘rishguncha!). Imkon bo‘lmasa: «К сожалению, я не могу» (Afsuski, qila olmayman).",
+        "examples": [
+          {
+            "ru": "Давай встретимся в субботу в два часа.",
+            "stress": "Дава́й встре́тимся в суббо́ту в два часа́.",
+            "phonetic": "davay vstretimsya",
+            "uz": "Kel, shanba kuni soat ikkida uchrashaylik."
+          },
+          {
+            "ru": "Тебе удобно в пять?",
+            "stress": "Тебе́ удо́бно в пять?",
+            "phonetic": "tebe udobna",
+            "uz": "Senga soat besh qulaymi?"
+          },
+          {
+            "ru": "К сожалению, завтра я не могу.",
+            "stress": "К сожале́нию, за́втра я не могу́.",
+            "phonetic": "k sajaleniyu",
+            "uz": "Afsuski, ertaga imkonim yo‘q."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Ольга",
+        "ru": "Алло, Анвар? Это Ольга.",
+        "uz": "Allo, Anvarmi? Bu Olga."
+      },
+      {
+        "speaker": "Анвар",
+        "ru": "Привет, Оля! Как дела?",
+        "uz": "Salom, Olya! Ishlar qalay?"
+      },
+      {
+        "speaker": "Ольга",
+        "ru": "Хорошо. Давай встретимся завтра и обсудим проект.",
+        "uz": "Yaxshi. Kel, ertaga uchrashib loyihani muhokama qilaylik."
+      },
+      {
+        "speaker": "Анвар",
+        "ru": "Давай. Тебе удобно в шесть в кафе у метро?",
+        "uz": "Mayli. Soat oltida metro yonidagi kafeda senga qulaymi?"
+      },
+      {
+        "speaker": "Ольга",
+        "ru": "Да, договорились. До завтра!",
+        "uz": "Ha, kelishdik. Ertagacha!"
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Извините, я ошибся номером",
+        "stress": "Извини́те, я оши́бся но́мером",
+        "uz": "Kechirasiz, raqamni adashtiribman"
+      },
+      {
+        "ru": "Я перезвоню вам через час",
+        "stress": "Я перезвоню́ вам че́рез час",
+        "uz": "Sizga bir soatdan keyin qayta qo‘ng‘iroq qilaman"
+      },
+      {
+        "ru": "Договорились, до встречи!",
+        "stress": "Договори́лись, до встре́чи!",
+        "uz": "Kelishdik, ko‘rishguncha!"
+      }
+    ]
+  },
+  {
+    "id": "a2_11",
+    "level": "A2",
+    "order": 11,
+    "title_uz": "Kvartira ijarasi",
+    "title_ru": "Аренда квартиры",
+    "summary_uz": "Kvartira qidirish va ijaraga olish: xonalar soni, qavat, narx va kommunal to‘lovlar. «Сдаётся квартира», «Сколько стоит аренда в месяц?».",
+    "xp_reward": 30,
+    "grammar_sections": [
+      {
+        "heading": "1. Kvartirani tasvirlash",
+        "explanation_uz": "«Однокомнатная / двухкомнатная квартира» — bir / ikki xonali kvartira. «На каком этаже?» — nechanchi qavatda? Javob tartib son bilan: на третьем этаже. Kvartirada nima borligi «есть» bilan aytiladi: «Есть мебель и холодильник». E’lonlarda «Сдаётся квартира» — kvartira ijaraga beriladi.",
+        "examples": [
+          {
+            "ru": "Сдаётся двухкомнатная квартира в центре.",
+            "stress": "Сдаётся двухко́мнатная кварти́ра в це́нтре.",
+            "phonetic": "sdayotsa",
+            "uz": "Markazda ikki xonali kvartira ijaraga beriladi."
+          },
+          {
+            "ru": "Квартира на пятом этаже, есть лифт.",
+            "stress": "Кварти́ра на пя́том этаже́, есть лифт.",
+            "phonetic": "на + -ом этаже",
+            "uz": "Kvartira beshinchi qavatda, lift bor."
+          },
+          {
+            "ru": "В квартире есть вся мебель.",
+            "stress": "В кварти́ре есть вся ме́бель.",
+            "phonetic": "mebel'",
+            "uz": "Kvartirada barcha mebel bor."
+          }
+        ]
+      },
+      {
+        "heading": "2. Narx va shartlarni so‘rash",
+        "explanation_uz": "Narx: «Сколько стоит аренда в месяц?» (Oyiga ijara qancha?). Kommunal to‘lovlar: «Нужно отдельно платить за свет и газ?» (Svet va gaz uchun alohida to‘lash kerakmi?). Garov puli — «залог». Ko‘rish uchun: «Можно посмотреть квартиру?». Shartnoma — «договор».",
+        "examples": [
+          {
+            "ru": "Сколько стоит аренда в месяц?",
+            "stress": "Ско́лько сто́ит аре́нда в ме́сяц?",
+            "phonetic": "arenda",
+            "uz": "Oyiga ijara qancha turadi?"
+          },
+          {
+            "ru": "Нужно отдельно платить за свет и газ?",
+            "stress": "Ну́жно отде́льно плати́ть за свет и газ?",
+            "phonetic": "atdel'na",
+            "uz": "Svet va gaz uchun alohida to‘lash kerakmi?"
+          },
+          {
+            "ru": "Можно посмотреть квартиру сегодня вечером?",
+            "stress": "Мо́жно посмотре́ть кварти́ру сего́дня ве́чером?",
+            "phonetic": "pasmatret'",
+            "uz": "Kvartirani bugun kechqurun ko‘rsam bo‘ladimi?"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Жасур",
+        "ru": "Здравствуйте, я звоню по объявлению. Квартира ещё сдаётся?",
+        "uz": "Assalomu alaykum, e’lon bo‘yicha qo‘ng‘iroq qilyapman. Kvartira hali ijaraga beriladimi?"
+      },
+      {
+        "speaker": "Хозяйка",
+        "ru": "Да. Однокомнатная, на третьем этаже, вся мебель есть.",
+        "uz": "Ha. Bir xonali, uchinchi qavatda, barcha mebel bor."
+      },
+      {
+        "speaker": "Жасур",
+        "ru": "Сколько стоит в месяц?",
+        "uz": "Oyiga qancha?"
+      },
+      {
+        "speaker": "Хозяйка",
+        "ru": "Тридцать тысяч рублей, свет и вода отдельно. Залог — за один месяц.",
+        "uz": "O‘ttiz ming rubl, svet va suv alohida. Garov — bir oylik."
+      },
+      {
+        "speaker": "Жасур",
+        "ru": "Хорошо. Можно посмотреть её сегодня?",
+        "uz": "Yaxshi. Bugun ko‘rsam bo‘ladimi?"
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Я ищу недорогую квартиру рядом с работой",
+        "stress": "Я ищу́ недорогу́ю кварти́ру ря́дом с рабо́той",
+        "uz": "Ishxonam yaqinidan arzon kvartira qidiryapman"
+      },
+      {
+        "ru": "Соседи у нас очень тихие",
+        "stress": "Сосе́ди у нас о́чень ти́хие",
+        "uz": "Qo‘shnilarimiz juda tinch"
+      },
+      {
+        "ru": "Когда нужно платить за квартиру?",
+        "stress": "Когда́ ну́жно плати́ть за кварти́ру?",
+        "uz": "Kvartira uchun qachon to‘lash kerak?"
+      }
+    ]
   }
 ]
