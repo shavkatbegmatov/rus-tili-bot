@@ -31,6 +31,34 @@ type Router struct {
 	// Per-user active pronunciation drill phrase for voice evaluation in Telegram chat.
 	// Short-lived and bounded; the "🔊 Javobni tinglash" button reads the last AI reply from the DB.
 	drillState *ttlMap[int64, string]
+
+	// admins may use /stats; set once at startup with SetAdmins.
+	admins map[int64]bool
+}
+
+// SetAdmins sets the Telegram user IDs allowed to use admin commands such as /stats.
+// Call it before StartWorkers.
+func (r *Router) SetAdmins(ids []int64) {
+	r.admins = make(map[int64]bool, len(ids))
+	for _, id := range ids {
+		r.admins[id] = true
+	}
+}
+
+func (r *Router) isAdmin(telegramID int64) bool {
+	return r.admins[telegramID]
+}
+
+// markReachable clears the blocked flag once the user writes to the bot again, so reminders resume.
+func (r *Router) markReachable(ctx context.Context, user *db.User) {
+	if !user.BotBlocked {
+		return
+	}
+	if err := r.store.SetBotBlocked(ctx, user.TelegramID, false); err != nil {
+		r.logger.Warn("clear bot blocked failed", "err", err)
+		return
+	}
+	user.BotBlocked = false
 }
 
 const (
@@ -120,6 +148,7 @@ func (r *Router) SetupCommands(ctx context.Context) {
 		{Command: "pronounce", Description: "Ovozli talaffuz mashqi"},
 		{Command: "profile", Description: "Natijalar, XP va streak"},
 		{Command: "leaderboard", Description: "Eng faol o‘quvchilar reytingi"},
+		{Command: "reminder", Description: "Kunlik eslatma vaqti"},
 		{Command: "help", Description: "Yordam va qo‘llanma"},
 	}
 	if err := r.tg.SetMyCommands(ctx, cmds); err != nil {
@@ -163,6 +192,7 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 		r.logger.Error("upsert user failed", "err", err)
 		return
 	}
+	r.markReachable(ctx, &user)
 
 	if msg.Voice != nil || msg.Audio != nil {
 		r.handleVoiceMessage(ctx, user, msg)
@@ -205,11 +235,20 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 			r.sendLeaderboard(ctx, msg.Chat.ID, 0, user)
 		case "/help":
 			r.sendHelp(ctx, msg.Chat.ID, 0)
+		case "/reminder":
+			r.sendReminderSettings(ctx, msg.Chat.ID, 0, user)
+		case "/stats":
+			// Unlisted admin command; everyone else gets the usual unknown-command answer.
+			if msg.Chat.Type == "private" && r.isAdmin(user.TelegramID) {
+				r.sendStats(ctx, msg.Chat.ID, 0)
+			} else {
+				r.sendUnknownCommand(ctx, msg.Chat.ID)
+			}
 		case "/chatid":
 			// Unlisted helper: shows this chat's own ID (needed for BACKUP_TELEGRAM_CHAT_ID).
 			_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, fmt.Sprintf("Bu chatning ID raqami: <code>%d</code>", msg.Chat.ID), nil)
 		default:
-			_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Noma'lum buyruq. Asosiy menyu uchun /start yoki /help bosing.", nil)
+			r.sendUnknownCommand(ctx, msg.Chat.ID)
 		}
 		return
 	}
@@ -234,6 +273,7 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Xatolik yuz berdi")
 		return
 	}
+	r.markReachable(ctx, &user)
 	chatID := cb.From.ID
 	var messageID int64
 	if cb.Message != nil {
@@ -293,9 +333,19 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 	case "ai":
 		r.handleAICallback(ctx, cb, chatID, messageID, user, parts)
 
+	case "rem":
+		r.handleReminderCallback(ctx, cb, chatID, messageID, user, parts)
+
+	case "admin":
+		r.handleAdminCallback(ctx, cb, chatID, messageID, user, parts)
+
 	default:
 		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "")
 	}
+}
+
+func (r *Router) sendUnknownCommand(ctx context.Context, chatID int64) {
+	_, _ = r.tg.SendMessage(ctx, chatID, "Noma'lum buyruq. Asosiy menyu uchun /start yoki /help bosing.", nil)
 }
 
 func (r *Router) editOrSend(ctx context.Context, chatID, messageID int64, text string, markup *telegram.InlineKeyboardMarkup) {

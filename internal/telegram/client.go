@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"io"
@@ -55,6 +56,54 @@ type apiResponse struct {
 	Result      json.RawMessage `json:"result,omitempty"`
 	Description string          `json:"description,omitempty"`
 	ErrorCode   int             `json:"error_code,omitempty"`
+	Parameters  *struct {
+		RetryAfter int `json:"retry_after,omitempty"`
+	} `json:"parameters,omitempty"`
+}
+
+// APIError is an error answer from the Bot API (ok=false).
+type APIError struct {
+	Method      string
+	Code        int
+	Description string
+	RetryAfter  time.Duration // set for 429 Too Many Requests
+}
+
+func (e *APIError) Error() string {
+	return fmt.Sprintf("telegram %s error %d: %s", e.Method, e.Code, e.Description)
+}
+
+func (r apiResponse) err(method string) *APIError {
+	e := &APIError{Method: method, Code: r.ErrorCode, Description: r.Description}
+	if r.Parameters != nil && r.Parameters.RetryAfter > 0 {
+		e.RetryAfter = time.Duration(r.Parameters.RetryAfter) * time.Second
+	}
+	return e
+}
+
+// IsUnreachable reports whether err means the bot can no longer message this chat: the user
+// blocked the bot, deleted their account, never started it, or the chat does not exist.
+func IsUnreachable(err error) bool {
+	var e *APIError
+	if !errors.As(err, &e) {
+		return false
+	}
+	if e.Code == http.StatusForbidden {
+		return true
+	}
+	return e.Code == http.StatusBadRequest && strings.Contains(strings.ToLower(e.Description), "chat not found")
+}
+
+// RetryAfter returns how long Telegram asked to wait when err is a 429 Too Many Requests.
+func RetryAfter(err error) (time.Duration, bool) {
+	var e *APIError
+	if errors.As(err, &e) && e.Code == http.StatusTooManyRequests {
+		if e.RetryAfter > 0 {
+			return e.RetryAfter, true
+		}
+		return time.Second, true
+	}
+	return 0, false
 }
 
 // GetMe verifies the bot token and returns bot identity.
@@ -255,7 +304,7 @@ func readUploadResult(method string, resp *http.Response) error {
 		return fmt.Errorf("telegram %s status %d: invalid json", method, resp.StatusCode)
 	}
 	if !parsed.OK {
-		return fmt.Errorf("telegram %s error %d: %s", method, parsed.ErrorCode, parsed.Description)
+		return parsed.err(method)
 	}
 	return nil
 }
@@ -328,7 +377,7 @@ func (c *Client) callJSON(ctx context.Context, httpClient *http.Client, method s
 		return fmt.Errorf("telegram %s status %d: invalid json", method, resp.StatusCode)
 	}
 	if !parsed.OK {
-		return fmt.Errorf("telegram %s error %d: %s", method, parsed.ErrorCode, parsed.Description)
+		return parsed.err(method)
 	}
 	if out != nil && len(parsed.Result) > 0 {
 		if err := json.Unmarshal(parsed.Result, out); err != nil {

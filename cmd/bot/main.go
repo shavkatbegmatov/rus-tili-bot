@@ -79,6 +79,7 @@ func run() int {
 		cfg.WorkerCount,
 		logger,
 	)
+	router.SetAdmins(cfg.AdminTelegramIDs)
 
 	srv := webapi.NewServer(
 		cfg.HTTPAddr,
@@ -143,6 +144,16 @@ func run() int {
 			cmdCtx, cmdCancel := context.WithTimeout(rootCtx, 10*time.Second)
 			router.SetupCommands(cmdCtx)
 			cmdCancel()
+
+			if cfg.RemindersEnabled {
+				router.StartReminders(rootCtx)
+				logger.Info("daily reminders enabled")
+			} else {
+				logger.Warn("daily reminders are disabled (REMINDERS_ENABLED=false)")
+			}
+			if len(cfg.AdminTelegramIDs) == 0 {
+				logger.Info("no ADMIN_TELEGRAM_IDS set: /stats is off")
+			}
 
 			if cfg.TelegramWebhookURL != "" {
 				whURL := cfg.TelegramWebhookURL + "/telegram/webhook"

@@ -15,6 +15,8 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
 - **🎙 Ovozli talaffuz tahlili:** Telegram ovozli xabarlari yoki Mini App mikrofoni orqali talaffuzni 10 ballik tizimda baholash.
 - **🔊 Audio (TTS):** Gemini TTS → arzonroq Gemini TTS modeli → lokal **Piper** (`ru_RU-irina-medium`, bepul va cheksiz) → brauzerning `ru-RU` ovozi. Audio `<DATA_DIR>/tts_cache/` da keshlanadi.
 - **🏆 Streak & Reyting:** Toshkent vaqti (`UTC+5`) bo‘yicha kunlik streak, XP maqsadi va umumiy reyting.
+- **⏰ Kunlik eslatma:** Kunlik XP maqsadi bajarilmagan kuni bot o‘quvchi tanlagan soatda (standart 20:00) bitta eslatma yuboradi: streak, maqsadgacha qolgan XP va takrorlash kutayotgan so‘zlar soni bilan. Vaqt `/reminder` yoki profil orqali o‘zgartiriladi yoki o‘chiriladi. Bir hafta mashq qilmagan yoki oxirgi bir soatda botdan foydalangan o‘quvchiga eslatma yuborilmaydi, botni bloklaganlar o‘tkazib yuboriladi.
+- **📈 Admin statistikasi (`/stats`):** Faqat `ADMIN_TELEGRAM_IDS` dagi foydalanuvchilarga, shaxsiy chatda. O‘quvchilar, yangi va faollar soni, ertasi kuni / birinchi haftada qaytganlar ulushi, darslar, testlar, AI sarfi va eslatmalar holati. Faqat umumiy sonlar ko‘rsatiladi, hech kimning ismi yoki ID’si chiqmaydi.
 
 ### XP qoidalari
 | Faoliyat | XP |
@@ -66,6 +68,8 @@ Testlar server bergan savollar bo‘yicha baholanadi va har bir test sessiyasi b
 | `BACKUP_S3_ACCESS_KEY_ID` / `BACKUP_S3_SECRET_ACCESS_KEY` | — | S3 kalitlari. To‘rttala `BACKUP_S3_*` birga beriladi, aks holda bot ishga tushmaydi |
 | `BACKUP_S3_REGION` / `BACKUP_S3_PREFIX` | `auto` / `rus-tili-bot/` | R2 uchun `auto` |
 | `BACKUP_TELEGRAM_CHAT_ID` | — | Nusxani shu Telegram chatiga ham yuborish. ID’ni bilish uchun botga `/chatid` yozing |
+| `ADMIN_TELEGRAM_IDS` | — | `/stats` ishlata oladigan Telegram foydalanuvchi ID’lari, vergul bilan. O‘z ID’ingizni bilish uchun botga shaxsiy chatda `/chatid` yozing |
+| `REMINDERS_ENABLED` | `true` | Kunlik eslatmalarni butunlay o‘chirish uchun `false` |
 | `WORKER_COUNT` | `8` | Telegram update’larni qayta ishlovchi goroutine’lar |
 | `PIPER_BIN` / `PIPER_MODEL` | `/app/piper/...` | Lokal Piper TTS (Docker image ichida tayyor) |
 | `DEV_MODE` | `false` | Telegram `initData` siz lokal sinov. **Productionda doim `false`** |

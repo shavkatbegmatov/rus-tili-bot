@@ -85,7 +85,8 @@ func (r *Router) sendProfile(ctx context.Context, chatID, messageID int64, user 
 			"%s <b>%d / %d XP</b>\n\n"+
 			"📚 Tugatilgan darslar: <b>%d / %d</b>\n"+
 			"🃏 SRS lug‘at: <b>%d</b> ta so‘z (navbatda: %d, yodlangan: %d)\n"+
-			"🤖 Bugungi AI limiti: <b>%s</b>",
+			"🤖 Bugungi AI limiti: <b>%s</b>\n"+
+			"⏰ Kunlik eslatma: <b>%s</b>",
 		telegram.EscapeHTML(user.FirstName),
 		telegram.EscapeHTML(user.Level),
 		rank,
@@ -102,14 +103,16 @@ func (r *Router) sendProfile(ctx context.Context, chatID, messageID int64, user 
 		srsStats.DueNow,
 		srsStats.Mastered,
 		aiStatus,
+		formatReminderHour(user.ReminderHour),
 	)
 
 	markup := &telegram.InlineKeyboardMarkup{
 		InlineKeyboard: [][]telegram.InlineKeyboardButton{
 			{
 				{Text: "🧭 Daraja testi", CallbackData: "menu:placement"},
-				{Text: "🏠 Bosh menyu", CallbackData: "menu:home"},
+				{Text: "⏰ Eslatma", CallbackData: "rem:menu"},
 			},
+			{{Text: "🏠 Bosh menyu", CallbackData: "menu:home"}},
 		},
 	}
 	r.editOrSend(ctx, chatID, messageID, text, markup)
@@ -159,7 +162,8 @@ func (r *Router) sendHelp(ctx context.Context, chatID, messageID int64) {
 		"🧭 <b>/placement</b> — 12 savolli daraja aniqlash testi (A1 / A2 / B1).\n" +
 		"🤖 <b>/tutor</b> — Gemini AI repetitor: ruscha suhbat, xato tuzatish va tarjima.\n" +
 		"🎙 <b>/pronounce</b> — Ruscha gaplarni ovozli xabar qilib yuboring — AI talaffuzingizni baholab beradi!\n" +
-		"📊 <b>/profile</b> — XP, streak va kunlik maqsad statistikasi."
+		"📊 <b>/profile</b> — XP, streak va kunlik maqsad statistikasi.\n" +
+		"⏰ <b>/reminder</b> — Kunlik eslatma vaqtini tanlash yoki o‘chirish."
 
 	r.editOrSend(ctx, chatID, messageID, text, r.backHomeMarkup())
 }

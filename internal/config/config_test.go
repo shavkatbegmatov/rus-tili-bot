@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -12,7 +13,8 @@ func setBaseEnv(t *testing.T) {
 	t.Setenv("TELEGRAM_WEBHOOK_URL", "")
 	t.Setenv("TELEGRAM_WEBHOOK_SECRET", "")
 	for _, k := range []string{"BACKUP_S3_ENDPOINT", "BACKUP_S3_REGION", "BACKUP_S3_BUCKET", "BACKUP_S3_PREFIX",
-		"BACKUP_S3_ACCESS_KEY_ID", "BACKUP_S3_SECRET_ACCESS_KEY", "BACKUP_TELEGRAM_CHAT_ID"} {
+		"BACKUP_S3_ACCESS_KEY_ID", "BACKUP_S3_SECRET_ACCESS_KEY", "BACKUP_TELEGRAM_CHAT_ID",
+		"ADMIN_TELEGRAM_IDS", "REMINDERS_ENABLED"} {
 		t.Setenv(k, "")
 	}
 }
@@ -109,5 +111,33 @@ func TestOffsiteBackupConfig(t *testing.T) {
 	t.Setenv("BACKUP_S3_ENDPOINT", "acc.r2.cloudflarestorage.com")
 	if _, err := LoadFromEnv(); err == nil {
 		t.Fatal("an endpoint without https:// must be rejected")
+	}
+}
+
+func TestAdminIDsAndRemindersConfig(t *testing.T) {
+	setBaseEnv(t)
+	cfg, err := LoadFromEnv()
+	if err != nil {
+		t.Fatalf("LoadFromEnv: %v", err)
+	}
+	if len(cfg.AdminTelegramIDs) != 0 || !cfg.RemindersEnabled {
+		t.Fatalf("defaults: admins=%v reminders=%v", cfg.AdminTelegramIDs, cfg.RemindersEnabled)
+	}
+
+	t.Setenv("ADMIN_TELEGRAM_IDS", " 111, 222 ;333 ")
+	t.Setenv("REMINDERS_ENABLED", "false")
+	cfg, err = LoadFromEnv()
+	if err != nil {
+		t.Fatalf("LoadFromEnv: %v", err)
+	}
+	if fmt.Sprint(cfg.AdminTelegramIDs) != "[111 222 333]" || cfg.RemindersEnabled {
+		t.Fatalf("got admins=%v reminders=%v", cfg.AdminTelegramIDs, cfg.RemindersEnabled)
+	}
+
+	for _, bad := range []string{"@admin", "111,abc", "-100123"} {
+		t.Setenv("ADMIN_TELEGRAM_IDS", bad)
+		if _, err := LoadFromEnv(); err == nil || !strings.Contains(err.Error(), "ADMIN_TELEGRAM_IDS") {
+			t.Fatalf("%q: expected ADMIN_TELEGRAM_IDS error, got %v", bad, err)
+		}
 	}
 }

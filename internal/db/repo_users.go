@@ -10,19 +10,23 @@ import (
 
 // User represents a learner profile stored in SQLite.
 type User struct {
-	TelegramID    int64     `json:"telegram_id"`
-	Username      string    `json:"username"`
-	FirstName     string    `json:"first_name"`
-	Level         string    `json:"level"`
-	XP            int       `json:"xp"`
-	StreakDays    int       `json:"streak_days"`
-	LongestStreak int       `json:"longest_streak"`
-	LastActive    string    `json:"last_active_date"`
-	DailyGoalXP   int       `json:"daily_goal_xp"`
-	AIMode        string    `json:"ai_mode"`
-	PlacementDone bool      `json:"placement_done"`
-	CreatedAt     time.Time `json:"created_at"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	TelegramID    int64  `json:"telegram_id"`
+	Username      string `json:"username"`
+	FirstName     string `json:"first_name"`
+	Level         string `json:"level"`
+	XP            int    `json:"xp"`
+	StreakDays    int    `json:"streak_days"`
+	LongestStreak int    `json:"longest_streak"`
+	LastActive    string `json:"last_active_date"`
+	DailyGoalXP   int    `json:"daily_goal_xp"`
+	AIMode        string `json:"ai_mode"`
+	PlacementDone bool   `json:"placement_done"`
+	// ReminderHour is the Tashkent hour (0-23) of the daily study reminder, or -1 when it is off.
+	ReminderHour int `json:"reminder_hour"`
+	// BotBlocked is set when Telegram refused to deliver a reminder (the user blocked the bot).
+	BotBlocked bool      `json:"-"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 // DailyActivity summarizes one day's learning metrics for a user.
@@ -71,21 +75,23 @@ func (s *Store) UpsertUser(ctx context.Context, telegramID int64, username, firs
 // GetUser fetches a user by telegram_id.
 func (s *Store) GetUser(ctx context.Context, telegramID int64) (User, error) {
 	var u User
-	var placementInt int
+	var placementInt, blockedInt int
 	err := s.sql.QueryRowContext(ctx, `
 		SELECT telegram_id, username, first_name, level, xp, streak_days, longest_streak,
-		       last_active_date, daily_goal_xp, ai_mode, placement_done, created_at, updated_at
+		       last_active_date, daily_goal_xp, ai_mode, placement_done, reminder_hour, bot_blocked,
+		       created_at, updated_at
 		FROM users
 		WHERE telegram_id = ?
 	`, telegramID).Scan(
 		&u.TelegramID, &u.Username, &u.FirstName, &u.Level, &u.XP,
 		&u.StreakDays, &u.LongestStreak, &u.LastActive, &u.DailyGoalXP,
-		&u.AIMode, &placementInt, &u.CreatedAt, &u.UpdatedAt,
+		&u.AIMode, &placementInt, &u.ReminderHour, &blockedInt, &u.CreatedAt, &u.UpdatedAt,
 	)
 	if err != nil {
 		return User{}, err
 	}
 	u.PlacementDone = placementInt == 1
+	u.BotBlocked = blockedInt == 1
 	return u, nil
 }
 

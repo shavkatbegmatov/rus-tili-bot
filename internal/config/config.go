@@ -45,6 +45,11 @@ type Config struct {
 	BackupS3SecretAccessKey string
 	BackupTelegramChatID    int64
 
+	// AdminTelegramIDs may use admin commands such as /stats.
+	AdminTelegramIDs []int64
+	// RemindersEnabled turns the daily study reminders on (each user can still turn theirs off).
+	RemindersEnabled bool
+
 	// WebhookSecretGenerated is true when TELEGRAM_WEBHOOK_SECRET was empty in webhook mode
 	// and a random per-process secret was created instead.
 	WebhookSecretGenerated bool
@@ -86,7 +91,15 @@ func LoadFromEnv() (Config, error) {
 		BackupS3Prefix:          getEnvDefault("BACKUP_S3_PREFIX", "rus-tili-bot/"),
 		BackupS3AccessKeyID:     strings.TrimSpace(os.Getenv("BACKUP_S3_ACCESS_KEY_ID")),
 		BackupS3SecretAccessKey: strings.TrimSpace(os.Getenv("BACKUP_S3_SECRET_ACCESS_KEY")),
+
+		RemindersEnabled: getEnvBool("REMINDERS_ENABLED", true),
 	}
+
+	admins, err := parseAdminIDs(os.Getenv("ADMIN_TELEGRAM_IDS"))
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.AdminTelegramIDs = admins
 
 	if raw := strings.TrimSpace(os.Getenv("BACKUP_TELEGRAM_CHAT_ID")); raw != "" {
 		id, err := strconv.ParseInt(raw, 10, 64)
@@ -135,6 +148,20 @@ func LoadFromEnv() (Config, error) {
 		cfg.WorkerCount = 8
 	}
 	return cfg, nil
+}
+
+// parseAdminIDs reads a comma- or space-separated list of Telegram user IDs.
+func parseAdminIDs(raw string) ([]int64, error) {
+	fields := strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == ';' || r == ' ' || r == '\t' })
+	ids := make([]int64, 0, len(fields))
+	for _, f := range fields {
+		id, err := strconv.ParseInt(f, 10, 64)
+		if err != nil || id <= 0 {
+			return nil, errors.New("ADMIN_TELEGRAM_IDS must list numeric Telegram user IDs separated by commas (send /chatid to the bot in a private chat to see yours)")
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
 }
 
 // validateBackupS3 requires all S3 settings once any of them is set, so a half-filled
