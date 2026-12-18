@@ -5,7 +5,7 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
 ## ⚡ Nima uchun Go + SQLite WAL?
 - **Minimal RAM:** bo‘sh turganda ~15–25 MB, faol yuklamada `GOMEMLIMIT=96MiB` / `MemoryMax=128M` chegarasida barqaror ishlaydi.
 - **Zero external DB server:** SQLite WAL (`modernc.org/sqlite`) bitta faylda ishlaydi, `CGO_ENABLED=0` bilan sof statik bitta binary chiqadi.
-- **Hammasi ichida (`go:embed`):** SQLite migratsiyalari, A1–B1 darslar (33 ta), 185 ta lug‘at so‘zi, testlar va Telegram Mini App SPA bitta binary ichiga joylangan.
+- **Hammasi ichida (`go:embed`):** SQLite migratsiyalari, A1–B1 darslar (39 ta), 225 ta lug‘at so‘zi, testlar va Telegram Mini App SPA bitta binary ichiga joylangan.
 
 ## ✨ Imkoniyatlar
 - **📚 Bosqichma-bosqich darslar (A1, A2, B1):** O‘zbekcha tushuntirish, urg‘ular (`ударение`), fonetik yordam, dialog va audio iboralar.

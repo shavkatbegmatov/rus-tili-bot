@@ -338,5 +338,608 @@
         "uz": "Fikr-mulohazangiz uchun oldindan tashakkur bildiraman"
       }
     ]
+  },
+  {
+    "id": "b1_05",
+    "level": "B1",
+    "order": 5,
+    "title_uz": "Old qo‘shimchali harakat fe’llari: прийти, уйти, выйти, зайти",
+    "title_ru": "Глаголы движения с приставками",
+    "summary_uz": "Old qo‘shimcha harakat yo‘nalishini bildiradi: при- (kelmoq), у- (ketmoq), вы- (chiqmoq), в- (kirmoq), за- (kirib o‘tmoq), пере- (kesib o‘tmoq), под- (yaqinlashmoq).",
+    "xp_reward": 35,
+    "grammar_sections": [
+      {
+        "heading": "1. Asosiy old qo‘shimchalar",
+        "explanation_uz": "Old qo‘shimcha «идти» (piyoda) va «ехать» (transportda) fe’llariga yo‘nalish beradi: при- — kelmoq (прийти, приехать), у- — ketmoq (уйти, уехать), вы- — chiqmoq (выйти из дома), в- — kirmoq (войти в комнату), за- — yo‘l-yo‘lakay kirib o‘tmoq (зайти в магазин), пере- — kesib o‘tmoq (перейти улицу), под- — yaqinlashmoq (подойти к окну). «Идти» old qo‘shimcha bilan «-йти» ga aylanadi: прийти, уйти, выйти.",
+        "examples": [
+          {
+            "ru": "Брат пришёл домой в восемь.",
+            "stress": "Брат пришёл домо́й в во́семь.",
+            "phonetic": "при- = kelmoq",
+            "uz": "Akam uyga sakkizda keldi."
+          },
+          {
+            "ru": "Директор уже ушёл, он будет завтра.",
+            "stress": "Дире́ктор уже́ ушёл, он бу́дет за́втра.",
+            "phonetic": "у- = ketmoq",
+            "uz": "Direktor ketib qoldi, u ertaga bo‘ladi."
+          },
+          {
+            "ru": "По дороге домой я зашёл в аптеку.",
+            "stress": "По доро́ге домо́й я зашёл в апте́ку.",
+            "phonetic": "за- = kirib o‘tmoq",
+            "uz": "Uyga qaytayotib dorixonaga kirib o‘tdim."
+          }
+        ]
+      },
+      {
+        "heading": "2. Predloglar: в / из, на / с, к / от",
+        "explanation_uz": "Old qo‘shimchaga mos predlog tanlanadi: войти в здание — выйти из здания; прийти на работу — уйти с работы; подойти к врачу — отойти от двери. Ular juft bo‘lib ishlaydi: «в» bilan kiriladigan joydan «из» bilan chiqiladi, «на» bilan boriladigan joydan «с» bilan ketiladi. Odamga yaqinlashish «к», uzoqlashish «от» bilan aytiladi.",
+        "examples": [
+          {
+            "ru": "Выйдите из машины, пожалуйста.",
+            "stress": "Вы́йдите из маши́ны, пожа́луйста.",
+            "phonetic": "вы- + из",
+            "uz": "Iltimos, mashinadan tushing."
+          },
+          {
+            "ru": "Переходите улицу только на зелёный свет.",
+            "stress": "Переходи́те у́лицу то́лько на зелёный свет.",
+            "phonetic": "пере- = kesib o‘tmoq",
+            "uz": "Ko‘chani faqat yashil chiroqda kesib o‘ting."
+          },
+          {
+            "ru": "Подойдите к окну номер три.",
+            "stress": "Подойди́те к окну́ но́мер три.",
+            "phonetic": "под- + к",
+            "uz": "Uchinchi raqamli oynaga keling."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Камол",
+        "ru": "Здравствуйте, можно к директору?",
+        "uz": "Assalomu alaykum, direktorning oldiga kirsam bo‘ladimi?"
+      },
+      {
+        "speaker": "Секретарь",
+        "ru": "К сожалению, он только что ушёл на обед.",
+        "uz": "Afsuski, u hozirgina tushlikka chiqib ketdi."
+      },
+      {
+        "speaker": "Камол",
+        "ru": "А когда он придёт?",
+        "uz": "Qachon keladi?"
+      },
+      {
+        "speaker": "Секретарь",
+        "ru": "Через час. Зайдите, пожалуйста, попозже или подождите в коридоре.",
+        "uz": "Bir soatdan keyin. Iltimos, keyinroq kiring yoki yo‘lakda kutib turing."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Я приехал в Москву на работу",
+        "stress": "Я прие́хал в Москву́ на рабо́ту",
+        "uz": "Men Moskvaga ishlash uchun keldim"
+      },
+      {
+        "ru": "Когда вы уезжаете домой?",
+        "stress": "Когда́ вы уезжа́ете домо́й?",
+        "uz": "Uyga qachon ketyapsiz?"
+      },
+      {
+        "ru": "Зайди ко мне вечером на чай",
+        "stress": "Зайди́ ко мне ве́чером на чай",
+        "uz": "Kechqurun choyga menikiga kirib o‘t"
+      }
+    ]
+  },
+  {
+    "id": "b1_06",
+    "level": "B1",
+    "order": 6,
+    "title_uz": "Shart mayli: «бы», «если бы», «хотел бы»",
+    "title_ru": "Сослагательное наклонение",
+    "summary_uz": "Istak, muloyim iltimos va real bo‘lmagan shart: «Я хотел бы…», «Не могли бы вы…?», «Если бы у меня было время, я бы поехал…».",
+    "xp_reward": 35,
+    "grammar_sections": [
+      {
+        "heading": "1. Muloyim iltimos va istak",
+        "explanation_uz": "«Бы» + o‘tgan zamon fe’li istak yoki yumshoq iltimosni bildiradi. «Я хочу» o‘rniga «Я хотел бы» (erkak) / «Я хотела бы» (ayol) deyish ancha muloyim eshitiladi. Rasmiy iltimos: «Не могли бы вы…?» — «…qila olmaysizmi?».",
+        "examples": [
+          {
+            "ru": "Я хотел бы открыть счёт в банке.",
+            "stress": "Я хоте́л бы откры́ть счёт в ба́нке.",
+            "phonetic": "xatel bi",
+            "uz": "Bankda hisob ochmoqchi edim."
+          },
+          {
+            "ru": "Не могли бы вы говорить медленнее?",
+            "stress": "Не могли́ бы вы говори́ть ме́дленнее?",
+            "phonetic": "ne magli bi vi",
+            "uz": "Sekinroq gapira olmaysizmi?"
+          },
+          {
+            "ru": "Я бы выпил чаю.",
+            "stress": "Я бы вы́пил ча́ю.",
+            "phonetic": "бы + o‘tgan zamon",
+            "uz": "Choy ichgan bo‘lardim."
+          }
+        ]
+      },
+      {
+        "heading": "2. Real bo‘lmagan shart: «если бы»",
+        "explanation_uz": "Bo‘lmagan yoki bo‘lmaydigan holat haqida gapirganda ikkala qismda ham «бы» va o‘tgan zamon ishlatiladi: «Если бы я знал, я бы сказал» — «Bilganimda aytgan bo‘lardim». Real shartda esa «бы» ishlatilmaydi: «Если будет время, я позвоню» — «Vaqtim bo‘lsa, qo‘ng‘iroq qilaman».",
+        "examples": [
+          {
+            "ru": "Если бы у меня было время, я бы поехал на море.",
+            "stress": "Е́сли бы у меня́ бы́ло вре́мя, я бы пое́хал на мо́ре.",
+            "phonetic": "если бы … бы",
+            "uz": "Vaqtim bo‘lganida dengizga borardim."
+          },
+          {
+            "ru": "Если бы ты позвонил, я бы тебя встретил.",
+            "stress": "Е́сли бы ты позвони́л, я бы тебя́ встре́тил.",
+            "phonetic": "o‘tmishdagi shart",
+            "uz": "Qo‘ng‘iroq qilganingda seni kutib olardim."
+          },
+          {
+            "ru": "Если будет время, я тебе позвоню.",
+            "stress": "Е́сли бу́дет вре́мя, я тебе́ позвоню́.",
+            "phonetic": "real shart — «бы» yo‘q",
+            "uz": "Vaqtim bo‘lsa, senga qo‘ng‘iroq qilaman."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Анна",
+        "ru": "Ты поедешь с нами в горы в субботу?",
+        "uz": "Shanba kuni biz bilan tog‘ga borasanmi?"
+      },
+      {
+        "speaker": "Дилшод",
+        "ru": "Я бы с удовольствием, но у меня много работы.",
+        "uz": "Mamnuniyat bilan borardim, lekin ishim ko‘p."
+      },
+      {
+        "speaker": "Анна",
+        "ru": "Жаль! Если бы ты закончил отчёт раньше, ты мог бы поехать.",
+        "uz": "Afsus! Hisobotni ertaroq tugatganingda, bora olarding."
+      },
+      {
+        "speaker": "Дилшод",
+        "ru": "Знаю. В следующий раз обязательно поеду.",
+        "uz": "Bilaman. Keyingi safar albatta boraman."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Я хотела бы записаться на курсы",
+        "stress": "Я хоте́ла бы записа́ться на ку́рсы",
+        "uz": "Kurslarga yozilmoqchi edim"
+      },
+      {
+        "ru": "Не могли бы вы мне помочь?",
+        "stress": "Не могли́ бы вы мне помо́чь?",
+        "uz": "Menga yordam bera olmaysizmi?"
+      },
+      {
+        "ru": "На твоём месте я бы согласился",
+        "stress": "На твоём ме́сте я бы согласи́лся",
+        "uz": "Sening o‘rningda bo‘lganimda rozi bo‘lardim"
+      }
+    ]
+  },
+  {
+    "id": "b1_07",
+    "level": "B1",
+    "order": 7,
+    "title_uz": "O‘zlashtirma gap: «сказал, что», «спросил, ли», «чтобы»",
+    "title_ru": "Косвенная речь",
+    "summary_uz": "Birovning so‘zini yetkazish: «Он сказал, что опоздает», «Она спросила, знаю ли я русский», «Передайте ему, чтобы он перезвонил».",
+    "xp_reward": 35,
+    "grammar_sections": [
+      {
+        "heading": "1. Darak va so‘roq gaplarni yetkazish",
+        "explanation_uz": "Darak gap «что» bilan yetkaziladi: «Я устал» → «Он сказал, что устал». Rus tilida bunda zamon o‘zgarmaydi. Savol so‘zi bor so‘roqda shu so‘z saqlanadi: «Где ты живёшь?» → «Он спросил, где я живу». Savol so‘zi yo‘q so‘roqda «ли» ishlatiladi va u so‘ralayotgan so‘zdan keyin turadi: «Ты придёшь?» → «Он спросил, приду ли я».",
+        "examples": [
+          {
+            "ru": "Мама сказала, что ужин готов.",
+            "stress": "Ма́ма сказа́ла, что у́жин гото́в.",
+            "phonetic": "сказать, что …",
+            "uz": "Onam kechki ovqat tayyor ekanini aytdi."
+          },
+          {
+            "ru": "Врач спросил, где у меня болит.",
+            "stress": "Врач спроси́л, где у меня́ боли́т.",
+            "phonetic": "savol so‘zi saqlanadi",
+            "uz": "Shifokor qayerim og‘riyotganini so‘radi."
+          },
+          {
+            "ru": "Она спросила, знаю ли я русский.",
+            "stress": "Она́ спроси́ла, зна́ю ли я ру́сский.",
+            "phonetic": "fe’l + ли",
+            "uz": "U mendan rus tilini bilamanmi, deb so‘radi."
+          }
+        ]
+      },
+      {
+        "heading": "2. Iltimos va buyruqni yetkazish: «чтобы»",
+        "explanation_uz": "Buyruq yoki iltimos «чтобы» + o‘tgan zamon shakli bilan yetkaziladi: «Позвони мне!» → «Он попросил, чтобы я позвонил». Kim bajarishi tushunarli bo‘lsa, infinitiv ham ishlatiladi: «Он попросил меня позвонить».",
+        "examples": [
+          {
+            "ru": "Начальник попросил, чтобы мы пришли пораньше.",
+            "stress": "Нача́льник попроси́л, что́бы мы пришли́ пора́ньше.",
+            "phonetic": "чтобы + o‘tgan zamon",
+            "uz": "Boshliq bizdan ertaroq kelishimizni so‘radi."
+          },
+          {
+            "ru": "Передайте Анвару, чтобы он мне перезвонил.",
+            "stress": "Переда́йте Анва́ру, что́бы он мне перезвони́л.",
+            "phonetic": "shtobi",
+            "uz": "Anvarga aytib qo‘ying, menga qayta qo‘ng‘iroq qilsin."
+          },
+          {
+            "ru": "Учитель сказал нам повторить слова.",
+            "stress": "Учи́тель сказа́л нам повтори́ть слова́.",
+            "phonetic": "сказать + infinitiv",
+            "uz": "O‘qituvchi bizga so‘zlarni takrorlashni aytdi."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Лайло",
+        "ru": "Рустам, тебе звонил Сергей.",
+        "uz": "Rustam, senga Sergey qo‘ng‘iroq qildi."
+      },
+      {
+        "speaker": "Рустам",
+        "ru": "Что он сказал?",
+        "uz": "Nima dedi?"
+      },
+      {
+        "speaker": "Лайло",
+        "ru": "Он сказал, что встречу перенесли на пятницу, и спросил, сможешь ли ты прийти.",
+        "uz": "Uchrashuv jumaga ko‘chirilganini aytdi va kela olasanmi, deb so‘radi."
+      },
+      {
+        "speaker": "Рустам",
+        "ru": "Смогу. Он просил что-нибудь передать?",
+        "uz": "Kela olaman. Biror narsa yetkazib qo‘yishni so‘radimi?"
+      },
+      {
+        "speaker": "Лайло",
+        "ru": "Да, он попросил, чтобы ты взял с собой договор.",
+        "uz": "Ha, shartnomani o‘zing bilan olib kelishingni so‘radi."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Он сказал, что придёт поздно",
+        "stress": "Он сказа́л, что придёт по́здно",
+        "uz": "U kech kelishini aytdi"
+      },
+      {
+        "ru": "Спросите, работает ли магазин в воскресенье",
+        "stress": "Спроси́те, рабо́тает ли магази́н в воскресе́нье",
+        "uz": "Do‘kon yakshanba kuni ishlaydimi, so‘rab ko‘ring"
+      },
+      {
+        "ru": "Мама просит, чтобы я чаще звонил",
+        "stress": "Ма́ма про́сит, что́бы я ча́ще звони́л",
+        "uz": "Onam tez-tez qo‘ng‘iroq qilib turishimni so‘raydi"
+      }
+    ]
+  },
+  {
+    "id": "b1_08",
+    "level": "B1",
+    "order": 8,
+    "title_uz": "«Свой» va «себя» olmoshlari",
+    "title_ru": "Местоимения «свой» и «себя»",
+    "summary_uz": "«Анвар взял свою машину» va «Анвар взял его машину» farqi. «Свой» — gap egasining o‘ziniki, «себя» — o‘zini, o‘ziga.",
+    "xp_reward": 35,
+    "grammar_sections": [
+      {
+        "heading": "1. «Свой» yoki «его / её»?",
+        "explanation_uz": "Narsa gapning egasiga tegishli bo‘lsa, «свой» (o‘zining) ishlatiladi va u otga moslashadi: свой, своя, своё, свои. «Анвар взял свою машину» — Anvar o‘z mashinasini oldi. «Анвар взял его машину» — Anvar boshqa birovning (masalan, akasining) mashinasini oldi. 1- va 2-shaxsda «мой / твой» ham, «свой» ham to‘g‘ri: «Я забыл мой / свой паспорт».",
+        "examples": [
+          {
+            "ru": "Анвар взял свою машину.",
+            "stress": "Анва́р взял свою́ маши́ну.",
+            "phonetic": "o‘zining",
+            "uz": "Anvar o‘z mashinasini oldi."
+          },
+          {
+            "ru": "Мадина рассказала о своей семье.",
+            "stress": "Мади́на рассказа́ла о свое́й семье́.",
+            "phonetic": "о своей (ж)",
+            "uz": "Madina o‘z oilasi haqida gapirib berdi."
+          },
+          {
+            "ru": "Студенты сдали свои работы.",
+            "stress": "Студе́нты сда́ли свои́ рабо́ты.",
+            "phonetic": "свои (мн)",
+            "uz": "Talabalar o‘z ishlarini topshirishdi."
+          }
+        ]
+      },
+      {
+        "heading": "2. «Себя» — o‘zini, o‘ziga",
+        "explanation_uz": "«Себя» harakat bajaruvchining o‘ziga qaytishini bildiradi va bosh kelishik shakli yo‘q: себя (o‘zini), себе (o‘ziga), собой (o‘zi bilan), о себе (o‘zi haqida). Ko‘p ishlatiladigan iboralar: «Как вы себя чувствуете?», «Возьмите с собой паспорт», «Расскажите о себе», «Купи себе что-нибудь».",
+        "examples": [
+          {
+            "ru": "Расскажите, пожалуйста, о себе.",
+            "stress": "Расскажи́те, пожа́луйста, о себе́.",
+            "phonetic": "о себе",
+            "uz": "Iltimos, o‘zingiz haqingizda gapirib bering."
+          },
+          {
+            "ru": "Возьмите с собой паспорт.",
+            "stress": "Возьми́те с собо́й па́спорт.",
+            "phonetic": "с собой",
+            "uz": "Pasportingizni o‘zingiz bilan oling."
+          },
+          {
+            "ru": "Я купил себе новые часы.",
+            "stress": "Я купи́л себе́ но́вые часы́.",
+            "phonetic": "себе",
+            "uz": "O‘zimga yangi soat sotib oldim."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Менеджер",
+        "ru": "Нодира, расскажите немного о себе.",
+        "uz": "Nodira, o‘zingiz haqingizda biroz gapirib bering."
+      },
+      {
+        "speaker": "Нодира",
+        "ru": "Я бухгалтер. Пять лет работала в банке, а потом открыла свою фирму.",
+        "uz": "Men buxgalterman. Besh yil bankda ishladim, keyin o‘z firmamni ochdim."
+      },
+      {
+        "speaker": "Менеджер",
+        "ru": "Почему вы решили искать новую работу?",
+        "uz": "Nega yangi ish izlashga qaror qildingiz?"
+      },
+      {
+        "speaker": "Нодира",
+        "ru": "Я хочу развиваться в большой команде и попробовать себя в новой роли.",
+        "uz": "Katta jamoada rivojlanishni va o‘zimni yangi vazifada sinab ko‘rishni xohlayman."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Каждый отвечает за свою работу",
+        "stress": "Ка́ждый отвеча́ет за свою́ рабо́ту",
+        "uz": "Har kim o‘z ishiga javob beradi"
+      },
+      {
+        "ru": "Не забудьте свои вещи",
+        "stress": "Не забу́дьте свои́ ве́щи",
+        "uz": "Narsalaringizni unutmang"
+      },
+      {
+        "ru": "Я чувствую себя намного лучше",
+        "stress": "Я чу́вствую себя́ намно́го лу́чше",
+        "uz": "O‘zimni ancha yaxshi his qilyapman"
+      }
+    ]
+  },
+  {
+    "id": "b1_09",
+    "level": "B1",
+    "order": 9,
+    "title_uz": "Hujjatlar va davlat xizmatlari",
+    "title_ru": "Документы и государственные услуги",
+    "summary_uz": "Rasmiy idorada kerak bo‘ladigan iboralar: ariza to‘ldirish, hujjat topshirish, navbat va ma’lumotnoma so‘rash. «Мне нужно оформить…», «Где можно получить справку?».",
+    "xp_reward": 35,
+    "grammar_sections": [
+      {
+        "heading": "1. Idorada: ariza va hujjatlar",
+        "explanation_uz": "Asosiy so‘zlar: заявление (ariza), справка (ma’lumotnoma), анкета (so‘rovnoma), копия (nusxa), подпись (imzo), очередь (navbat), окно (xizmat oynasi). Muhim fe’llar: оформить (rasmiylashtirmoq), заполнить (to‘ldirmoq), подать (topshirmoq), получить (olmoq), продлить (uzaytirmoq).",
+        "examples": [
+          {
+            "ru": "Мне нужно оформить документы на работу.",
+            "stress": "Мне ну́жно офо́рмить докуме́нты на рабо́ту.",
+            "phonetic": "aformit'",
+            "uz": "Ishga kirish uchun hujjatlarni rasmiylashtirishim kerak."
+          },
+          {
+            "ru": "Заполните, пожалуйста, это заявление.",
+            "stress": "Запо́лните, пожа́луйста, э́то заявле́ние.",
+            "phonetic": "zapolnite",
+            "uz": "Iltimos, mana bu arizani to‘ldiring."
+          },
+          {
+            "ru": "Где можно получить справку?",
+            "stress": "Где мо́жно получи́ть спра́вку?",
+            "phonetic": "spravku",
+            "uz": "Ma’lumotnomani qayerdan olsa bo‘ladi?"
+          }
+        ]
+      },
+      {
+        "heading": "2. Aniqlashtirish va muddatlar",
+        "explanation_uz": "Rasmiy vaziyatda savol aniq va muloyim beriladi: «Какие документы нужны?» (Qanday hujjatlar kerak?), «Сколько времени это займёт?» (Bu qancha vaqt oladi?), «До какого числа нужно подать?» (Qaysi sanagacha topshirish kerak?). Tushunmasangiz: «Повторите, пожалуйста» yoki «Не могли бы вы объяснить ещё раз?».",
+        "examples": [
+          {
+            "ru": "Какие документы нужны для регистрации?",
+            "stress": "Каки́е докуме́нты нужны́ для регистра́ции?",
+            "phonetic": "dlya registratsii",
+            "uz": "Ro‘yxatdan o‘tish uchun qanday hujjatlar kerak?"
+          },
+          {
+            "ru": "Сколько времени это займёт?",
+            "stress": "Ско́лько вре́мени э́то займёт?",
+            "phonetic": "zaymyot",
+            "uz": "Bu qancha vaqt oladi?"
+          },
+          {
+            "ru": "Мне нужно продлить патент.",
+            "stress": "Мне ну́жно продли́ть пате́нт.",
+            "phonetic": "pradlit' patent",
+            "uz": "Patentimni uzaytirishim kerak."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Фаррух",
+        "ru": "Здравствуйте. Я хочу подать документы на патент.",
+        "uz": "Assalomu alaykum. Patent uchun hujjat topshirmoqchiman."
+      },
+      {
+        "speaker": "Сотрудник",
+        "ru": "Возьмите талон и ждите своей очереди. Анкету заполнили?",
+        "uz": "Talon oling va navbatingizni kuting. So‘rovnomani to‘ldirdingizmi?"
+      },
+      {
+        "speaker": "Фаррух",
+        "ru": "Ещё нет. Не могли бы вы объяснить, что писать в этой графе?",
+        "uz": "Hali yo‘q. Bu bandga nima yozishni tushuntirib bera olmaysizmi?"
+      },
+      {
+        "speaker": "Сотрудник",
+        "ru": "Здесь укажите адрес, где вы живёте, а здесь поставьте подпись.",
+        "uz": "Bu yerga yashash manzilingizni yozing, bu yerga esa imzo qo‘ying."
+      },
+      {
+        "speaker": "Фаррух",
+        "ru": "Понятно, спасибо. А сколько времени займёт оформление?",
+        "uz": "Tushunarli, rahmat. Rasmiylashtirish qancha vaqt oladi?"
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Сделайте, пожалуйста, копию паспорта",
+        "stress": "Сде́лайте, пожа́луйста, ко́пию па́спорта",
+        "uz": "Iltimos, pasportdan nusxa ko‘chiring"
+      },
+      {
+        "ru": "Кто последний в очереди?",
+        "stress": "Кто после́дний в о́череди?",
+        "uz": "Navbatda oxirgi kim?"
+      },
+      {
+        "ru": "Распишитесь, пожалуйста, вот здесь",
+        "stress": "Распиши́тесь, пожа́луйста, вот здесь",
+        "uz": "Iltimos, mana shu yerga imzo qo‘ying"
+      }
+    ]
+  },
+  {
+    "id": "b1_10",
+    "level": "B1",
+    "order": 10,
+    "title_uz": "Muammo va shikoyat: bankda va xizmat ko‘rsatishda",
+    "title_ru": "Проблемы и жалобы",
+    "summary_uz": "Muammoni tushuntirish va hal qilishni so‘rash: «У меня проблема с картой», «Деньги не пришли», «Я хочу оставить жалобу». Rasmiy, lekin qat’iy ohang.",
+    "xp_reward": 35,
+    "grammar_sections": [
+      {
+        "heading": "1. Muammoni tushuntirish",
+        "explanation_uz": "Muammo odatda shunday boshlanadi: «У меня проблема с…» (…bilan muammom bor), «Не работает…» (…ishlamayapti), «Я не могу…» (…qila olmayapman). Nima bo‘lganini aniq va ketma-ket ayting: qachon, qayerda, qancha. Masalan: «Вчера я перевёл деньги, но они не пришли».",
+        "examples": [
+          {
+            "ru": "У меня проблема с банковской картой.",
+            "stress": "У меня́ пробле́ма с ба́нковской ка́ртой.",
+            "phonetic": "s bankavskay kartay",
+            "uz": "Bank kartam bilan muammom bor."
+          },
+          {
+            "ru": "Банкомат не вернул мою карту.",
+            "stress": "Банкома́т не верну́л мою́ ка́рту.",
+            "phonetic": "ne vernul",
+            "uz": "Bankomat kartamni qaytarmadi."
+          },
+          {
+            "ru": "Вчера я перевёл деньги, но они не пришли.",
+            "stress": "Вчера́ я перевёл де́ньги, но они́ не пришли́.",
+            "phonetic": "perevyol",
+            "uz": "Kecha pul o‘tkazdim, lekin u yetib bormadi."
+          }
+        ]
+      },
+      {
+        "heading": "2. Talab va shikoyat",
+        "explanation_uz": "Talabni muloyim, lekin aniq aytish kerak: «Прошу вернуть деньги» (Pulni qaytarishingizni so‘rayman), «Разберитесь, пожалуйста» (Iltimos, masalani o‘rganib chiqing), «Я хотел бы поговорить с руководителем» (Rahbar bilan gaplashmoqchi edim). Rasmiy shikoyat — «жалоба», uni yozma ham qoldirish mumkin: «Я хочу оставить жалобу».",
+        "examples": [
+          {
+            "ru": "Прошу вернуть мне деньги за услугу.",
+            "stress": "Прошу́ верну́ть мне де́ньги за услу́гу.",
+            "phonetic": "prashu",
+            "uz": "Xizmat uchun to‘lagan pulimni qaytarishingizni so‘rayman."
+          },
+          {
+            "ru": "Разберитесь, пожалуйста, в чём проблема.",
+            "stress": "Разбери́тесь, пожа́луйста, в чём пробле́ма.",
+            "phonetic": "razberites'",
+            "uz": "Iltimos, muammo nimada ekanini aniqlang."
+          },
+          {
+            "ru": "Я хотел бы поговорить с руководителем.",
+            "stress": "Я хоте́л бы поговори́ть с руководи́телем.",
+            "phonetic": "s rukavaditelem",
+            "uz": "Rahbar bilan gaplashmoqchi edim."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Оператор",
+        "ru": "Служба поддержки банка, здравствуйте. Чем могу помочь?",
+        "uz": "Bankning qo‘llab-quvvatlash xizmati, assalomu alaykum. Qanday yordam bera olaman?"
+      },
+      {
+        "speaker": "Санжар",
+        "ru": "Здравствуйте. С моей карты дважды списали деньги за одну покупку.",
+        "uz": "Assalomu alaykum. Kartamdan bitta xarid uchun ikki marta pul yechildi."
+      },
+      {
+        "speaker": "Оператор",
+        "ru": "Понимаю. Назовите, пожалуйста, дату и сумму покупки.",
+        "uz": "Tushundim. Iltimos, xarid sanasi va summasini ayting."
+      },
+      {
+        "speaker": "Санжар",
+        "ru": "Вчера, пятьсот рублей, в продуктовом магазине у дома.",
+        "uz": "Kecha, besh yuz rubl, uy yonidagi oziq-ovqat do‘konida."
+      },
+      {
+        "speaker": "Оператор",
+        "ru": "Спасибо. Мы проверим операцию и вернём деньги в течение трёх дней.",
+        "uz": "Rahmat. Operatsiyani tekshiramiz va pulni uch kun ichida qaytaramiz."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Мой телефон не работает после ремонта",
+        "stress": "Мой телефо́н не рабо́тает по́сле ремо́нта",
+        "uz": "Telefonim ta’mirdan keyin ishlamayapti"
+      },
+      {
+        "ru": "Сколько дней займёт проверка?",
+        "stress": "Ско́лько дней займёт прове́рка?",
+        "uz": "Tekshiruv necha kun oladi?"
+      },
+      {
+        "ru": "Я хочу оставить жалобу",
+        "stress": "Я хочу́ оста́вить жа́лобу",
+        "uz": "Shikoyat qoldirmoqchiman"
+      }
+    ]
   }
 ]
