@@ -1,0 +1,291 @@
+{
+  "cases": [
+    {
+      "id": "nom",
+      "emoji": "👤",
+      "name_ru": "Именительный падеж",
+      "name_uz": "Bosh kelishik",
+      "short_uz": "Bosh",
+      "questions_ru": "кто? что?",
+      "summary_uz": "Lug‘atdagi asosiy shakl. Gapning egasi (kim? nima?) shu kelishikda turadi. Bu bo‘limdagi mashqlarda otning ko‘plik shaklini to‘g‘ri yasash o‘rganiladi.",
+      "uses_uz": [
+        "Gapning egasi: Брат работает. Книги лежат на столе.",
+        "«Это ...» va «Где ...?» dan keyin: Это мои друзья. Где мои ключи?",
+        "«Мне нравится / нравятся ...» da yoqqan narsa: Мне нравятся фильмы.",
+        "«У меня есть ...» dan keyin: У меня есть брат."
+      ],
+      "endings_uz": [
+        "Undosh va -а → -ы: студент → студенты, мама → мамы",
+        "г, к, х, ж, ш, ч, щ dan keyin -ы emas, -и: книга → книги, ключ → ключи",
+        "-ь, -й, -я → -и: словарь → словари, музей → музеи, неделя → недели",
+        "-о → -а, -е → -я: окно → окна, море → моря",
+        "Urg‘uli -а / -я: дом → дома, город → города, учитель → учителя",
+        "Istisnolar: друг → друзья, брат → братья, сосед → соседи, человек → люди, ребёнок → дети"
+      ],
+      "examples": [
+        {
+          "ru": "Мои друзья живут в Ташкенте.",
+          "stress": "Мои́ друзья́ живу́т в Ташке́нте.",
+          "uz": "Do‘stlarim Toshkentda yashaydi."
+        },
+        {
+          "ru": "Мне нравятся эти книги.",
+          "stress": "Мне нра́вятся э́ти кни́ги.",
+          "uz": "Menga bu kitoblar yoqadi."
+        }
+      ]
+    },
+    {
+      "id": "gen",
+      "emoji": "🔗",
+      "name_ru": "Родительный падеж",
+      "name_uz": "Qaratqich kelishigi",
+      "short_uz": "Qaratqich",
+      "questions_ru": "кого? чего?",
+      "summary_uz": "Egalik, yo‘qlik va miqdorni bildiradi. O‘zbek tilidagi «-ning», «-siz» va «-dan» qo‘shimchalariga yaqin.",
+      "uses_uz": [
+        "Yo‘qlik — нет + ...: У меня нет брата. Здесь нет аптеки.",
+        "Egalik («-ning»): машина отца, дом друга",
+        "Miqdor — много, мало, сколько, килограмм + ...: много времени, килограмм мяса",
+        "Sonlar: 2, 3, 4 + birlik (два брата), 5 va undan ko‘p + ko‘plik (пять братьев)",
+        "Old ko‘makchilar у, из, от, до, без, для, после, около: из Ташкента, без молока"
+      ],
+      "endings_uz": [
+        "Undosh → -а: брат → брата, Ташкент → из Ташкента",
+        "-ь, -й (erkak jinsi) → -я: словарь → словаря, музей → музея",
+        "-а → -ы, -я → -и: мама → мамы, неделя → недели (г, к, х, ж, ш, ч, щ dan keyin -и: аптека → аптеки)",
+        "-о → -а, -е → -я: молоко → молока, море → моря",
+        "-ь (ayol jinsi) → -и: тетрадь → тетради",
+        "Ko‘plik: -ов, -ей yoki qo‘shimchasiz: студентов, друзей, яблок, денег"
+      ],
+      "examples": [
+        {
+          "ru": "У меня нет машины.",
+          "stress": "У меня́ нет маши́ны.",
+          "uz": "Mening mashinam yo‘q."
+        },
+        {
+          "ru": "Это дом моего брата.",
+          "stress": "Э́то дом моего́ бра́та.",
+          "uz": "Bu akamning uyi."
+        }
+      ]
+    },
+    {
+      "id": "dat",
+      "emoji": "🎁",
+      "name_ru": "Дательный падеж",
+      "name_uz": "Jo‘nalish kelishigi",
+      "short_uz": "Jo‘nalish",
+      "questions_ru": "кому? чему?",
+      "summary_uz": "Harakat kimga qaratilganini bildiradi. O‘zbek tilidagi «-ga» qo‘shimchasiga o‘xshaydi.",
+      "uses_uz": [
+        "Kimga? — дать, сказать, звонить, писать, помогать + ...: Я помогаю сестре.",
+        "Yosh va holat: Брату двадцать лет. Мне холодно.",
+        "Yoqish va kerak bo‘lish: Отцу нравится город. Мне нужно идти.",
+        "к (yoniga) va по (bo‘ylab, orqali) + ...: к врачу, по парку, по телефону"
+      ],
+      "endings_uz": [
+        "Undosh → -у: друг → другу, врач → к врачу",
+        "-ь, -й (erkak jinsi) → -ю: учитель → учителю, Андрей → Андрею",
+        "-а, -я → -е: мама → маме, Таня → Тане",
+        "-ия → -ии, -ь (ayol jinsi) → -и: Мария → Марии, мать → матери",
+        "-о → -у, -е → -ю: окно → окну, море → морю",
+        "Ko‘plik → -ам / -ям: студентам, детям",
+        "Olmoshlar: мне, тебе, ему, ей, нам, вам, им"
+      ],
+      "examples": [
+        {
+          "ru": "Я часто звоню маме.",
+          "stress": "Я ча́сто звоню́ ма́ме.",
+          "uz": "Men onamga tez-tez qo‘ng‘iroq qilaman."
+        },
+        {
+          "ru": "Брату нравится футбол.",
+          "stress": "Бра́ту нра́вится футбо́л.",
+          "uz": "Akamga futbol yoqadi."
+        }
+      ]
+    },
+    {
+      "id": "acc",
+      "emoji": "🎯",
+      "name_ru": "Винительный падеж",
+      "name_uz": "Tushum kelishigi",
+      "short_uz": "Tushum",
+      "questions_ru": "кого? что? куда?",
+      "summary_uz": "Harakat to‘g‘ridan-to‘g‘ri tushadigan shaxs yoki narsani bildiradi. O‘zbek tilidagi «-ni» qo‘shimchasiga o‘xshaydi.",
+      "uses_uz": [
+        "To‘ldiruvchi: Я читаю книгу. Я люблю маму.",
+        "Qayerga? — в / на + ...: Я иду в школу. Мы едем на работу.",
+        "Hafta kunlari — в + ...: в понедельник, в пятницу"
+      ],
+      "endings_uz": [
+        "-а → -у, -я → -ю: книга → книгу, Таня → Таню",
+        "Jonsiz erkak jinsi va o‘rta jins o‘zgarmaydi: телефон → телефон, окно → окно",
+        "Jonli erkak jinsi: undosh → -а, -ь / -й → -я: брат → брата, учитель → учителя",
+        "-ь (ayol jinsi) o‘zgarmaydi: тетрадь → тетрадь, мать → мать",
+        "Jonli ko‘plik qaratqichga o‘xshaydi: друзья → друзей",
+        "Olmoshlar: меня, тебя, его, её, нас, вас, их"
+      ],
+      "examples": [
+        {
+          "ru": "Я читаю интересную книгу.",
+          "stress": "Я чита́ю интере́сную кни́гу.",
+          "uz": "Men qiziqarli kitob o‘qiyapman."
+        },
+        {
+          "ru": "Завтра мы едем на дачу.",
+          "stress": "За́втра мы е́дем на да́чу.",
+          "uz": "Ertaga biz dachaga boramiz."
+        }
+      ]
+    },
+    {
+      "id": "ins",
+      "emoji": "🤝",
+      "name_ru": "Творительный падеж",
+      "name_uz": "Cholg‘u kelishigi",
+      "short_uz": "Cholg‘u",
+      "questions_ru": "кем? чем?",
+      "summary_uz": "Birgalik («bilan»), vosita, kasb va joylashuvni bildiradi.",
+      "uses_uz": [
+        "Birgalik — с + ...: с другом, кофе с молоком",
+        "Vosita (nima bilan?): писать ручкой",
+        "Kasb — работать, быть, стать + ...: Он работает врачом.",
+        "Joylashuv — над, под, перед, за, между + ...: под столом, перед домом",
+        "Qiziqish — заниматься, интересоваться + ...: заниматься спортом"
+      ],
+      "endings_uz": [
+        "Undosh → -ом: друг → с другом, врач → врачом",
+        "-ь, -й (erkak jinsi) → -ем (urg‘uli bo‘lsa -ём): учитель → учителем, словарь → словарём",
+        "-а → -ой, -я → -ей: мама → мамой, Таня → Таней",
+        "-о → -ом, -е → -ем: молоко → молоком, море → морем",
+        "-ь (ayol jinsi) → -ью: тетрадь → тетрадью, мать → матерью",
+        "Ko‘plik → -ами / -ями: друзьями; istisno: дети → детьми",
+        "Olmoshlar: мной, тобой, им, ей, нами, вами, ими (с ним, с ней)"
+      ],
+      "examples": [
+        {
+          "ru": "Я пью чай с лимоном.",
+          "stress": "Я пью чай с лимо́ном.",
+          "uz": "Men limonli choy ichaman."
+        },
+        {
+          "ru": "Мой брат работает врачом.",
+          "stress": "Мой брат рабо́тает врачо́м.",
+          "uz": "Akam shifokor bo‘lib ishlaydi."
+        }
+      ]
+    },
+    {
+      "id": "prep",
+      "emoji": "📍",
+      "name_ru": "Предложный падеж",
+      "name_uz": "O‘rin-payt kelishigi",
+      "short_uz": "O‘rin-payt",
+      "questions_ru": "о ком? о чём? где?",
+      "summary_uz": "Har doim old ko‘makchi bilan keladi. Joyni (qayerda?) va mavzuni (kim, nima haqida?) bildiradi.",
+      "uses_uz": [
+        "Qayerda? — в / на + ...: в Москве, на работе",
+        "Kim, nima haqida? — о (об) + ...: о маме, об отпуске",
+        "Transport — на + ...: на автобусе, на метро",
+        "Oylar — в + ...: в январе, в мае"
+      ],
+      "endings_uz": [
+        "Ko‘pchilik so‘zlar → -е: Ташкент → в Ташкенте, Москва → в Москве, окно → на окне",
+        "-ия, -ие → -ии, -ь (ayol jinsi) → -и: Россия → в России, здание → в здании, тетрадь → в тетради",
+        "Ba’zi erkak jinsi so‘zlar «где?» savolida urg‘uli -у oladi: в саду, в лесу, на полу",
+        "Unli bilan boshlangan so‘zdan oldin о → об: об отце, об отпуске",
+        "Ko‘plik → -ах / -ях: о детях, в городах",
+        "Olmoshlar: обо мне, о тебе, о нём, о ней, о нас, о вас, о них"
+      ],
+      "examples": [
+        {
+          "ru": "Мы живём в Ташкенте.",
+          "stress": "Мы живём в Ташке́нте.",
+          "uz": "Biz Toshkentda yashaymiz."
+        },
+        {
+          "ru": "Я часто думаю о семье.",
+          "stress": "Я ча́сто ду́маю о семье́.",
+          "uz": "Men oilam haqida tez-tez o‘ylayman."
+        }
+      ]
+    }
+  ],
+  "drills": [
+    {"id":"cs_nom_01","case":"nom","level":"A1","sentence_ru":"На столе лежат ___.","base":"книга","options":["книгы","книгу","книге","книги"],"correct_index":3,"uz":"Stol ustida kitoblar yotibdi.","explanation_uz":"Nima yotibdi? — gapning egasi, ko‘plik. г dan keyin -ы emas, -и yoziladi: книга → книги."},
+    {"id":"cs_nom_02","case":"nom","level":"A1","sentence_ru":"В нашей группе учатся ___.","base":"студент","options":["студента","студентов","студенты","студентом"],"correct_index":2,"uz":"Bizning guruhimizda talabalar o‘qiydi.","explanation_uz":"Kim o‘qiydi? — gapning egasi, ko‘plik: undosh + -ы → студенты."},
+    {"id":"cs_nom_03","case":"nom","level":"A1","sentence_ru":"Это мои ___.","base":"друг","options":["други","друзья","друга","друзей"],"correct_index":1,"uz":"Bular mening do‘stlarim.","explanation_uz":"«Это ...» dan keyin bosh kelishik. Istisno: друг → друзья."},
+    {"id":"cs_nom_04","case":"nom","level":"A1","sentence_ru":"Мне нравятся эти ___.","base":"фильм","options":["фильмы","фильм","фильма","фильмов"],"correct_index":0,"uz":"Menga bu filmlar yoqadi.","explanation_uz":"«Нравятся» dan keyin yoqqan narsa bosh kelishikda turadi: фильм → фильмы."},
+    {"id":"cs_nom_05","case":"nom","level":"A1","sentence_ru":"Где мои ___?","base":"ключ","options":["ключы","ключи","ключа","ключей"],"correct_index":1,"uz":"Kalitlarim qayerda?","explanation_uz":"Nima? — bosh kelishik, ko‘plik. ч dan keyin -и yoziladi: ключ → ключи."},
+    {"id":"cs_nom_06","case":"nom","level":"A2","sentence_ru":"На этой улице стоят новые ___.","base":"дом","options":["домы","дому","дома","домов"],"correct_index":2,"uz":"Bu ko‘chada yangi uylar turibdi.","explanation_uz":"Ba’zi erkak jinsi so‘zlar ko‘plikda urg‘uli -а oladi: дом → дома́, город → города́."},
+    {"id":"cs_nom_07","case":"nom","level":"A2","sentence_ru":"Мои ___ живут в Самарканде.","base":"брат","options":["браты","брата","братьев","братья"],"correct_index":3,"uz":"Akalarim Samarqandda yashaydi.","explanation_uz":"Kim yashaydi? — gapning egasi. Istisno: брат → братья."},
+    {"id":"cs_nom_08","case":"nom","level":"A2","sentence_ru":"В комнате большие ___.","base":"окно","options":["окна","окны","окну","окон"],"correct_index":0,"uz":"Xonada katta derazalar bor.","explanation_uz":"O‘rta jins ko‘plikda: -о → -а: окно → окна (urg‘u: о́кна)."},
+    {"id":"cs_nom_09","case":"nom","level":"A2","sentence_ru":"Наши ___ — хорошие люди.","base":"сосед","options":["соседы","соседа","соседи","соседей"],"correct_index":2,"uz":"Qo‘shnilarimiz yaxshi odamlar.","explanation_uz":"Gapning egasi — bosh kelishik. Istisno: сосед → соседи (-и bilan)."},
+    {"id":"cs_nom_10","case":"nom","level":"B1","sentence_ru":"Все ___ хотят быть счастливыми.","base":"человек","options":["человек","людей","людям","люди"],"correct_index":3,"uz":"Hamma odamlar baxtli bo‘lishni xohlaydi.","explanation_uz":"Kim xohlaydi? — bosh kelishik, ko‘plik. Istisno: человек → люди."},
+    {"id":"cs_nom_11","case":"nom","level":"B1","sentence_ru":"Наши ___ уже ходят в школу.","base":"ребёнок","options":["ребёнок","дети","детей","детям"],"correct_index":1,"uz":"Bolalarimiz allaqachon maktabga boradi.","explanation_uz":"Gapning egasi, ko‘plik. Istisno: ребёнок → дети."},
+    {"id":"cs_nom_12","case":"nom","level":"B1","sentence_ru":"Эти ___ знают три языка.","base":"учитель","options":["учителя","учитель","учителю","учителей"],"correct_index":0,"uz":"Bu o‘qituvchilar uch tilni biladi.","explanation_uz":"учитель ko‘plikda urg‘uli -я oladi: учителя́."},
+    {"id":"cs_gen_01","case":"gen","level":"A1","sentence_ru":"У меня нет ___.","base":"брат","options":["брат","брату","брата","братом"],"correct_index":2,"uz":"Mening ukam yo‘q.","explanation_uz":"Нет + qaratqich: undosh + -а → нет брата."},
+    {"id":"cs_gen_02","case":"gen","level":"A1","sentence_ru":"Это машина моего ___.","base":"отец","options":["отец","отцу","отцом","отца"],"correct_index":3,"uz":"Bu otamning mashinasi.","explanation_uz":"Kimning? — qaratqich: отец → отца (е tushib qoladi)."},
+    {"id":"cs_gen_03","case":"gen","level":"A1","sentence_ru":"Я из ___.","base":"Ташкент","options":["Ташкента","Ташкент","Ташкенте","Ташкенту"],"correct_index":0,"uz":"Men Toshkentdanman.","explanation_uz":"Из (-dan) + qaratqich: undosh + -а → из Ташкента."},
+    {"id":"cs_gen_04","case":"gen","level":"A1","sentence_ru":"Сколько стоит килограмм ___?","base":"мясо","options":["мяса","мясо","мясу","мясом"],"correct_index":0,"uz":"Bir kilo go‘sht qancha turadi?","explanation_uz":"Miqdor (килограмм, литр, стакан) + qaratqich: -о → -а: мясо → мяса."},
+    {"id":"cs_gen_05","case":"gen","level":"A2","sentence_ru":"Рядом с домом нет ___.","base":"аптека","options":["аптека","аптеки","аптеку","аптеке"],"correct_index":1,"uz":"Uy yaqinida dorixona yo‘q.","explanation_uz":"Нет + qaratqich: -а → -ы, lekin к dan keyin -и: аптека → аптеки."},
+    {"id":"cs_gen_06","case":"gen","level":"A2","sentence_ru":"У нас три ___.","base":"сын","options":["сын","сыну","сыновей","сына"],"correct_index":3,"uz":"Bizning uchta o‘g‘limiz bor.","explanation_uz":"2, 3, 4 dan keyin birlik qaratqich: три сына."},
+    {"id":"cs_gen_07","case":"gen","level":"A2","sentence_ru":"Я пью чай без ___.","base":"молоко","options":["молоко","молоком","молока","молоку"],"correct_index":2,"uz":"Men choyni sutsiz ichaman.","explanation_uz":"Без (-siz) + qaratqich: -о → -а: без молока."},
+    {"id":"cs_gen_08","case":"gen","level":"A2","sentence_ru":"Магазин работает до ___.","base":"вечер","options":["вечера","вечер","вечером","вечеру"],"correct_index":0,"uz":"Do‘kon kechgacha ishlaydi.","explanation_uz":"До (-gacha) + qaratqich: вечер → до вечера."},
+    {"id":"cs_gen_09","case":"gen","level":"B1","sentence_ru":"В группе двадцать ___.","base":"студент","options":["студента","студентов","студенты","студентам"],"correct_index":1,"uz":"Guruhda yigirma talaba bor.","explanation_uz":"5 va undan ko‘p son + ko‘plik qaratqich: студент → студентов."},
+    {"id":"cs_gen_10","case":"gen","level":"B1","sentence_ru":"На рынке много ___.","base":"яблоко","options":["яблоки","яблока","яблок","яблокам"],"correct_index":2,"uz":"Bozorda olma ko‘p.","explanation_uz":"Много + ko‘plik qaratqich. -о bilan tugagan so‘zlar ko‘plik qaratqichda qo‘shimchasiz bo‘ladi: яблоко → яблок."},
+    {"id":"cs_gen_11","case":"gen","level":"B1","sentence_ru":"Я получил письмо от ___.","base":"сестра","options":["сестра","сестры","сестре","сестрой"],"correct_index":1,"uz":"Men opamdan xat oldim.","explanation_uz":"От (kimdan) + qaratqich: -а → -ы: от сестры."},
+    {"id":"cs_gen_12","case":"gen","level":"B1","sentence_ru":"Сколько ___ ты потратил?","base":"деньги","options":["деньги","деньгам","деньгами","денег"],"correct_index":3,"uz":"Qancha pul sarflading?","explanation_uz":"Сколько + ko‘plik qaratqich: деньги → денег."},
+    {"id":"cs_dat_01","case":"dat","level":"A1","sentence_ru":"Я часто пишу ___.","base":"друг","options":["другу","друг","друга","другом"],"correct_index":0,"uz":"Men do‘stimga tez-tez yozaman.","explanation_uz":"Kimga yozaman? — jo‘nalish: undosh + -у → другу."},
+    {"id":"cs_dat_02","case":"dat","level":"A1","sentence_ru":"Моему ___ двадцать лет.","base":"брат","options":["брат","брата","братом","брату"],"correct_index":3,"uz":"Akam yigirma yoshda.","explanation_uz":"Yosh aytilganda kimga? deb so‘raladi: Моему брату двадцать лет."},
+    {"id":"cs_dat_03","case":"dat","level":"A1","sentence_ru":"Я помогаю ___.","base":"сестра","options":["сестра","сестру","сестры","сестре"],"correct_index":3,"uz":"Men opamga yordam beraman.","explanation_uz":"Помогать (kimga?) + jo‘nalish: -а → -е: сестре."},
+    {"id":"cs_dat_04","case":"dat","level":"A1","sentence_ru":"Скажи ___, что я опоздаю.","base":"Анна","options":["Анне","Анна","Анну","Анной"],"correct_index":0,"uz":"Annaga kechikishimni ayt.","explanation_uz":"Сказать (kimga?) + jo‘nalish: -а → -е: Анне."},
+    {"id":"cs_dat_05","case":"dat","level":"A2","sentence_ru":"Завтра я иду к ___.","base":"врач","options":["врач","врача","врачу","врачом"],"correct_index":2,"uz":"Ertaga shifokorga boraman.","explanation_uz":"К (kimning oldiga) + jo‘nalish: к врачу."},
+    {"id":"cs_dat_06","case":"dat","level":"A2","sentence_ru":"Моему ___ нравится этот город.","base":"отец","options":["отец","отцу","отца","отцом"],"correct_index":1,"uz":"Otamga bu shahar yoqadi.","explanation_uz":"Нравится — kimga yoqadi? Jo‘nalish: отец → отцу."},
+    {"id":"cs_dat_07","case":"dat","level":"A2","sentence_ru":"Мы долго гуляли по ___.","base":"парк","options":["парк","парке","парка","парку"],"correct_index":3,"uz":"Biz bog‘ bo‘ylab uzoq sayr qildik.","explanation_uz":"По (bo‘ylab) + jo‘nalish: парк → по парку."},
+    {"id":"cs_dat_08","case":"dat","level":"A2","sentence_ru":"Я позвоню ___ вечером.","base":"учитель","options":["учитель","учителю","учителя","учителем"],"correct_index":1,"uz":"Kechqurun o‘qituvchiga qo‘ng‘iroq qilaman.","explanation_uz":"Звонить (kimga?) + jo‘nalish: -ь → -ю: учителю."},
+    {"id":"cs_dat_09","case":"dat","level":"B1","sentence_ru":"Я подарил цветы своей ___.","base":"мать","options":["мать","матерью","матери","матерей"],"correct_index":2,"uz":"Men onamga gul sovg‘a qildim.","explanation_uz":"мать — maxsus so‘z: jo‘nalishda -ер- qo‘shiladi: матери."},
+    {"id":"cs_dat_10","case":"dat","level":"B1","sentence_ru":"Мы готовимся к ___.","base":"экзамен","options":["экзамену","экзамен","экзамена","экзаменом"],"correct_index":0,"uz":"Biz imtihonga tayyorlanyapmiz.","explanation_uz":"Готовиться к + jo‘nalish: к экзамену."},
+    {"id":"cs_dat_11","case":"dat","level":"B1","sentence_ru":"Учитель дал задание всем ___.","base":"студенты","options":["студентов","студентами","студентам","студентах"],"correct_index":2,"uz":"O‘qituvchi barcha talabalarga topshiriq berdi.","explanation_uz":"Kimlarga? — ko‘plik jo‘nalish -ам / -ям bilan tugaydi: студентам."},
+    {"id":"cs_dat_12","case":"dat","level":"B1","sentence_ru":"Я отправил документы по электронной ___.","base":"почта","options":["почта","почте","почту","почты"],"correct_index":1,"uz":"Men hujjatlarni elektron pochta orqali yubordim.","explanation_uz":"По (orqali) + jo‘nalish: по почте, по телефону."},
+    {"id":"cs_acc_01","case":"acc","level":"A1","sentence_ru":"Я читаю ___.","base":"книга","options":["книгу","книга","книге","книгой"],"correct_index":0,"uz":"Men kitob o‘qiyapman.","explanation_uz":"Nimani? — tushum: -а → -у: книгу."},
+    {"id":"cs_acc_02","case":"acc","level":"A1","sentence_ru":"Я люблю ___.","base":"мама","options":["мама","маме","мамы","маму"],"correct_index":3,"uz":"Men onamni yaxshi ko‘raman.","explanation_uz":"Kimni? — tushum: -а → -у: маму."},
+    {"id":"cs_acc_03","case":"acc","level":"A1","sentence_ru":"Я купил новый ___.","base":"телефон","options":["телефона","телефон","телефону","телефоне"],"correct_index":1,"uz":"Men yangi telefon sotib oldim.","explanation_uz":"Jonsiz erkak jinsi so‘z tushumda o‘zgarmaydi: телефон. Jonli bo‘lsa o‘zgaradi: брат → брата."},
+    {"id":"cs_acc_04","case":"acc","level":"A1","sentence_ru":"Завтра мы едем на ___.","base":"работа","options":["работу","работа","работе","работы"],"correct_index":0,"uz":"Ertaga biz ishga boramiz.","explanation_uz":"Qayerga? — на + tushum: на работу. Qayerda? bo‘lsa — на работе."},
+    {"id":"cs_acc_05","case":"acc","level":"A1","sentence_ru":"Я вижу ___.","base":"брат","options":["брат","брата","брату","братом"],"correct_index":1,"uz":"Men akamni ko‘ryapman.","explanation_uz":"Kimni? — jonli erkak jinsi so‘z tushumda -а oladi: брат → брата."},
+    {"id":"cs_acc_06","case":"acc","level":"A2","sentence_ru":"Я хочу пригласить ___ в кино.","base":"Анна","options":["Анна","Анне","Анну","Анной"],"correct_index":2,"uz":"Men Annani kinoga taklif qilmoqchiman.","explanation_uz":"Kimni? — tushum: -а → -у: Анну."},
+    {"id":"cs_acc_07","case":"acc","level":"A2","sentence_ru":"Встретимся в ___.","base":"пятница","options":["пятница","пятницу","пятнице","пятницы"],"correct_index":1,"uz":"Juma kuni uchrashamiz.","explanation_uz":"Hafta kuni bilan «qachon?» — в + tushum: в пятницу, в субботу."},
+    {"id":"cs_acc_08","case":"acc","level":"A2","sentence_ru":"Я давно не видел ___.","base":"учитель","options":["учитель","учителю","учителем","учителя"],"correct_index":3,"uz":"Men o‘qituvchini ancha vaqtdan beri ko‘rmadim.","explanation_uz":"Kimni? — jonli erkak jinsi, -ь → -я: учитель → учителя."},
+    {"id":"cs_acc_09","case":"acc","level":"A2","sentence_ru":"Положи ключи на ___.","base":"полка","options":["полка","полке","полку","полкой"],"correct_index":2,"uz":"Kalitlarni tokchaga qo‘y.","explanation_uz":"Qayerga? — на + tushum: на полку. Qayerda? bo‘lsa — на полке."},
+    {"id":"cs_acc_10","case":"acc","level":"B1","sentence_ru":"Я забыл дома свою ___.","base":"тетрадь","options":["тетради","тетрадю","тетрадь","тетрадью"],"correct_index":2,"uz":"Men daftarimni uyda unutib qoldirdim.","explanation_uz":"-ь bilan tugagan ayol jinsi so‘zlar tushumda o‘zgarmaydi: тетрадь."},
+    {"id":"cs_acc_11","case":"acc","level":"B1","sentence_ru":"Мы пригласили на свадьбу всех ___.","base":"друзья","options":["друзья","друзьям","друзьями","друзей"],"correct_index":3,"uz":"To‘yga barcha do‘stlarimizni taklif qildik.","explanation_uz":"Jonli ko‘plik tushumda qaratqichga o‘xshaydi: друзья → друзей."},
+    {"id":"cs_acc_12","case":"acc","level":"B1","sentence_ru":"Я встретил в магазине нашего ___.","base":"сосед","options":["соседа","сосед","соседу","соседом"],"correct_index":0,"uz":"Do‘konda qo‘shnimizni uchratdim.","explanation_uz":"Kimni? — jonli erkak jinsi: сосед → соседа. Olmosh ham o‘zgaradi: наш → нашего."},
+    {"id":"cs_ins_01","case":"ins","level":"A1","sentence_ru":"Я пью кофе с ___.","base":"молоко","options":["молоко","молока","молоком","молоку"],"correct_index":2,"uz":"Men sutli qahva ichaman.","explanation_uz":"С (bilan) + cholg‘u: -о → -ом: с молоком."},
+    {"id":"cs_ins_02","case":"ins","level":"A1","sentence_ru":"Я гуляю с ___.","base":"друг","options":["другом","друг","друга","другу"],"correct_index":0,"uz":"Men do‘stim bilan sayr qilyapman.","explanation_uz":"Kim bilan? — с + cholg‘u: undosh + -ом → с другом."},
+    {"id":"cs_ins_03","case":"ins","level":"A1","sentence_ru":"Моя сестра работает ___.","base":"медсестра","options":["медсестра","медсестрой","медсестру","медсестре"],"correct_index":1,"uz":"Opam hamshira bo‘lib ishlaydi.","explanation_uz":"Работать (kim bo‘lib?) + cholg‘u: -а → -ой: медсестрой."},
+    {"id":"cs_ins_04","case":"ins","level":"A1","sentence_ru":"Я пишу ___.","base":"ручка","options":["ручкой","ручка","ручку","ручке"],"correct_index":0,"uz":"Men ruchka bilan yozaman.","explanation_uz":"Nima bilan? (vosita) — old ko‘makchisiz cholg‘u: -а → -ой: ручкой."},
+    {"id":"cs_ins_05","case":"ins","level":"A2","sentence_ru":"Я хочу стать ___.","base":"инженер","options":["инженер","инженером","инженера","инженеру"],"correct_index":1,"uz":"Men muhandis bo‘lmoqchiman.","explanation_uz":"Стать (kim bo‘lmoq?) + cholg‘u: undosh + -ом → инженером."},
+    {"id":"cs_ins_06","case":"ins","level":"A2","sentence_ru":"Мы встретились перед ___.","base":"театр","options":["театр","театра","театром","театре"],"correct_index":2,"uz":"Biz teatr oldida uchrashdik.","explanation_uz":"Перед (oldida) + cholg‘u: перед театром."},
+    {"id":"cs_ins_07","case":"ins","level":"A2","sentence_ru":"Кошка спит под ___.","base":"кровать","options":["кровать","кровати","кроватью","кроватей"],"correct_index":2,"uz":"Mushuk karavot tagida uxlayapti.","explanation_uz":"Под (tagida) + cholg‘u. -ь bilan tugagan ayol jinsi so‘z → -ью: кроватью."},
+    {"id":"cs_ins_08","case":"ins","level":"A2","sentence_ru":"Ты занимаешься ___?","base":"спорт","options":["спорт","спорта","спорту","спортом"],"correct_index":3,"uz":"Sport bilan shug‘ullanasanmi?","explanation_uz":"Заниматься (nima bilan?) + cholg‘u: спорт → спортом."},
+    {"id":"cs_ins_09","case":"ins","level":"B1","sentence_ru":"Я интересуюсь ___.","base":"история","options":["история","историю","истории","историей"],"correct_index":3,"uz":"Men tarixga qiziqaman.","explanation_uz":"Интересоваться (nima bilan?) + cholg‘u: -ия → -ией: историей."},
+    {"id":"cs_ins_10","case":"ins","level":"B1","sentence_ru":"Я горжусь своими ___.","base":"дети","options":["детьми","детей","детям","детях"],"correct_index":0,"uz":"Men farzandlarim bilan faxrlanaman.","explanation_uz":"Гордиться (kim bilan?) + cholg‘u. Ko‘plik -ами / -ями, istisno: дети → детьми."},
+    {"id":"cs_ins_11","case":"ins","level":"B1","sentence_ru":"Он долго работал ___ в этой компании.","base":"директор","options":["директор","директором","директора","директору"],"correct_index":1,"uz":"U bu kompaniyada uzoq vaqt direktor bo‘lib ishlagan.","explanation_uz":"Работать (kim bo‘lib?) + cholg‘u: директор → директором."},
+    {"id":"cs_ins_12","case":"ins","level":"B1","sentence_ru":"Между ___ и магазином есть остановка.","base":"банк","options":["банк","банка","банке","банком"],"correct_index":3,"uz":"Bank bilan do‘kon orasida bekat bor.","explanation_uz":"Между (orasida) + cholg‘u: между банком и магазином."},
+    {"id":"cs_prep_01","case":"prep","level":"A1","sentence_ru":"Я живу в ___.","base":"Москва","options":["Москва","Москву","Москве","Москвы"],"correct_index":2,"uz":"Men Moskvada yashayman.","explanation_uz":"Qayerda? — в + o‘rin-payt: -а → -е: в Москве."},
+    {"id":"cs_prep_02","case":"prep","level":"A1","sentence_ru":"Мой брат работает в ___.","base":"банк","options":["банк","банка","банку","банке"],"correct_index":3,"uz":"Akam bankda ishlaydi.","explanation_uz":"Qayerda? — в + o‘rin-payt: undosh + -е → в банке."},
+    {"id":"cs_prep_03","case":"prep","level":"A1","sentence_ru":"Книга лежит на ___.","base":"стол","options":["стол","стола","столу","столе"],"correct_index":3,"uz":"Kitob stol ustida yotibdi.","explanation_uz":"Qayerda yotibdi? — на + o‘rin-payt: стол → на столе."},
+    {"id":"cs_prep_04","case":"prep","level":"A1","sentence_ru":"Мы говорим о ___.","base":"мама","options":["мама","маму","маме","мамой"],"correct_index":2,"uz":"Biz onam haqida gaplashyapmiz.","explanation_uz":"Kim haqida? — о + o‘rin-payt: -а → -е: о маме."},
+    {"id":"cs_prep_05","case":"prep","level":"A1","sentence_ru":"Летом мы отдыхали в ___.","base":"Самарканд","options":["Самарканд","Самарканде","Самарканда","Самаркандом"],"correct_index":1,"uz":"Yozda biz Samarqandda dam oldik.","explanation_uz":"Qayerda? — в + o‘rin-payt: undosh + -е → в Самарканде."},
+    {"id":"cs_prep_06","case":"prep","level":"A2","sentence_ru":"Мой друг учится в ___.","base":"Россия","options":["Россие","Россию","России","Россией"],"correct_index":2,"uz":"Do‘stim Rossiyada o‘qiydi.","explanation_uz":"-ия bilan tugagan so‘zlar o‘rin-paytda -ии oladi: в России («в Россие» emas)."},
+    {"id":"cs_prep_07","case":"prep","level":"A2","sentence_ru":"Я оставил сумку в ___.","base":"машина","options":["машина","машине","машину","машины"],"correct_index":1,"uz":"Men sumkamni mashinada qoldirdim.","explanation_uz":"Qayerda qoldirdim? — в + o‘rin-payt: -а → -е: в машине."},
+    {"id":"cs_prep_08","case":"prep","level":"A2","sentence_ru":"Мы долго говорили об ___.","base":"отпуск","options":["отпуске","отпуск","отпуска","отпуском"],"correct_index":0,"uz":"Biz ta’til haqida uzoq gaplashdik.","explanation_uz":"Nima haqida? — unli bilan boshlangan so‘zdan oldin о → об: об отпуске."},
+    {"id":"cs_prep_09","case":"prep","level":"A2","sentence_ru":"Расскажи мне о своей ___.","base":"работа","options":["работе","работа","работу","работы"],"correct_index":0,"uz":"Menga ishing haqida gapirib ber.","explanation_uz":"Nima haqida? — о + o‘rin-payt: -а → -е: о работе."},
+    {"id":"cs_prep_10","case":"prep","level":"B1","sentence_ru":"Дети играют в ___.","base":"сад","options":["саду","саде","сад","сада"],"correct_index":0,"uz":"Bolalar bog‘da o‘ynayapti.","explanation_uz":"Ba’zi erkak jinsi so‘zlar «где?» savolida urg‘uli -у oladi: в саду́ («в саде» emas)."},
+    {"id":"cs_prep_11","case":"prep","level":"B1","sentence_ru":"Мы гуляли в ___.","base":"лес","options":["лесе","лесу","лес","леса"],"correct_index":1,"uz":"Biz o‘rmonda sayr qildik.","explanation_uz":"Qayerda? — в лесу́ (-у bilan). «Haqida» ma’nosida esa oddiy -е: о ле́се."},
+    {"id":"cs_prep_12","case":"prep","level":"B1","sentence_ru":"Родители всегда думают о своих ___.","base":"дети","options":["детей","детям","детьми","детях"],"correct_index":3,"uz":"Ota-onalar doim farzandlari haqida o‘ylaydi.","explanation_uz":"Kimlar haqida? — ko‘plik o‘rin-payt -ах / -ях bilan tugaydi: о детях."}
+  ]
+}

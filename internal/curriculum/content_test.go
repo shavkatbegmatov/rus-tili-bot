@@ -279,3 +279,83 @@ func TestRolePlaysContent(t *testing.T) {
 		}
 	}
 }
+
+// caseOrder is the traditional order of the six Russian cases, as the trainer lists them.
+var caseOrder = []string{"nom", "gen", "dat", "acc", "ins", "prep"}
+
+func TestCaseTrainerContent(t *testing.T) {
+	cat := mustLoad(t)
+	if len(cat.Cases) != len(caseOrder) {
+		t.Fatalf("want %d cases, got %d", len(caseOrder), len(cat.Cases))
+	}
+	for i, gc := range cat.Cases {
+		if gc.ID != caseOrder[i] {
+			t.Errorf("case %d: want id %s, got %s", i+1, caseOrder[i], gc.ID)
+		}
+		nonEmpty(t, gc.ID, map[string]string{
+			"emoji": gc.Emoji, "name_ru": gc.NameRu, "name_uz": gc.NameUz, "short_uz": gc.ShortUz,
+			"questions_ru": gc.QuestionsRu, "summary_uz": gc.SummaryUz,
+		})
+		if len(gc.UsesUz) < 3 || len(gc.EndingsUz) < 3 || len(gc.Examples) < 2 {
+			t.Errorf("%s: want at least 3 uses, 3 endings and 2 examples", gc.ID)
+		}
+		for j, ex := range gc.Examples {
+			where := fmt.Sprintf("case %s example %d", gc.ID, j+1)
+			nonEmpty(t, where, map[string]string{"uz": ex.Uz})
+			checkStress(t, where, ex.Ru, ex.Stress)
+		}
+	}
+
+	positions := map[int]int{}
+	for _, id := range caseOrder {
+		drills := cat.CaseDrillsByCase[id]
+		// A case session asks 6 questions; A1 learners need enough of their own level too.
+		if len(drills) < 8 {
+			t.Errorf("case %s: want at least 8 drills, got %d", id, len(drills))
+		}
+		perLevel := map[string]int{}
+		for i, d := range drills {
+			if want := fmt.Sprintf("cs_%s_%02d", id, i+1); d.ID != want {
+				t.Errorf("drill %s: want id %s", d.ID, want)
+			}
+			if _, ok := levelPrefixMap[d.Level]; !ok {
+				t.Errorf("%s: unknown level %q", d.ID, d.Level)
+			}
+			perLevel[d.Level]++
+			nonEmpty(t, d.ID, map[string]string{"base": d.Base, "uz": d.Uz, "explanation_uz": d.ExplanationUz})
+			if n := strings.Count(d.SentenceRu, CaseDrillGap); n != 1 {
+				t.Errorf("%s: sentence %q must have exactly one gap, has %d", d.ID, d.SentenceRu, n)
+			}
+			if strings.Contains(d.Uz, CaseDrillGap) {
+				t.Errorf("%s: translation has a gap", d.ID)
+			}
+			if len(d.Options) != 4 {
+				t.Errorf("%s: want 4 options, got %d", d.ID, len(d.Options))
+			}
+			seen := map[string]bool{}
+			for _, o := range d.Options {
+				if strings.TrimSpace(o) == "" || seen[o] || !ruWordRe.MatchString(o) {
+					t.Errorf("%s: empty, repeated or non-Russian option %q", d.ID, o)
+				}
+				seen[o] = true
+			}
+			if d.Answer() == "" {
+				t.Errorf("%s: correct_index %d out of range", d.ID, d.CorrectIndex)
+			}
+			// Nominative drills practise the plural, so the answer must differ from the given word.
+			if id == "nom" && d.Answer() == d.Base {
+				t.Errorf("%s: nominative answer equals the given word %q", d.ID, d.Base)
+			}
+			positions[d.CorrectIndex]++
+		}
+		if perLevel["A1"] == 0 {
+			t.Errorf("case %s has no A1 drill", id)
+		}
+	}
+	// Correct answers spread over all four buttons, so the position gives nothing away.
+	for pos := 0; pos < 4; pos++ {
+		if share := float64(positions[pos]) / float64(len(cat.CaseDrills)); share < 0.15 || share > 0.35 {
+			t.Errorf("correct answer at button %d in %.0f%% of drills", pos+1, share*100)
+		}
+	}
+}

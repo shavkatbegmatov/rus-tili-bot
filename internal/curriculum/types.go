@@ -1,5 +1,7 @@
 package curriculum
 
+import "strings"
+
 // LessonExample illustrates a grammar point with Russian text, stress mark, phonetic hint, and Uzbek translation.
 type LessonExample struct {
 	Ru       string `json:"ru"`
@@ -106,4 +108,52 @@ type RolePlay struct {
 	OpeningUz string           `json:"opening_uz"`
 	NoteUz    string           `json:"note_uz,omitempty"`
 	Phrases   []RolePlayPhrase `json:"phrases"`
+}
+
+// GrammarCase is one of the six Russian noun cases, with the rule card shown before its drills.
+type GrammarCase struct {
+	ID          string           `json:"id"` // nom, gen, dat, acc, ins, prep
+	Emoji       string           `json:"emoji"`
+	NameRu      string           `json:"name_ru"`
+	NameUz      string           `json:"name_uz"`
+	ShortUz     string           `json:"short_uz"` // button label
+	QuestionsRu string           `json:"questions_ru"`
+	SummaryUz   string           `json:"summary_uz"`
+	UsesUz      []string         `json:"uses_uz"`
+	EndingsUz   []string         `json:"endings_uz"`
+	Examples    []PracticePhrase `json:"examples"`
+}
+
+// CaseDrill asks the learner to put Base into the right form for the gap ("___") in SentenceRu.
+type CaseDrill struct {
+	ID            string   `json:"id"`
+	Case          string   `json:"case"`
+	Level         string   `json:"level"`
+	SentenceRu    string   `json:"sentence_ru"`
+	Base          string   `json:"base"`
+	Options       []string `json:"options"`
+	CorrectIndex  int      `json:"correct_index"`
+	Uz            string   `json:"uz"`
+	ExplanationUz string   `json:"explanation_uz"`
+}
+
+// Answer returns the correct form, or "" when CorrectIndex is out of range.
+func (d CaseDrill) Answer() string {
+	if d.CorrectIndex < 0 || d.CorrectIndex >= len(d.Options) {
+		return ""
+	}
+	return d.Options[d.CorrectIndex]
+}
+
+// CaseDrillGap marks where the answer goes in CaseDrill.SentenceRu.
+const CaseDrillGap = "___"
+
+// Filled returns the sentence with form written into the gap.
+func (d CaseDrill) Filled(form string) string {
+	return strings.Replace(d.SentenceRu, CaseDrillGap, form, 1)
+}
+
+type casesFile struct {
+	Cases  []GrammarCase `json:"cases"`
+	Drills []CaseDrill   `json:"drills"`
 }

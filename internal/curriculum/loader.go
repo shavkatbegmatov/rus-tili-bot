@@ -27,6 +27,11 @@ type Catalog struct {
 	DrillsByLevel       map[string][]PronunciationDrill
 	RolePlays           []RolePlay
 	RolePlayByID        map[string]RolePlay
+	Cases               []GrammarCase
+	CaseByID            map[string]GrammarCase
+	CaseDrills          []CaseDrill
+	CaseDrillByID       map[string]CaseDrill
+	CaseDrillsByCase    map[string][]CaseDrill
 
 	// ttsPhrases is the finite set of curriculum Russian texts the Mini App may synthesize.
 	ttsPhrases map[string]struct{}
@@ -73,14 +78,17 @@ func (c *Catalog) buildTTSPhrases() {
 // Load parses all embedded curriculum JSON files and builds lookup indexes.
 func Load() (*Catalog, error) {
 	cat := &Catalog{
-		LessonsByLevel: make(map[string][]Lesson),
-		LessonByID:     make(map[string]Lesson),
-		VocabByLevel:   make(map[string][]VocabWord),
-		VocabByID:      make(map[string]VocabWord),
-		QuizzesByLevel: make(map[string][]QuizQuestion),
-		QuizByID:       make(map[string]QuizQuestion),
-		DrillsByLevel:  make(map[string][]PronunciationDrill),
-		RolePlayByID:   make(map[string]RolePlay),
+		LessonsByLevel:   make(map[string][]Lesson),
+		LessonByID:       make(map[string]Lesson),
+		VocabByLevel:     make(map[string][]VocabWord),
+		VocabByID:        make(map[string]VocabWord),
+		QuizzesByLevel:   make(map[string][]QuizQuestion),
+		QuizByID:         make(map[string]QuizQuestion),
+		DrillsByLevel:    make(map[string][]PronunciationDrill),
+		RolePlayByID:     make(map[string]RolePlay),
+		CaseByID:         make(map[string]GrammarCase),
+		CaseDrillByID:    make(map[string]CaseDrill),
+		CaseDrillsByCase: make(map[string][]CaseDrill),
 	}
 
 	lessonFiles := []string{"data/lessons_a1.json", "data/lessons_a2.json", "data/lessons_b1.json"}
@@ -149,6 +157,29 @@ func Load() (*Catalog, error) {
 			return nil, fmt.Errorf("duplicate roleplay id %s", rp.ID)
 		}
 		cat.RolePlayByID[rp.ID] = rp
+	}
+
+	var cf casesFile
+	if err := readEmbeddedJSON("data/cases.json", &cf); err != nil {
+		return nil, fmt.Errorf("load cases: %w", err)
+	}
+	cat.Cases = cf.Cases
+	for _, gc := range cf.Cases {
+		if _, dup := cat.CaseByID[gc.ID]; dup {
+			return nil, fmt.Errorf("duplicate case id %s", gc.ID)
+		}
+		cat.CaseByID[gc.ID] = gc
+	}
+	for _, d := range cf.Drills {
+		if _, dup := cat.CaseDrillByID[d.ID]; dup {
+			return nil, fmt.Errorf("duplicate case drill id %s", d.ID)
+		}
+		if _, ok := cat.CaseByID[d.Case]; !ok {
+			return nil, fmt.Errorf("case drill %s: unknown case %q", d.ID, d.Case)
+		}
+		cat.CaseDrillByID[d.ID] = d
+		cat.CaseDrillsByCase[d.Case] = append(cat.CaseDrillsByCase[d.Case], d)
+		cat.CaseDrills = append(cat.CaseDrills, d)
 	}
 
 	cat.buildTTSPhrases()

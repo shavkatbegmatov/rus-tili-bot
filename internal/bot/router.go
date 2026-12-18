@@ -144,6 +144,7 @@ func (r *Router) SetupCommands(ctx context.Context) {
 		{Command: "lessons", Description: "A1–B1 rus tili darslari"},
 		{Command: "words", Description: "So‘z yodlash kartochkalari (SRS)"},
 		{Command: "quiz", Description: "Kunlik 5 savolli test"},
+		{Command: "cases", Description: "Kelishik trenajyori: 6 kelishik bo‘yicha mashq"},
 		{Command: "placement", Description: "Darajani aniqlash testi"},
 		{Command: "tutor", Description: "AI Repetitor (suhbat / xato tekshirish)"},
 		{Command: "roleplay", Description: "Rol o‘yinlari: hayotiy vaziyatlarda AI bilan suhbat"},
@@ -239,6 +240,9 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 		case "/placement":
 			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
 			r.startQuiz(ctx, msg.Chat.ID, 0, user, "placement")
+		case "/cases":
+			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
+			r.sendCaseMenu(ctx, msg.Chat.ID, 0, user)
 		case "/tutor":
 			r.enterTutorMode(ctx, msg.Chat.ID, 0, user, "chat")
 		case "/roleplay":
@@ -323,6 +327,9 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 			r.startQuiz(ctx, chatID, messageID, user, "daily")
 		case "placement":
 			r.startQuiz(ctx, chatID, messageID, user, "placement")
+		case "cases":
+			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
+			r.sendCaseMenu(ctx, chatID, messageID, user)
 		case "tutor":
 			r.enterTutorMode(ctx, chatID, messageID, user, "chat")
 		case "roleplay":
@@ -351,6 +358,9 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 
 	case "quiz":
 		r.handleQuizCallback(ctx, cb, chatID, messageID, user, parts)
+
+	case "case":
+		r.handleCaseCallback(ctx, cb, chatID, messageID, user, parts)
 
 	case "ai":
 		r.handleAICallback(ctx, cb, chatID, messageID, user, parts)

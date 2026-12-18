@@ -5,12 +5,13 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
 ## ⚡ Nima uchun Go + SQLite WAL?
 - **Minimal RAM:** bo‘sh turganda ~15–25 MB, faol yuklamada `GOMEMLIMIT=96MiB` / `MemoryMax=128M` chegarasida barqaror ishlaydi.
 - **Zero external DB server:** SQLite WAL (`modernc.org/sqlite`) bitta faylda ishlaydi, `CGO_ENABLED=0` bilan sof statik bitta binary chiqadi.
-- **Hammasi ichida (`go:embed`):** SQLite migratsiyalari, A1–B1 darslar (33 ta), 225 ta lug‘at so‘zi, 9 ta rol o‘yini, testlar va Telegram Mini App SPA bitta binary ichiga joylangan.
+- **Hammasi ichida (`go:embed`):** SQLite migratsiyalari, A1–B1 darslar (33 ta), 225 ta lug‘at so‘zi, 9 ta rol o‘yini, 72 ta kelishik mashqi, testlar va Telegram Mini App SPA bitta binary ichiga joylangan.
 
 ## ✨ Imkoniyatlar
 - **📚 Bosqichma-bosqich darslar (A1, A2, B1):** O‘zbekcha tushuntirish, urg‘ular (`ударение`), fonetik yordam, dialog va audio iboralar.
 - **🃏 Aqlli so‘z yodlash (SM-2 SRS):** Qayta / Qiyin / Yaxshi / Oson tugmalari va takrorlash oralig‘i prognozi.
 - **🎯 Kunlik test va 🧭 Daraja aniqlash testi:** 12 savolli placement test natijasiga ko‘ra A1/A2/B1 darajasini avtomatik belgilash.
+- **🧩 Kelishik trenajyori (`/cases`):** 6 kelishikning har biri uchun qisqa qoida (savollar, qachon ishlatilishi, qo‘shimchalar, urg‘uli misollar) va jami 72 ta mashq: gapdagi bo‘sh joyga so‘zning to‘g‘ri shaklini tanlash, javobdan keyin tarjima va izoh. Bitta kelishik bo‘yicha 6 ta yoki aralash 8 ta savol; avval o‘quvchi darajasidagi va kam to‘g‘ri javob berilgan gaplar so‘raladi. Xato qilingan gaplar «Xatolarim» bo‘limida qayta so‘raladi va to‘g‘ri javobdan keyin ro‘yxatdan chiqadi. Menyuda har bir kelishik bo‘yicha to‘g‘ri javoblar ulushi ko‘rinadi. AI ishlatilmaydi. Hozircha faqat botda.
 - **🤖 Gemini AI Repetitor:** Erkin ruscha suhbat (`chat`), grammatik xato tekshirish (`fix`), aqlli tarjima (`translate`) va kunlik AI limit nazorati.
 - **🎭 Rol o‘yinlari (`/roleplay`):** 9 ta hayotiy vaziyat (A1: kafe, bozor, taksi; A2: shifokor, kvartira ijarasi, kiyim do‘koni; B1: ish suhbati, bankka shikoyat, patent uchun hujjat). AI suhbatdosh rolini o‘ynaydi, har javobda o‘zbekcha tarjima va xato bo‘lsa tuzatish beradi; 8 ta javobdan keyin yoki istalgan payt baho (X/10), vazifa bajarilishi, xatolar va foydali iboralar bilan tahlil. Hozircha faqat botda.
 - **🎙 Ovozli talaffuz tahlili:** Telegram ovozli xabarlari yoki Mini App mikrofoni orqali talaffuzni 10 ballik tizimda baholash.
@@ -26,6 +27,7 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
 | Darsni yakunlash | darsdagi `xp_reward`, faqat birinchi marta |
 | Daraja testi | `30 + 5 × to‘g‘ri javob`, faqat birinchi marta |
 | Kunlik test | `15 + 10 × to‘g‘ri javob`, kuniga 5 tagacha |
+| Kelishik trenajyori | `5 × to‘g‘ri javob`, kuniga 5 ta mashqqacha |
 | So‘z takrorlash (SRS) | 5 XP, har bir so‘z uchun kuniga bir marta |
 | AI suhbat / talaffuz tahlili | 5 / 15 XP, kunlik AI limiti doirasida |
 | Rol o‘yini | har javob uchun 5 XP; tahlil olinganda yana 20 XP (kamida 3 ta javob bo‘lsa) |
