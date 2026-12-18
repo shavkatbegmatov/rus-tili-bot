@@ -111,7 +111,8 @@ func (s *Store) SetUserLevel(ctx context.Context, telegramID int64, level string
 	return err
 }
 
-// SetAIMode stores the user's active AI mode in Telegram chat ("", "chat", "fix", "translate", "pronounce").
+// SetAIMode stores the user's active AI mode in Telegram chat ("", "chat", "fix", "translate", "pronounce",
+// or a role-play id such as "rp_cafe").
 func (s *Store) SetAIMode(ctx context.Context, telegramID int64, mode string) error {
 	_, err := s.sql.ExecContext(ctx, `
 		UPDATE users SET ai_mode = ?, updated_at = CURRENT_TIMESTAMP WHERE telegram_id = ?

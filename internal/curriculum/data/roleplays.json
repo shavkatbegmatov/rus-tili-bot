@@ -1,0 +1,220 @@
+[
+  {
+    "id": "rp_cafe",
+    "level": "A1",
+    "emoji": "☕",
+    "title_uz": "Kafeda buyurtma berish",
+    "role_uz": "ofitsiant",
+    "role_ru": "Официант",
+    "setting_uz": "Siz Moskvadagi kichik kafega tushlik qilgani kirdingiz. Ofitsiant stolingizga keldi.",
+    "goals_uz": [
+      "Salomlashing va menyuni so‘rang",
+      "Bitta ovqat va bitta ichimlik buyurtma qiling",
+      "Qancha turishini so‘rang",
+      "Hisobni so‘rang va xayrlashing"
+    ],
+    "persona_ru": "Ты вежливый официант в маленьком кафе в Москве. Меню: борщ — 350 рублей, плов — 400 рублей, салат «Цезарь» — 300 рублей, пельмени — 380 рублей, чай — 100 рублей, кофе — 150 рублей, компот — 120 рублей. Можно платить картой или наличными.",
+    "opening_ru": "Здравствуйте! Добро пожаловать. Вот меню. Что будете заказывать?",
+    "opening_uz": "Assalomu alaykum! Xush kelibsiz. Mana menyu. Nima buyurtma qilasiz?",
+    "phrases": [
+      {"ru": "Можно меню, пожалуйста?", "stress": "Мо́жно меню́, пожа́луйста?", "uz": "Menyuni bersangiz?"},
+      {"ru": "Я буду плов и чай.", "stress": "Я бу́ду плов и чай.", "uz": "Men palov va choy olaman."},
+      {"ru": "Сколько это стоит?", "stress": "Ско́лько э́то сто́ит?", "uz": "Bu qancha turadi?"},
+      {"ru": "Счёт, пожалуйста.", "stress": "Счёт, пожа́луйста.", "uz": "Hisobni keltiring, iltimos."}
+    ]
+  },
+  {
+    "id": "rp_market",
+    "level": "A1",
+    "emoji": "🍎",
+    "title_uz": "Bozorda xarid",
+    "role_uz": "sotuvchi",
+    "role_ru": "Продавец",
+    "setting_uz": "Siz bozordasiz. Meva-sabzavot rastasi oldida turibsiz, sotuvchi sizga murojaat qildi.",
+    "goals_uz": [
+      "Olma va pomidor narxini so‘rang",
+      "1 kilogramm olma va 2 kilogramm pomidor so‘rang",
+      "Arzonroq qilishni so‘rang (savdolashing)",
+      "Jami qancha ekanini bilib, to‘lang"
+    ],
+    "persona_ru": "Ты весёлый продавец фруктов и овощей на рынке. Цены: яблоки — 150 рублей за килограмм, помидоры — 200 рублей за килограмм, огурцы — 120, картошка — 60, виноград — 300. Если покупатель вежливо торгуется, можешь сделать скидку 10–20 рублей за килограмм.",
+    "opening_ru": "Здравствуйте! Подходите, всё свежее! Что вам дать?",
+    "opening_uz": "Assalomu alaykum! Keling, hammasi yangi! Sizga nima beray?",
+    "phrases": [
+      {"ru": "Сколько стоят яблоки?", "stress": "Ско́лько стоя́т я́блоки?", "uz": "Olma qancha turadi?"},
+      {"ru": "Дайте, пожалуйста, килограмм помидоров.", "stress": "Да́йте, пожа́луйста, килогра́мм помидо́ров.", "uz": "Iltimos, bir kilo pomidor bering."},
+      {"ru": "Можно подешевле?", "stress": "Мо́жно подеше́вле?", "uz": "Arzonroq qilsa bo‘ladimi?"},
+      {"ru": "Сколько с меня?", "stress": "Ско́лько с меня́?", "uz": "Men qancha to‘layman?"}
+    ]
+  },
+  {
+    "id": "rp_taxi",
+    "level": "A1",
+    "emoji": "🚕",
+    "title_uz": "Taksida",
+    "role_uz": "taksi haydovchisi",
+    "role_ru": "Таксист",
+    "setting_uz": "Siz aeroportdan chiqib taksiga o‘tirdingiz. Haydovchi qayerga borishingizni so‘rayapti.",
+    "goals_uz": [
+      "Manzilni ayting: Tverskaya ko‘chasi, 15-uy",
+      "Yo‘l qancha vaqt olishini so‘rang",
+      "Narxini so‘rang va kelishing",
+      "Qayerda to‘xtashni ayting va rahmat deng"
+    ],
+    "persona_ru": "Ты дружелюбный таксист в Москве. От аэропорта Шереметьево до центра ехать около часа, в пробках — полтора часа. Поездка до центра стоит 2500 рублей, можно договориться до 2200. Любишь немного поговорить о погоде и о городе.",
+    "opening_ru": "Добрый день! Куда едем?",
+    "opening_uz": "Xayrli kun! Qayerga boramiz?",
+    "phrases": [
+      {"ru": "Мне на Тверскую улицу, дом пятнадцать.", "stress": "Мне на Тверску́ю у́лицу, дом пятна́дцать.", "uz": "Menga Tverskaya ko‘chasi, 15-uy kerak."},
+      {"ru": "Сколько ехать?", "stress": "Ско́лько е́хать?", "uz": "Qancha yuramiz?"},
+      {"ru": "Сколько будет стоить?", "stress": "Ско́лько бу́дет сто́ить?", "uz": "Qancha bo‘ladi?"},
+      {"ru": "Остановите здесь, пожалуйста.", "stress": "Останови́те здесь, пожа́луйста.", "uz": "Iltimos, shu yerda to‘xtating."}
+    ]
+  },
+  {
+    "id": "rp_doctor",
+    "level": "A2",
+    "emoji": "🩺",
+    "title_uz": "Shifokor qabulida",
+    "role_uz": "shifokor (terapevt)",
+    "role_ru": "Врач",
+    "setting_uz": "Ikki kundan beri o‘zingizni yomon his qilyapsiz va poliklinikada terapevt qabuliga keldingiz.",
+    "goals_uz": [
+      "Nima og‘riyotganini ayting",
+      "Qachondan beri kasal ekaningizni ayting",
+      "Isitmangiz bor-yo‘qligini ayting",
+      "Dorini qanday ichish kerakligini so‘rang"
+    ],
+    "persona_ru": "Ты спокойный и внимательный врач-терапевт в поликлинике. Спрашивай о симптомах: что болит, с какого дня, есть ли температура и кашель. В конце назначь лечение: таблетки от температуры два раза в день после еды, много пить, три дня отдыхать дома. Если пациент просит, дай справку для работы.",
+    "opening_ru": "Здравствуйте, проходите, садитесь. На что жалуетесь?",
+    "opening_uz": "Assalomu alaykum, kiring, o‘tiring. Nimadan shikoyat qilyapsiz?",
+    "phrases": [
+      {"ru": "У меня болит голова и горло.", "stress": "У меня́ боли́т голова́ и го́рло.", "uz": "Boshim va tomog‘im og‘riyapti."},
+      {"ru": "Я болею уже два дня.", "stress": "Я боле́ю уже́ два дня.", "uz": "Ikki kundan beri kasalman."},
+      {"ru": "У меня высокая температура.", "stress": "У меня́ высо́кая температу́ра.", "uz": "Isitmam baland."},
+      {"ru": "Как принимать это лекарство?", "stress": "Как принима́ть э́то лека́рство?", "uz": "Bu dorini qanday ichish kerak?"}
+    ]
+  },
+  {
+    "id": "rp_apartment",
+    "level": "A2",
+    "emoji": "🏠",
+    "title_uz": "Kvartira ijarasi",
+    "role_uz": "kvartira egasi",
+    "role_ru": "Хозяйка квартиры",
+    "setting_uz": "Internetda ijaraga beriladigan kvartira e’lonini ko‘rdingiz va egasiga qo‘ng‘iroq qildingiz.",
+    "goals_uz": [
+      "Kvartira hali bo‘shmi, so‘rang",
+      "Ijara narxi va kommunal to‘lovlarni so‘rang",
+      "Nechta xonali va nechanchi qavatda ekanini bilib oling",
+      "Kvartirani ko‘rishga borish vaqtini kelishing"
+    ],
+    "persona_ru": "Ты хозяйка однокомнатной квартиры, тебя зовут Галина Петровна. Квартира на пятом этаже, есть лифт, рядом метро «Сокол». Аренда — 45 000 рублей в месяц, коммунальные услуги — около 5 000 рублей, нужен залог за один месяц. Посмотреть квартиру можно завтра после шести вечера или в субботу. Спрашиваешь, кто будет жить в квартире и где человек работает.",
+    "opening_ru": "Алло, слушаю вас.",
+    "opening_uz": "Allo, eshitaman.",
+    "phrases": [
+      {"ru": "Здравствуйте, я по объявлению. Квартира ещё свободна?", "stress": "Здра́вствуйте, я по объявле́нию. Кварти́ра ещё свобо́дна?", "uz": "Assalomu alaykum, e’lon bo‘yicha qo‘ng‘iroq qildim. Kvartira hali bo‘shmi?"},
+      {"ru": "Сколько стоит аренда в месяц?", "stress": "Ско́лько сто́ит аре́нда в ме́сяц?", "uz": "Oylik ijara qancha turadi?"},
+      {"ru": "Коммунальные услуги входят в цену?", "stress": "Коммуна́льные услу́ги вхо́дят в це́ну?", "uz": "Kommunal to‘lovlar narxga kiradimi?"},
+      {"ru": "Когда можно посмотреть квартиру?", "stress": "Когда́ мо́жно посмотре́ть кварти́ру?", "uz": "Kvartirani qachon ko‘rsa bo‘ladi?"}
+    ]
+  },
+  {
+    "id": "rp_clothes",
+    "level": "A2",
+    "emoji": "🧥",
+    "title_uz": "Kiyim do‘konida",
+    "role_uz": "sotuvchi-maslahatchi",
+    "role_ru": "Продавец-консультант",
+    "setting_uz": "Qish uchun issiq kurtka sotib olgani kiyim do‘koniga keldingiz.",
+    "goals_uz": [
+      "Qishki kurtka kerakligini ayting",
+      "O‘lchamingizni va qaysi rang yoqishini ayting",
+      "Kiyib ko‘rishni so‘rang",
+      "Narxini so‘rang va karta bilan to‘lang"
+    ],
+    "persona_ru": "Ты продавец-консультант в магазине одежды. Есть зимние куртки: чёрная и синяя — 8000 рублей, серая с капюшоном — 10 500 рублей. Размеры от 46 до 56. Примерочная справа. Сейчас скидка 10 процентов на вторую вещь. Принимаете карты и наличные.",
+    "opening_ru": "Добрый день! Вам что-нибудь подсказать?",
+    "opening_uz": "Xayrli kun! Biror narsada yordam beraymi?",
+    "phrases": [
+      {"ru": "Мне нужна тёплая зимняя куртка.", "stress": "Мне нужна́ тёплая зи́мняя ку́ртка.", "uz": "Menga issiq qishki kurtka kerak."},
+      {"ru": "У вас есть пятидесятый размер?", "stress": "У вас есть пятидеся́тый разме́р?", "uz": "Sizda 50-o‘lcham bormi?"},
+      {"ru": "Можно примерить?", "stress": "Мо́жно приме́рить?", "uz": "Kiyib ko‘rsam bo‘ladimi?"},
+      {"ru": "Можно оплатить картой?", "stress": "Мо́жно оплати́ть ка́ртой?", "uz": "Karta bilan to‘lasa bo‘ladimi?"}
+    ]
+  },
+  {
+    "id": "rp_interview",
+    "level": "B1",
+    "emoji": "💼",
+    "title_uz": "Ish suhbati",
+    "role_uz": "kadrlar bo‘limi menejeri",
+    "role_ru": "Менеджер по персоналу",
+    "setting_uz": "Siz mehmonxonaga administrator lavozimiga ish suhbatiga keldingiz.",
+    "goals_uz": [
+      "O‘zingiz haqingizda gapirib bering",
+      "Ish tajribangiz va kuchli tomonlaringizni ayting",
+      "Nega aynan shu ishni xohlashingizni tushuntiring",
+      "Ish jadvali va maosh haqida so‘rang"
+    ],
+    "persona_ru": "Ты менеджер по персоналу в гостинице «Волга» в Казани. Вы ищете администратора на ресепшен. График: два дня работы, два дня отдыха, смена 12 часов. Зарплата — от 60 000 рублей, испытательный срок — два месяца. Спрашивай об опыте, сильных сторонах, знании языков и о том, почему кандидат хочет работать у вас. Говори вежливо и официально, на «вы».",
+    "opening_ru": "Добрый день! Присаживайтесь. Расскажите, пожалуйста, немного о себе.",
+    "opening_uz": "Xayrli kun! O‘tiring. Iltimos, o‘zingiz haqingizda biroz gapirib bering.",
+    "phrases": [
+      {"ru": "У меня три года опыта работы с клиентами.", "stress": "У меня́ три го́да о́пыта рабо́ты с клие́нтами.", "uz": "Mijozlar bilan ishlashda uch yillik tajribam bor."},
+      {"ru": "Я ответственный и быстро учусь.", "stress": "Я отве́тственный и бы́стро учу́сь.", "uz": "Men mas’uliyatliman va tez o‘rganaman."},
+      {"ru": "Какой у вас график работы?", "stress": "Како́й у вас гра́фик рабо́ты?", "uz": "Ish jadvalingiz qanday?"},
+      {"ru": "Какая зарплата на испытательном сроке?", "stress": "Кака́я зарпла́та на испыта́тельном сро́ке?", "uz": "Sinov muddatida maosh qancha?"}
+    ]
+  },
+  {
+    "id": "rp_bank",
+    "level": "B1",
+    "emoji": "🏦",
+    "title_uz": "Bankka shikoyat",
+    "role_uz": "bank operatori",
+    "role_ru": "Оператор банка",
+    "setting_uz": "Kecha do‘konda bitta xarid uchun kartangizdan pul ikki marta yechildi. Bankning qo‘llab-quvvatlash xizmatiga qo‘ng‘iroq qildingiz.",
+    "goals_uz": [
+      "Muammoni aniq tushuntiring",
+      "Xarid sanasi, summasi va do‘kon nomini ayting",
+      "Pul qachon qaytishini aniqlang",
+      "Ariza raqamini so‘rang"
+    ],
+    "persona_ru": "Ты вежливый оператор службы поддержки банка, тебя зовут Марина. Спроси, как зовут клиента, потом дату, сумму и название магазина. Объясни, что ты создала заявку на проверку, номер заявки — 48213, деньги вернутся в течение 3–5 рабочих дней. Никогда не спрашивай номер карты, пароль, код из СМС или другие личные данные; если клиент сам хочет их назвать, предупреди, что этого делать нельзя. Говори официально.",
+    "opening_ru": "Служба поддержки банка, меня зовут Марина. Чем могу помочь?",
+    "opening_uz": "Bankning qo‘llab-quvvatlash xizmati, ismim Marina. Qanday yordam bera olaman?",
+    "note_uz": "Haqiqiy karta raqami, parol yoki SMS kodni hech qachon yozmang — na bu yerda, na boshqa joyda.",
+    "phrases": [
+      {"ru": "С моей карты дважды списали деньги.", "stress": "С мое́й ка́рты два́жды списа́ли де́ньги.", "uz": "Kartamdan ikki marta pul yechildi."},
+      {"ru": "Покупка была вчера, на сумму тысяча рублей.", "stress": "Поку́пка была́ вчера́, на су́мму ты́сяча рубле́й.", "uz": "Xarid kecha bo‘lgan, summasi ming rubl."},
+      {"ru": "Когда вернутся деньги?", "stress": "Когда́ верну́тся де́ньги?", "uz": "Pul qachon qaytadi?"},
+      {"ru": "Скажите, пожалуйста, номер заявки.", "stress": "Скажи́те, пожа́луйста, но́мер зая́вки.", "uz": "Iltimos, ariza raqamini ayting."}
+    ]
+  },
+  {
+    "id": "rp_documents",
+    "level": "B1",
+    "emoji": "📄",
+    "title_uz": "Patent uchun hujjat topshirish",
+    "role_uz": "migratsiya markazi xodimi",
+    "role_ru": "Сотрудник миграционного центра",
+    "setting_uz": "Siz ishlash uchun patent rasmiylashtirgani migratsiya markaziga keldingiz.",
+    "goals_uz": [
+      "Nima uchun kelganingizni ayting",
+      "Qanday hujjatlar kerakligini so‘rang",
+      "Patent necha kunda tayyor bo‘lishini so‘rang",
+      "Patent uchun har oy qanday to‘lanishini aniqlang"
+    ],
+    "persona_ru": "Ты сотрудник миграционного центра. Для патента нужны паспорт, миграционная карта, медицинская справка, сертификат о знании русского языка, полис ДМС и фотография. Патент готов примерно через 10 рабочих дней. Платить за патент нужно каждый месяц через банк или приложение и сохранять чеки; точную сумму не называй, а советуй уточнить её на официальном сайте. Не спрашивай номера документов и другие личные данные. Отвечай официально, но понятно; если человек не понимает, повтори проще.",
+    "opening_ru": "Здравствуйте. Слушаю вас. По какому вопросу?",
+    "opening_uz": "Assalomu alaykum. Eshitaman. Qanday masala bo‘yicha?",
+    "note_uz": "Bu o‘quv mashqi. Hujjatlar ro‘yxati va to‘lov miqdorini rasmiy idoradan aniqlang.",
+    "phrases": [
+      {"ru": "Я хочу оформить патент на работу.", "stress": "Я хочу́ офо́рмить пате́нт на рабо́ту.", "uz": "Ishlash uchun patent rasmiylashtirmoqchiman."},
+      {"ru": "Какие документы нужны?", "stress": "Каки́е докуме́нты нужны́?", "uz": "Qanday hujjatlar kerak?"},
+      {"ru": "Через сколько дней будет готов патент?", "stress": "Че́рез ско́лько дней бу́дет гото́в пате́нт?", "uz": "Patent necha kunda tayyor bo‘ladi?"},
+      {"ru": "Как и где нужно платить за патент?", "stress": "Как и где ну́жно плати́ть за пате́нт?", "uz": "Patent uchun qanday va qayerda to‘lash kerak?"}
+    ]
+  }
+]

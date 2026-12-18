@@ -47,6 +47,9 @@ func (r *Router) mainMenuMarkup() *telegram.InlineKeyboardMarkup {
 			{Text: "🎙 Talaffuz mashqi", CallbackData: "menu:pronounce"},
 		},
 		[]telegram.InlineKeyboardButton{
+			{Text: "🎭 Rol o‘yinlari: hayotiy vaziyatlar", CallbackData: "menu:roleplay"},
+		},
+		[]telegram.InlineKeyboardButton{
 			{Text: "📊 Profil", CallbackData: "menu:profile"},
 			{Text: "🏆 Reyting", CallbackData: "menu:leaderboard"},
 		},
@@ -161,6 +164,7 @@ func (r *Router) sendHelp(ctx context.Context, chatID, messageID int64) {
 		"🎯 <b>/quiz</b> — Darajangizga mos 5 savolli kunlik test.\n" +
 		"🧭 <b>/placement</b> — 12 savolli daraja aniqlash testi (A1 / A2 / B1).\n" +
 		"🤖 <b>/tutor</b> — Gemini AI repetitor: ruscha suhbat, xato tuzatish va tarjima.\n" +
+		"🎭 <b>/roleplay</b> — Rol o‘yinlari: kafe, shifokor, ish suhbati, bank kabi vaziyatlarda AI bilan suhbat, oxirida baho va xatolar tahlili.\n" +
 		"🎙 <b>/pronounce</b> — Ruscha gaplarni ovozli xabar qilib yuboring — AI talaffuzingizni baholab beradi!\n" +
 		"📊 <b>/profile</b> — XP, streak va kunlik maqsad statistikasi.\n" +
 		"⏰ <b>/reminder</b> — Kunlik eslatma vaqtini tanlash yoki o‘chirish."

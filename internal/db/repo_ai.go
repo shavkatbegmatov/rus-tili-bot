@@ -8,7 +8,8 @@ import (
 	"time"
 )
 
-const maxStoredAIMessages = 16
+// maxStoredAIMessages is kept per (user, mode); a full role-play is the opening line plus 8 exchanges.
+const maxStoredAIMessages = 20
 
 // AIMessage represents one chat turn stored in SQLite.
 type AIMessage struct {
@@ -18,7 +19,7 @@ type AIMessage struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// AddAIMessage inserts a message for (telegramID, mode) and trims older turns beyond 16 messages.
+// AddAIMessage inserts a message for (telegramID, mode) and trims older turns beyond maxStoredAIMessages.
 func (s *Store) AddAIMessage(ctx context.Context, telegramID int64, mode, role, content string) error {
 	tx, err := s.sql.BeginTx(ctx, nil)
 	if err != nil {
@@ -81,8 +82,18 @@ func (s *Store) ListAIMessages(ctx context.Context, telegramID int64, mode strin
 
 // ClearAIMessages deletes stored conversation history for (telegramID, mode).
 func (s *Store) ClearAIMessages(ctx context.Context, telegramID int64, mode string) error {
-	_, err := s.sql.ExecContext(ctx, `DELETE FROM ai_messages WHERE telegram_id = ? AND mode = ?`, telegramID, mode)
+	_, err := s.DeleteAIMessages(ctx, telegramID, mode)
 	return err
+}
+
+// DeleteAIMessages deletes the history for (telegramID, mode) and reports how many messages it removed,
+// so that of two concurrent callers only one sees the history as its own.
+func (s *Store) DeleteAIMessages(ctx context.Context, telegramID int64, mode string) (int64, error) {
+	res, err := s.sql.ExecContext(ctx, `DELETE FROM ai_messages WHERE telegram_id = ? AND mode = ?`, telegramID, mode)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
 }
 
 // HasAIModelReply reports whether content is one of the user's stored AI tutor replies.

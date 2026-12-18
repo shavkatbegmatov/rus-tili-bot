@@ -25,6 +25,8 @@ type Catalog struct {
 	QuizByID            map[string]QuizQuestion
 	PronunciationDrills []PronunciationDrill
 	DrillsByLevel       map[string][]PronunciationDrill
+	RolePlays           []RolePlay
+	RolePlayByID        map[string]RolePlay
 
 	// ttsPhrases is the finite set of curriculum Russian texts the Mini App may synthesize.
 	ttsPhrases map[string]struct{}
@@ -78,6 +80,7 @@ func Load() (*Catalog, error) {
 		QuizzesByLevel: make(map[string][]QuizQuestion),
 		QuizByID:       make(map[string]QuizQuestion),
 		DrillsByLevel:  make(map[string][]PronunciationDrill),
+		RolePlayByID:   make(map[string]RolePlay),
 	}
 
 	lessonFiles := []string{"data/lessons_a1.json", "data/lessons_a2.json", "data/lessons_b1.json"}
@@ -136,6 +139,16 @@ func Load() (*Catalog, error) {
 	for _, d := range qf.PronunciationDrills {
 		cat.PronunciationDrills = append(cat.PronunciationDrills, d)
 		cat.DrillsByLevel[d.Level] = append(cat.DrillsByLevel[d.Level], d)
+	}
+
+	if err := readEmbeddedJSON("data/roleplays.json", &cat.RolePlays); err != nil {
+		return nil, fmt.Errorf("load roleplays: %w", err)
+	}
+	for _, rp := range cat.RolePlays {
+		if _, dup := cat.RolePlayByID[rp.ID]; dup {
+			return nil, fmt.Errorf("duplicate roleplay id %s", rp.ID)
+		}
+		cat.RolePlayByID[rp.ID] = rp
 	}
 
 	cat.buildTTSPhrases()

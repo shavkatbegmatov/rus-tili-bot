@@ -83,3 +83,27 @@ type quizzesFile struct {
 	Questions           []QuizQuestion       `json:"questions"`
 	PronunciationDrills []PronunciationDrill `json:"pronunciation_drills"`
 }
+
+// RolePlayPhrase is a ready-made phrase shown to the learner before a role-play.
+type RolePlayPhrase struct {
+	Ru     string `json:"ru"`
+	Stress string `json:"stress"`
+	Uz     string `json:"uz"`
+}
+
+// RolePlay is a real-life situation in which the AI plays a character and the learner answers in Russian.
+type RolePlay struct {
+	ID        string           `json:"id"`
+	Level     string           `json:"level"`
+	Emoji     string           `json:"emoji"`
+	TitleUz   string           `json:"title_uz"`
+	RoleUz    string           `json:"role_uz"`
+	RoleRu    string           `json:"role_ru"`
+	SettingUz string           `json:"setting_uz"`
+	GoalsUz   []string         `json:"goals_uz"`
+	PersonaRu string           `json:"persona_ru"` // facts and manner for the AI character; not shown to the learner
+	OpeningRu string           `json:"opening_ru"`
+	OpeningUz string           `json:"opening_uz"`
+	NoteUz    string           `json:"note_uz,omitempty"`
+	Phrases   []RolePlayPhrase `json:"phrases"`
+}

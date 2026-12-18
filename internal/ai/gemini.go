@@ -151,11 +151,20 @@ type geminiResponse struct {
 
 // Chat sends a tutoring request in mode ("chat", "fix", or "translate") adapted to userLevel.
 func (c *Client) Chat(ctx context.Context, mode, userLevel string, history []ChatMessage, userText string) (string, error) {
+	return c.converse(ctx, "chat", buildSystemPrompt(mode, userLevel), history, userText, 0.6)
+}
+
+// converse runs one text turn: the system prompt, the earlier turns and the new user message.
+func (c *Client) converse(ctx context.Context, op, sysPrompt string, history []ChatMessage, userText string, temp float64) (string, error) {
 	if !c.IsEnabled() {
 		return "", ErrDisabled
 	}
 
-	contents := make([]geminiContent, 0, len(history)+1)
+	contents := make([]geminiContent, 0, len(history)+2)
+	if len(history) > 0 && history[0].Role == "model" {
+		// Gemini expects the conversation to start with a user turn; a role-play starts with the character's line.
+		contents = append(contents, geminiContent{Role: "user", Parts: []geminiPart{{Text: conversationStartMarker}}})
+	}
 	for _, h := range history {
 		role := h.Role
 		if role != "model" {
@@ -171,9 +180,7 @@ func (c *Client) Chat(ctx context.Context, mode, userLevel string, history []Cha
 		Parts: []geminiPart{{Text: userText}},
 	})
 
-	temp := 0.6
-	sysPrompt := buildSystemPrompt(mode, userLevel)
-	resp, err := c.callWithFallback(ctx, "chat", func(model string) geminiRequest {
+	resp, err := c.callWithFallback(ctx, op, func(model string) geminiRequest {
 		return geminiRequest{
 			SystemInstruction: &geminiContent{
 				Parts: []geminiPart{{Text: sysPrompt}},

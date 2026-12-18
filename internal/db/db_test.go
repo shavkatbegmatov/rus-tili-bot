@@ -75,15 +75,21 @@ func TestStoreWALAndLearningFlows(t *testing.T) {
 		t.Fatalf("unexpected SRSStats: %+v (err=%v)", stats, err)
 	}
 
-	// AI history trimming to 16 messages + daily limit enforcement.
-	for i := 0; i < 20; i++ {
+	// AI history trimming to 20 messages + daily limit enforcement.
+	for i := 0; i < 25; i++ {
 		if err := store.AddAIMessage(ctx, 101, "chat", "user", fmt.Sprintf("msg-%d", i)); err != nil {
 			t.Fatalf("AddAIMessage failed: %v", err)
 		}
 	}
-	msgs, err := store.ListAIMessages(ctx, 101, "chat", 20)
-	if err != nil || len(msgs) != 16 {
-		t.Fatalf("expected trimmed history len=16, got %d (err=%v)", len(msgs), err)
+	msgs, err := store.ListAIMessages(ctx, 101, "chat", 30)
+	if err != nil || len(msgs) != 20 || msgs[0].Content != "msg-5" {
+		t.Fatalf("expected the newest 20 messages, got %d (err=%v)", len(msgs), err)
+	}
+	if n, err := store.DeleteAIMessages(ctx, 101, "chat"); err != nil || n != 20 {
+		t.Fatalf("DeleteAIMessages removed %d (err=%v), want 20", n, err)
+	}
+	if n, err := store.DeleteAIMessages(ctx, 101, "chat"); err != nil || n != 0 {
+		t.Fatalf("second DeleteAIMessages removed %d (err=%v), want 0", n, err)
 	}
 
 	for i := 0; i < 2; i++ {

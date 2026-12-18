@@ -146,6 +146,7 @@ func (r *Router) SetupCommands(ctx context.Context) {
 		{Command: "quiz", Description: "Kunlik 5 savolli test"},
 		{Command: "placement", Description: "Darajani aniqlash testi"},
 		{Command: "tutor", Description: "AI Repetitor (suhbat / xato tekshirish)"},
+		{Command: "roleplay", Description: "Rol o‘yinlari: hayotiy vaziyatlarda AI bilan suhbat"},
 		{Command: "pronounce", Description: "Ovozli talaffuz mashqi"},
 		{Command: "profile", Description: "Natijalar, XP va streak"},
 		{Command: "leaderboard", Description: "Eng faol o‘quvchilar reytingi"},
@@ -240,6 +241,8 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 			r.startQuiz(ctx, msg.Chat.ID, 0, user, "placement")
 		case "/tutor":
 			r.enterTutorMode(ctx, msg.Chat.ID, 0, user, "chat")
+		case "/roleplay":
+			r.sendRolePlayMenu(ctx, msg.Chat.ID, 0, user)
 		case "/pronounce":
 			r.enterPronounceMode(ctx, msg.Chat.ID, 0, user, 0)
 		case "/profile":
@@ -269,6 +272,10 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 	// Plain text: route to active AI mode or suggest menu.
 	if user.AIMode == "chat" || user.AIMode == "fix" || user.AIMode == "translate" {
 		r.handleAITextMessage(ctx, user, msg.Chat.ID, text)
+		return
+	}
+	if sc, ok := r.catalog.RolePlayByID[user.AIMode]; ok {
+		r.handleRolePlayText(ctx, user, msg.Chat.ID, sc, text)
 		return
 	}
 
@@ -318,6 +325,8 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 			r.startQuiz(ctx, chatID, messageID, user, "placement")
 		case "tutor":
 			r.enterTutorMode(ctx, chatID, messageID, user, "chat")
+		case "roleplay":
+			r.sendRolePlayMenu(ctx, chatID, messageID, user)
 		case "pronounce":
 			r.enterPronounceMode(ctx, chatID, messageID, user, 0)
 		case "profile":
@@ -345,6 +354,9 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 
 	case "ai":
 		r.handleAICallback(ctx, cb, chatID, messageID, user, parts)
+
+	case "rp":
+		r.handleRolePlayCallback(ctx, cb, chatID, messageID, user, parts)
 
 	case "rem":
 		r.handleReminderCallback(ctx, cb, chatID, messageID, user, parts)

@@ -237,6 +237,11 @@ func (r *Router) handleAITextMessage(ctx context.Context, user db.User, chatID i
 }
 
 func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *telegram.Message) {
+	if isRolePlayMode(user.AIMode) {
+		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID,
+			"🎭 Rol o‘yinida javobingizni matn bilan yozing. Talaffuzni tekshirish uchun: /pronounce", nil)
+		return
+	}
 	if !r.gemini.IsEnabled() {
 		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Ovozli talaffuz tahlili uchun GEMINI_API_KEY sozlanmagan.", nil)
 		return
@@ -346,7 +351,7 @@ func extractRussianForTTS(s string) string {
 	var kept []string
 	for _, line := range lines {
 		line = strings.TrimSpace(line)
-		if line == "" {
+		if line == "" || strings.HasPrefix(line, "💡") { // 💡 marks a correction note, not the reply itself
 			continue
 		}
 		var cyr, lat int

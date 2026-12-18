@@ -237,3 +237,45 @@ func TestUzbekTextUsesProperApostrophe(t *testing.T) {
 		}
 	}
 }
+
+var rolePlayIDRe = regexp.MustCompile(`^rp_[a-z]+$`)
+
+func TestRolePlaysContent(t *testing.T) {
+	cat := mustLoad(t)
+	if len(cat.RolePlays) == 0 {
+		t.Fatal("no role-plays loaded")
+	}
+	perLevel := map[string]int{}
+	for _, rp := range cat.RolePlays {
+		if !rolePlayIDRe.MatchString(rp.ID) {
+			t.Errorf("role-play %q: id must look like rp_<name> (it is also the AI history mode)", rp.ID)
+		}
+		if _, ok := levelPrefixMap[rp.Level]; !ok {
+			t.Errorf("%s: unknown level %q", rp.ID, rp.Level)
+		}
+		perLevel[rp.Level]++
+		nonEmpty(t, rp.ID, map[string]string{
+			"emoji": rp.Emoji, "title_uz": rp.TitleUz, "role_uz": rp.RoleUz, "role_ru": rp.RoleRu,
+			"setting_uz": rp.SettingUz, "persona_ru": rp.PersonaRu, "opening_ru": rp.OpeningRu, "opening_uz": rp.OpeningUz,
+		})
+		if len(rp.GoalsUz) < 3 {
+			t.Errorf("%s: want at least 3 goals, got %d", rp.ID, len(rp.GoalsUz))
+		}
+		for i, g := range rp.GoalsUz {
+			nonEmpty(t, fmt.Sprintf("%s goal %d", rp.ID, i+1), map[string]string{"goal": g})
+		}
+		if len(rp.Phrases) < 3 {
+			t.Errorf("%s: want at least 3 phrases, got %d", rp.ID, len(rp.Phrases))
+		}
+		for i, p := range rp.Phrases {
+			where := fmt.Sprintf("%s phrase %d", rp.ID, i+1)
+			nonEmpty(t, where, map[string]string{"uz": p.Uz})
+			checkStress(t, where, p.Ru, p.Stress)
+		}
+	}
+	for level := range levelPrefixMap {
+		if perLevel[level] == 0 {
+			t.Errorf("level %s has no role-play", level)
+		}
+	}
+}

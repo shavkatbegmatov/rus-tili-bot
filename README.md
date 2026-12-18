@@ -5,13 +5,14 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
 ## ⚡ Nima uchun Go + SQLite WAL?
 - **Minimal RAM:** bo‘sh turganda ~15–25 MB, faol yuklamada `GOMEMLIMIT=96MiB` / `MemoryMax=128M` chegarasida barqaror ishlaydi.
 - **Zero external DB server:** SQLite WAL (`modernc.org/sqlite`) bitta faylda ishlaydi, `CGO_ENABLED=0` bilan sof statik bitta binary chiqadi.
-- **Hammasi ichida (`go:embed`):** SQLite migratsiyalari, A1–B1 darslar (39 ta), 225 ta lug‘at so‘zi, testlar va Telegram Mini App SPA bitta binary ichiga joylangan.
+- **Hammasi ichida (`go:embed`):** SQLite migratsiyalari, A1–B1 darslar (33 ta), 225 ta lug‘at so‘zi, 9 ta rol o‘yini, testlar va Telegram Mini App SPA bitta binary ichiga joylangan.
 
 ## ✨ Imkoniyatlar
 - **📚 Bosqichma-bosqich darslar (A1, A2, B1):** O‘zbekcha tushuntirish, urg‘ular (`ударение`), fonetik yordam, dialog va audio iboralar.
 - **🃏 Aqlli so‘z yodlash (SM-2 SRS):** Qayta / Qiyin / Yaxshi / Oson tugmalari va takrorlash oralig‘i prognozi.
 - **🎯 Kunlik test va 🧭 Daraja aniqlash testi:** 12 savolli placement test natijasiga ko‘ra A1/A2/B1 darajasini avtomatik belgilash.
 - **🤖 Gemini AI Repetitor:** Erkin ruscha suhbat (`chat`), grammatik xato tekshirish (`fix`), aqlli tarjima (`translate`) va kunlik AI limit nazorati.
+- **🎭 Rol o‘yinlari (`/roleplay`):** 9 ta hayotiy vaziyat (A1: kafe, bozor, taksi; A2: shifokor, kvartira ijarasi, kiyim do‘koni; B1: ish suhbati, bankka shikoyat, patent uchun hujjat). AI suhbatdosh rolini o‘ynaydi, har javobda o‘zbekcha tarjima va xato bo‘lsa tuzatish beradi; 8 ta javobdan keyin yoki istalgan payt baho (X/10), vazifa bajarilishi, xatolar va foydali iboralar bilan tahlil. Hozircha faqat botda.
 - **🎙 Ovozli talaffuz tahlili:** Telegram ovozli xabarlari yoki Mini App mikrofoni orqali talaffuzni 10 ballik tizimda baholash.
 - **🔊 Audio (TTS):** Gemini TTS → arzonroq Gemini TTS modeli → lokal **Piper** (`ru_RU-irina-medium`, bepul va cheksiz) → brauzerning `ru-RU` ovozi. Audio `<DATA_DIR>/tts_cache/` da keshlanadi.
 - **🏆 Streak & Reyting:** Toshkent vaqti (`UTC+5`) bo‘yicha kunlik streak, XP maqsadi va umumiy reyting.
@@ -27,6 +28,7 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
 | Kunlik test | `15 + 10 × to‘g‘ri javob`, kuniga 5 tagacha |
 | So‘z takrorlash (SRS) | 5 XP, har bir so‘z uchun kuniga bir marta |
 | AI suhbat / talaffuz tahlili | 5 / 15 XP, kunlik AI limiti doirasida |
+| Rol o‘yini | har javob uchun 5 XP; tahlil olinganda yana 20 XP (kamida 3 ta javob bo‘lsa) |
 
 Testlar server bergan savollar bo‘yicha baholanadi va har bir test sessiyasi bir marta topshiriladi.
 
