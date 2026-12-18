@@ -67,14 +67,18 @@ func (r *Router) SendDueReminders(ctx context.Context, now time.Time) ReminderRu
 			Limit:        reminderBatch,
 		})
 		if err != nil {
-			r.logger.Error("reminder candidates failed", "err", err)
+			if ctx.Err() == nil { // not a failure when shutting down
+				r.logger.Error("reminder candidates failed", "err", err)
+			}
 			break
 		}
 		for _, c := range candidates {
 			// Claimed users leave the candidate list, so this loop always ends.
 			claimed, err := r.store.ClaimReminder(ctx, c.TelegramID, now)
 			if err != nil {
-				r.logger.Error("claim reminder failed", "err", err)
+				if ctx.Err() == nil {
+					r.logger.Error("claim reminder failed", "err", err)
+				}
 				r.logReminderRun(hour, run)
 				return run
 			}

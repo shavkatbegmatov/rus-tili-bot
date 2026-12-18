@@ -14,7 +14,7 @@ func setBaseEnv(t *testing.T) {
 	t.Setenv("TELEGRAM_WEBHOOK_SECRET", "")
 	for _, k := range []string{"BACKUP_S3_ENDPOINT", "BACKUP_S3_REGION", "BACKUP_S3_BUCKET", "BACKUP_S3_PREFIX",
 		"BACKUP_S3_ACCESS_KEY_ID", "BACKUP_S3_SECRET_ACCESS_KEY", "BACKUP_TELEGRAM_CHAT_ID",
-		"ADMIN_TELEGRAM_IDS", "REMINDERS_ENABLED"} {
+		"ADMIN_TELEGRAM_IDS", "REMINDERS_ENABLED", "ALERTS_ENABLED"} {
 		t.Setenv(k, "")
 	}
 }
@@ -120,18 +120,19 @@ func TestAdminIDsAndRemindersConfig(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadFromEnv: %v", err)
 	}
-	if len(cfg.AdminTelegramIDs) != 0 || !cfg.RemindersEnabled {
-		t.Fatalf("defaults: admins=%v reminders=%v", cfg.AdminTelegramIDs, cfg.RemindersEnabled)
+	if len(cfg.AdminTelegramIDs) != 0 || !cfg.RemindersEnabled || !cfg.AlertsEnabled {
+		t.Fatalf("defaults: admins=%v reminders=%v alerts=%v", cfg.AdminTelegramIDs, cfg.RemindersEnabled, cfg.AlertsEnabled)
 	}
 
 	t.Setenv("ADMIN_TELEGRAM_IDS", " 111, 222 ;333 ")
 	t.Setenv("REMINDERS_ENABLED", "false")
+	t.Setenv("ALERTS_ENABLED", "false")
 	cfg, err = LoadFromEnv()
 	if err != nil {
 		t.Fatalf("LoadFromEnv: %v", err)
 	}
-	if fmt.Sprint(cfg.AdminTelegramIDs) != "[111 222 333]" || cfg.RemindersEnabled {
-		t.Fatalf("got admins=%v reminders=%v", cfg.AdminTelegramIDs, cfg.RemindersEnabled)
+	if fmt.Sprint(cfg.AdminTelegramIDs) != "[111 222 333]" || cfg.RemindersEnabled || cfg.AlertsEnabled {
+		t.Fatalf("got admins=%v reminders=%v alerts=%v", cfg.AdminTelegramIDs, cfg.RemindersEnabled, cfg.AlertsEnabled)
 	}
 
 	for _, bad := range []string{"@admin", "111,abc", "-100123"} {

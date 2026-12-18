@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -75,7 +76,7 @@ func NewServer(
 	mux := s.buildMux()
 	s.httpServer = &http.Server{
 		Addr:              addr,
-		Handler:           withSecurityHeaders(mux),
+		Handler:           withSecurityHeaders(s.withRecover(mux)),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -171,6 +172,35 @@ func (s *Server) buildMux() http.Handler {
 	return mux
 }
 
+// serverError answers 500 and logs the cause at Error level, which also alerts the admins.
+// A request the client gave up on is only a warning.
+func (s *Server) serverError(w http.ResponseWriter, r *http.Request, msg string, err error) {
+	level := slog.LevelError
+	if errors.Is(err, context.Canceled) {
+		level = slog.LevelWarn
+	}
+	s.logger.Log(r.Context(), level, "api request failed", "route", r.Pattern, "error", msg, "err", err)
+	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": msg})
+}
+
+// withRecover turns a handler panic into a 500 and an Error log instead of a bare stderr line.
+func (s *Server) withRecover(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			rec := recover()
+			if rec == nil {
+				return
+			}
+			if rec == http.ErrAbortHandler {
+				panic(rec)
+			}
+			s.logger.Error("panic in http handler", "method", r.Method, "path", r.URL.Path, "recover", rec, "stack", string(debug.Stack()))
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
+		}()
+		next.ServeHTTP(w, r)
+	})
+}
+
 type ctxKey string
 
 const userCtxKey ctxKey = "auth_user"
@@ -199,7 +229,7 @@ func (s *Server) withAuth(next func(http.ResponseWriter, *http.Request, db.User)
 
 		user, err := s.store.UpsertUser(r.Context(), tgUser.ID, tgUser.Username, tgUser.FirstName)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load user"})
+			s.serverError(w, r, "failed to load user", err)
 			return
 		}
 		next(w, r, user)

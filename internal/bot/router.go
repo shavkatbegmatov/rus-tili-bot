@@ -200,7 +200,9 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 	msg := upd.Message
 	user, err := r.store.UpsertUser(ctx, msg.From.ID, msg.From.Username, msg.From.FirstName)
 	if err != nil {
-		r.logger.Error("upsert user failed", "err", err)
+		if ctx.Err() == nil { // not a failure when shutting down
+			r.logger.Error("upsert user failed", "err", err)
+		}
 		return
 	}
 	r.markReachable(ctx, &user)

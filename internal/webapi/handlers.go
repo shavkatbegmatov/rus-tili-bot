@@ -23,6 +23,7 @@ import (
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	mode, err := s.store.JournalMode(r.Context())
 	if err != nil {
+		s.logger.Error("health check failed", "err", err)
 		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"status": "error", "error": err.Error()})
 		return
 	}
@@ -107,7 +108,7 @@ func (s *Server) handleSetLevel(w http.ResponseWriter, r *http.Request, user db.
 		return
 	}
 	if err := s.store.SetUserLevel(r.Context(), user.TelegramID, lvl, false); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to update level"})
+		s.serverError(w, r, "failed to update level", err)
 		return
 	}
 	user.Level = lvl
@@ -191,7 +192,7 @@ func (s *Server) handleCompleteLesson(w http.ResponseWriter, r *http.Request, us
 	}
 	newly, updatedUser, err := s.store.CompleteLesson(r.Context(), user.TelegramID, lesson.ID, lesson.XPReward, time.Now())
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to save lesson"})
+		s.serverError(w, r, "failed to save lesson", err)
 		return
 	}
 	xpAwarded := 0
@@ -214,7 +215,7 @@ func (s *Server) handleSRSDue(w http.ResponseWriter, r *http.Request, user db.Us
 
 	due, err := s.store.GetDueCards(r.Context(), user.TelegramID, now, 20)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load due cards"})
+		s.serverError(w, r, "failed to load due cards", err)
 		return
 	}
 	if len(due) == 0 {
@@ -273,7 +274,7 @@ func (s *Server) handleSRSEnroll(w http.ResponseWriter, r *http.Request, user db
 	now := time.Now()
 	added, err := s.store.EnrollWords(r.Context(), user.TelegramID, s.catalog.VocabIDsForLevel(level), 10, now)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "enroll failed"})
+		s.serverError(w, r, "enroll failed", err)
 		return
 	}
 	if added == 0 {
@@ -311,7 +312,7 @@ func (s *Server) handleSRSReview(w http.ResponseWriter, r *http.Request, user db
 		return
 	}
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load card"})
+		s.serverError(w, r, "failed to load card", err)
 		return
 	}
 
@@ -335,7 +336,7 @@ func (s *Server) handleSRSReview(w http.ResponseWriter, r *http.Request, user db
 		return
 	}
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to save review"})
+		s.serverError(w, r, "failed to save review", err)
 		return
 	}
 	stats, _ := s.store.GetSRSStats(r.Context(), user.TelegramID, now)
@@ -383,7 +384,7 @@ func questionIDs(qs []curriculum.QuizQuestion) []string {
 func (s *Server) handleGetPlacement(w http.ResponseWriter, r *http.Request, user db.User) {
 	qs := s.catalog.PlacementQuestions
 	if err := s.store.SaveWebQuizSession(r.Context(), user.TelegramID, "placement", questionIDs(qs)); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to start quiz"})
+		s.serverError(w, r, "failed to start quiz", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
@@ -406,7 +407,7 @@ func (s *Server) handleGetDailyQuiz(w http.ResponseWriter, r *http.Request, user
 		pool = pool[:5]
 	}
 	if err := s.store.SaveWebQuizSession(r.Context(), user.TelegramID, "daily", questionIDs(pool)); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to start quiz"})
+		s.serverError(w, r, "failed to start quiz", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
@@ -445,7 +446,7 @@ func (s *Server) gradeQuizSubmission(w http.ResponseWriter, r *http.Request, use
 		return
 	}
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load quiz"})
+		s.serverError(w, r, "failed to load quiz", err)
 		return
 	}
 
@@ -501,7 +502,7 @@ func (s *Server) gradeQuizSubmission(w http.ResponseWriter, r *http.Request, use
 
 	updatedUser, err := s.store.RecordQuizAttempt(r.Context(), user.TelegramID, quizType, score, total, xpEarned, now)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to record quiz"})
+		s.serverError(w, r, "failed to record quiz", err)
 		return
 	}
 
@@ -533,7 +534,7 @@ func (s *Server) gradeQuizSubmission(w http.ResponseWriter, r *http.Request, use
 func (s *Server) handleLeaderboard(w http.ResponseWriter, r *http.Request, user db.User) {
 	entries, err := s.store.GetLeaderboard(r.Context(), 20)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load leaderboard"})
+		s.serverError(w, r, "failed to load leaderboard", err)
 		return
 	}
 	if entries == nil {
@@ -550,7 +551,7 @@ func (s *Server) handleGetAIHistory(w http.ResponseWriter, r *http.Request, user
 	mode := normalizeAIMode(r.URL.Query().Get("mode"))
 	msgs, err := s.store.ListAIMessages(r.Context(), user.TelegramID, mode, 16)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to load history"})
+		s.serverError(w, r, "failed to load history", err)
 		return
 	}
 	if msgs == nil {
@@ -565,7 +566,7 @@ func (s *Server) handleGetAIHistory(w http.ResponseWriter, r *http.Request, user
 func (s *Server) handleClearAIHistory(w http.ResponseWriter, r *http.Request, user db.User) {
 	mode := normalizeAIMode(r.URL.Query().Get("mode"))
 	if err := s.store.ClearAIMessages(r.Context(), user.TelegramID, mode); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to clear history"})
+		s.serverError(w, r, "failed to clear history", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -611,7 +612,7 @@ func (s *Server) handleAIChat(w http.ResponseWriter, r *http.Request, user db.Us
 	chargedAt := time.Now()
 	allowed, remaining, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, chargedAt)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "rate limit check failed"})
+		s.serverError(w, r, "rate limit check failed", err)
 		return
 	}
 	if !allowed {
@@ -699,7 +700,7 @@ func (s *Server) handleEvaluatePronunciation(w http.ResponseWriter, r *http.Requ
 	chargedAt := time.Now()
 	allowed, remaining, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, chargedAt)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "rate limit error"})
+		s.serverError(w, r, "rate limit error", err)
 		return
 	}
 	if !allowed {

@@ -10,12 +10,14 @@ import (
 	"time"
 
 	"rus_tili_bot/internal/ai"
+	"rus_tili_bot/internal/alert"
 	"rus_tili_bot/internal/bot"
 	"rus_tili_bot/internal/config"
 	"rus_tili_bot/internal/curriculum"
 	"rus_tili_bot/internal/db"
 	"rus_tili_bot/internal/offsite"
 	"rus_tili_bot/internal/telegram"
+	"rus_tili_bot/internal/version"
 	"rus_tili_bot/internal/webapi"
 )
 
@@ -27,12 +29,20 @@ func main() {
 // could not start or the HTTP server failed. Returning instead of calling os.Exit lets deferred
 // cleanup (closing the database) run on every path.
 func run() int {
-	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	baseLog := slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})
+	logger := slog.New(baseLog)
 
 	cfg, err := config.Load()
 	if err != nil {
 		logger.Error("config load failed", "err", err)
 		return 1
+	}
+	tgClient := telegram.NewClient(cfg.TelegramBotToken)
+	if notifier := newAlertNotifier(cfg, tgClient, baseLog); notifier != nil {
+		// Deferred first, so it runs last: errors logged while shutting down are still sent.
+		defer notifier.Close(5 * time.Second)
+		logger = slog.New(alert.NewHandler(baseLog, notifier))
+		logger.Info("error alerts to admins enabled", "admins", len(cfg.AdminTelegramIDs))
 	}
 	if cfg.WebhookSecretGenerated {
 		logger.Warn("TELEGRAM_WEBHOOK_SECRET is empty: generated a random secret for this process")
@@ -62,7 +72,6 @@ func run() int {
 	ttsCache.SetLocalFallback(piperTTS)
 	logger.Info("tts initialized", "gemini_enabled", geminiClient.IsEnabled(), "piper_enabled", piperTTS.IsEnabled())
 
-	tgClient := telegram.NewClient(cfg.TelegramBotToken)
 	offsiteSinks, err := buildOffsiteSinks(cfg, tgClient, logger)
 	if err != nil {
 		logger.Error("offsite backup config failed", "err", err)
@@ -152,7 +161,7 @@ func run() int {
 				logger.Warn("daily reminders are disabled (REMINDERS_ENABLED=false)")
 			}
 			if len(cfg.AdminTelegramIDs) == 0 {
-				logger.Info("no ADMIN_TELEGRAM_IDS set: /stats is off")
+				logger.Info("no ADMIN_TELEGRAM_IDS set: /stats and error alerts are off")
 			}
 
 			if cfg.TelegramWebhookURL != "" {
@@ -197,6 +206,18 @@ func run() int {
 	}
 	logger.Info("stopped cleanly")
 	return 0
+}
+
+// newAlertNotifier returns the Telegram error alerter, or nil when it is off or has nobody to write to.
+func newAlertNotifier(cfg config.Config, tg *telegram.Client, base slog.Handler) *alert.Notifier {
+	if !cfg.AlertsEnabled || len(cfg.AdminTelegramIDs) == 0 || !tg.IsConfigured() {
+		return nil
+	}
+	send := func(ctx context.Context, chatID int64, text string) error {
+		_, err := tg.SendMessage(ctx, chatID, text, nil)
+		return err
+	}
+	return alert.NewNotifier(cfg.AdminTelegramIDs, send, base, db.TashkentTZ, version.Commit)
 }
 
 // buildOffsiteSinks returns the off-server backup destinations configured in cfg.

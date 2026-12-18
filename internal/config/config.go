@@ -49,6 +49,8 @@ type Config struct {
 	AdminTelegramIDs []int64
 	// RemindersEnabled turns the daily study reminders on (each user can still turn theirs off).
 	RemindersEnabled bool
+	// AlertsEnabled sends serious errors from the logs to the admins in Telegram.
+	AlertsEnabled bool
 
 	// WebhookSecretGenerated is true when TELEGRAM_WEBHOOK_SECRET was empty in webhook mode
 	// and a random per-process secret was created instead.
@@ -93,6 +95,7 @@ func LoadFromEnv() (Config, error) {
 		BackupS3SecretAccessKey: strings.TrimSpace(os.Getenv("BACKUP_S3_SECRET_ACCESS_KEY")),
 
 		RemindersEnabled: getEnvBool("REMINDERS_ENABLED", true),
+		AlertsEnabled:    getEnvBool("ALERTS_ENABLED", true),
 	}
 
 	admins, err := parseAdminIDs(os.Getenv("ADMIN_TELEGRAM_IDS"))
