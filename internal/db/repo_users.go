@@ -23,6 +23,10 @@ type User struct {
 	PlacementDone bool   `json:"placement_done"`
 	// ReminderHour is the Tashkent hour (0-23) of the daily study reminder, or -1 when it is off.
 	ReminderHour int `json:"reminder_hour"`
+	// StreakFreezes is how many streak freezes the user holds; FreezeUsedDate is the last missed
+	// Tashkent day (YYYY-MM-DD) a freeze covered, or "".
+	StreakFreezes  int    `json:"streak_freezes"`
+	FreezeUsedDate string `json:"freeze_used_date"`
 	// BotBlocked is set when Telegram refused to deliver a reminder (the user blocked the bot).
 	BotBlocked bool      `json:"-"`
 	CreatedAt  time.Time `json:"created_at"`
@@ -79,13 +83,14 @@ func (s *Store) GetUser(ctx context.Context, telegramID int64) (User, error) {
 	err := s.sql.QueryRowContext(ctx, `
 		SELECT telegram_id, username, first_name, level, xp, streak_days, longest_streak,
 		       last_active_date, daily_goal_xp, ai_mode, placement_done, reminder_hour, bot_blocked,
-		       created_at, updated_at
+		       streak_freezes, freeze_used_date, created_at, updated_at
 		FROM users
 		WHERE telegram_id = ?
 	`, telegramID).Scan(
 		&u.TelegramID, &u.Username, &u.FirstName, &u.Level, &u.XP,
 		&u.StreakDays, &u.LongestStreak, &u.LastActive, &u.DailyGoalXP,
-		&u.AIMode, &placementInt, &u.ReminderHour, &blockedInt, &u.CreatedAt, &u.UpdatedAt,
+		&u.AIMode, &placementInt, &u.ReminderHour, &blockedInt, &u.StreakFreezes, &u.FreezeUsedDate,
+		&u.CreatedAt, &u.UpdatedAt,
 	)
 	if err != nil {
 		return User{}, err
@@ -138,26 +143,30 @@ func (s *Store) AddXPAndUpdateStreak(ctx context.Context, telegramID int64, xpDe
 }
 
 func addXPInTx(ctx context.Context, tx *sql.Tx, telegramID int64, xpDelta, wordsDelta, quizzesDelta int, now time.Time) error {
-	var streak, longest int
-	var lastActive string
+	var streak, longest, freezes int
+	var lastActive, freezeUsed string
 	err := tx.QueryRowContext(ctx, `
-		SELECT streak_days, longest_streak, last_active_date
+		SELECT streak_days, longest_streak, last_active_date, streak_freezes, freeze_used_date
 		FROM users WHERE telegram_id = ?
-	`, telegramID).Scan(&streak, &longest, &lastActive)
+	`, telegramID).Scan(&streak, &longest, &lastActive, &freezes, &freezeUsed)
 	if err != nil {
 		return fmt.Errorf("select user for xp update: %w", err)
 	}
 
 	today := LocalDateString(now)
-	yesterday := LocalDateString(now.AddDate(0, 0, -1))
 
 	if xpDelta > 0 || wordsDelta > 0 || quizzesDelta > 0 {
-		switch lastActive {
-		case today:
+		switch missed := missedDays(lastActive, now); {
+		case lastActive == today:
 			if streak == 0 {
 				streak = 1
 			}
-		case yesterday:
+		case missed == 0:
+			streak++
+		case missed > 0 && streak > 0 && missed <= freezes:
+			// Freezes cover every missed day: spend one per day and continue the streak.
+			freezes -= missed
+			freezeUsed = LocalDateString(LocalDayStart(now).AddDate(0, 0, -1))
 			streak++
 		default:
 			streak = 1
@@ -174,9 +183,11 @@ func addXPInTx(ctx context.Context, tx *sql.Tx, telegramID int64, xpDelta, words
 		    streak_days = ?,
 		    longest_streak = ?,
 		    last_active_date = ?,
+		    streak_freezes = ?,
+		    freeze_used_date = ?,
 		    updated_at = CURRENT_TIMESTAMP
 		WHERE telegram_id = ?
-	`, xpDelta, streak, longest, lastActive, telegramID); err != nil {
+	`, xpDelta, streak, longest, lastActive, freezes, freezeUsed, telegramID); err != nil {
 		return fmt.Errorf("update user xp/streak: %w", err)
 	}
 
@@ -209,13 +220,14 @@ func (s *Store) GetTodayActivity(ctx context.Context, telegramID int64, now time
 	return act, err
 }
 
-// GetLeaderboard returns top users ordered by XP descending.
-func (s *Store) GetLeaderboard(ctx context.Context, limit int) ([]LeaderboardEntry, error) {
+// GetLeaderboard returns top users ordered by total XP descending; StreakDays is each user's
+// current streak at now.
+func (s *Store) GetLeaderboard(ctx context.Context, limit int, now time.Time) ([]LeaderboardEntry, error) {
 	if limit <= 0 {
 		limit = 10
 	}
 	rows, err := s.sql.QueryContext(ctx, `
-		SELECT telegram_id, username, first_name, level, xp, streak_days
+		SELECT telegram_id, username, first_name, level, xp, streak_days, last_active_date, streak_freezes
 		FROM users
 		ORDER BY xp DESC, streak_days DESC, telegram_id ASC
 		LIMIT ?
@@ -223,20 +235,7 @@ func (s *Store) GetLeaderboard(ctx context.Context, limit int) ([]LeaderboardEnt
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-
-	out := make([]LeaderboardEntry, 0)
-	rank := 1
-	for rows.Next() {
-		var e LeaderboardEntry
-		if err := rows.Scan(&e.TelegramID, &e.Username, &e.FirstName, &e.Level, &e.XP, &e.StreakDays); err != nil {
-			return nil, err
-		}
-		e.Rank = rank
-		rank++
-		out = append(out, e)
-	}
-	return out, rows.Err()
+	return scanLeaderboard(rows, now)
 }
 
 // GetUserRank returns 1-based XP rank for a user.

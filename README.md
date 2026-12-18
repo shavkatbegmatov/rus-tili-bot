@@ -16,7 +16,8 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
 - **🎭 Rol o‘yinlari (`/roleplay`):** 9 ta hayotiy vaziyat (A1: kafe, bozor, taksi; A2: shifokor, kvartira ijarasi, kiyim do‘koni; B1: ish suhbati, bankka shikoyat, patent uchun hujjat). AI suhbatdosh rolini o‘ynaydi, har javobda o‘zbekcha tarjima va xato bo‘lsa tuzatish beradi; 8 ta javobdan keyin yoki istalgan payt baho (X/10), vazifa bajarilishi, xatolar va foydali iboralar bilan tahlil. Hozircha faqat botda.
 - **🎙 Ovozli talaffuz tahlili:** Telegram ovozli xabarlari yoki Mini App mikrofoni orqali talaffuzni 10 ballik tizimda baholash.
 - **🔊 Audio (TTS):** Gemini TTS → arzonroq Gemini TTS modeli → lokal **Piper** (`ru_RU-irina-medium`, bepul va cheksiz) → brauzerning `ru-RU` ovozi. Audio `<DATA_DIR>/tts_cache/` da keshlanadi.
-- **🏆 Streak & Reyting:** Toshkent vaqti (`UTC+5`) bo‘yicha kunlik streak, XP maqsadi va umumiy reyting.
+- **🏆 Streak & Reyting:** Toshkent vaqti (`UTC+5`) bo‘yicha kunlik streak va XP maqsadi. Reyting (`/leaderboard`, Mini App) ikki xil: **haftalik** — dushanbadan yakshanbagacha to‘plangan XP, har dushanba 00:00 da hamma 0 dan boshlaydi, o‘tgan hafta g‘oliblari ham ko‘rsatiladi; **umumiy** — jami XP. Reytingda va profilda streak joriy holati bilan ko‘rsatiladi (uzilgan streak — 0).
+- **🧊 Streak muzlatish (`/streak`, Mini App):** 100 XP evaziga olinadi, bir vaqtda ko‘pi bilan 2 ta. O‘quvchi bir yoki bir necha kun mashq qilmasa, qaytganida har o‘tkazib yuborilgan kun uchun bittadan muzlatish sarflanadi va streak uzilmaydi; muzlatish yetmasa, streak 1 dan boshlanadi va muzlatishlar saqlanib qoladi. XP umumiy hisobdan olinadi, haftalik reyting va kunlik maqsaddagi XP kamaymaydi. Eslatma xabari muzlatish streakni saqlab turganini aytadi.
 - **⏰ Kunlik eslatma:** Kunlik XP maqsadi bajarilmagan kuni bot o‘quvchi tanlagan soatda (standart 20:00) bitta eslatma yuboradi: streak, maqsadgacha qolgan XP va takrorlash kutayotgan so‘zlar soni bilan. Vaqt `/reminder` yoki profil orqali o‘zgartiriladi yoki o‘chiriladi. Bir hafta mashq qilmagan yoki oxirgi bir soatda botdan foydalangan o‘quvchiga eslatma yuborilmaydi, botni bloklaganlar o‘tkazib yuboriladi.
 - **📈 Admin statistikasi (`/stats`):** Faqat `ADMIN_TELEGRAM_IDS` dagi foydalanuvchilarga, shaxsiy chatda. O‘quvchilar, yangi va faollar soni, ertasi kuni / birinchi haftada qaytganlar ulushi, darslar, testlar, AI sarfi va eslatmalar holati. Faqat umumiy sonlar ko‘rsatiladi, hech kimning ismi yoki ID’si chiqmaydi.
 - **🚨 Xatolar haqida xabar:** Prod'da jiddiy xato bo‘lsa (Mini App 500, panic, zaxira yoki eslatma xatosi), bot adminlarga Telegram'da yozadi. Bir xil xato 30 daqiqada bir marta yuboriladi, qolganlari soni keyingi xabarda ko‘rsatiladi.
@@ -30,6 +31,7 @@ O‘zbek tilida so‘zlashuvchi o‘quvchilar uchun rus tilini o‘rgatuvchi **G
 | Kelishik trenajyori | `5 × to‘g‘ri javob`, kuniga 5 ta mashqqacha |
 | So‘z takrorlash (SRS) | 5 XP, har bir so‘z uchun kuniga bir marta |
 | AI suhbat / talaffuz tahlili | 5 / 15 XP, kunlik AI limiti doirasida |
+| Streak muzlatish | −100 XP (sotib olish), umumiy hisobdan |
 | Rol o‘yini | har javob uchun 5 XP; tahlil olinganda yana 20 XP (kamida 3 ta javob bo‘lsa) |
 
 Testlar server bergan savollar bo‘yicha baholanadi va har bir test sessiyasi bir marta topshiriladi.

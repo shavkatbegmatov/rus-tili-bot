@@ -79,18 +79,24 @@ func (s *Server) handleGetMe(w http.ResponseWriter, r *http.Request, user db.Use
 	if aiRem < 0 {
 		aiRem = 0
 	}
+	// The stored streak only changes on the next activity; show the streak as it stands now.
+	freezesAtRisk := user.FreezesAtRisk(now)
+	user.StreakDays = user.CurrentStreak(now)
 
 	writeJSON(w, http.StatusOK, map[string]any{
-		"user":              user,
-		"today":             act,
-		"completed_lessons": completed,
-		"total_lessons":     len(s.catalog.AllLessons),
-		"total_vocab":       len(s.catalog.AllVocab),
-		"srs_stats":         srsStats,
-		"rank":              rank,
-		"ai_enabled":        s.gemini.IsEnabled(),
-		"ai_daily_limit":    s.aiDailyLimit,
-		"ai_remaining":      aiRem,
+		"user":               user,
+		"freezes_at_risk":    freezesAtRisk,
+		"streak_freeze_cost": bot.StreakFreezeCost,
+		"max_streak_freezes": bot.MaxStreakFreezes,
+		"today":              act,
+		"completed_lessons":  completed,
+		"total_lessons":      len(s.catalog.AllLessons),
+		"total_vocab":        len(s.catalog.AllVocab),
+		"srs_stats":          srsStats,
+		"rank":               rank,
+		"ai_enabled":         s.gemini.IsEnabled(),
+		"ai_daily_limit":     s.aiDailyLimit,
+		"ai_remaining":       aiRem,
 	})
 }
 
@@ -531,20 +537,70 @@ func (s *Server) gradeQuizSubmission(w http.ResponseWriter, r *http.Request, use
 	})
 }
 
+// handleLeaderboard returns the all-time leaderboard, or with ?period=week the XP earned in the
+// current Tashkent week (Monday to Sunday).
 func (s *Server) handleLeaderboard(w http.ResponseWriter, r *http.Request, user db.User) {
-	entries, err := s.store.GetLeaderboard(r.Context(), 20)
+	now := time.Now()
+	if r.URL.Query().Get("period") == "week" {
+		start := db.LocalWeekStart(now)
+		next := start.AddDate(0, 0, 7)
+		from, to := db.LocalDateString(start), db.LocalDateString(next)
+		entries, err := s.store.GetWeeklyLeaderboard(r.Context(), from, to, 20, now)
+		if err != nil {
+			s.serverError(w, r, "failed to load weekly leaderboard", err)
+			return
+		}
+		me, err := s.store.GetWeeklyRank(r.Context(), user.TelegramID, from, to)
+		if err != nil {
+			s.serverError(w, r, "failed to load weekly rank", err)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"period":     "week",
+			"entries":    entries,
+			"your_rank":  me.Rank,
+			"your_xp":    me.XP,
+			"week_start": from,
+			"week_end":   db.LocalDateString(next.AddDate(0, 0, -1)),
+		})
+		return
+	}
+
+	entries, err := s.store.GetLeaderboard(r.Context(), 20, now)
 	if err != nil {
 		s.serverError(w, r, "failed to load leaderboard", err)
 		return
 	}
-	if entries == nil {
-		entries = []db.LeaderboardEntry{}
-	}
 	rank, _ := s.store.GetUserRank(r.Context(), user.TelegramID)
 	writeJSON(w, http.StatusOK, map[string]any{
+		"period":    "all",
 		"entries":   entries,
 		"your_rank": rank,
+		"your_xp":   user.XP,
 	})
+}
+
+// handleBuyStreakFreeze spends XP on one streak freeze. The body carries the freeze count the
+// user saw ({"have": n}), so a repeated request buys only once.
+func (s *Server) handleBuyStreakFreeze(w http.ResponseWriter, r *http.Request, user db.User) {
+	var body struct {
+		Have int `json:"have"`
+	}
+	if err := decodeJSON(w, r, &body, 4096); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	updated, err := s.store.BuyStreakFreeze(r.Context(), user.TelegramID, body.Have, bot.StreakFreezeCost, bot.MaxStreakFreezes)
+	if err != nil {
+		if notice := bot.BuyStreakFreezeNoticeUz(err); notice != "" {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": notice})
+			return
+		}
+		s.serverError(w, r, "failed to buy streak freeze", err)
+		return
+	}
+	updated.StreakDays = updated.CurrentStreak(time.Now())
+	writeJSON(w, http.StatusOK, map[string]any{"user": updated})
 }
 
 func (s *Server) handleGetAIHistory(w http.ResponseWriter, r *http.Request, user db.User) {

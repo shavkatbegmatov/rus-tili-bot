@@ -22,7 +22,7 @@ func (r *Router) welcomeText(user db.User) string {
 		telegram.EscapeHTML(user.FirstName),
 		telegram.EscapeHTML(user.Level),
 		user.XP,
-		user.StreakDays,
+		user.CurrentStreak(time.Now()),
 	)
 }
 
@@ -84,7 +84,8 @@ func (r *Router) sendProfile(ctx context.Context, chatID, messageID int64, user 
 			"👤 Ism: <b>%s</b>\n"+
 			"🎓 Daraja: <b>%s</b>  |  🏆 O‘rin: <b>#%d</b>\n"+
 			"⭐ Jami XP: <b>%d</b>\n"+
-			"🔥 Streak: <b>%d kun</b> (rekord: %d kun)\n\n"+
+			"🔥 Streak: <b>%d kun</b> (rekord: %d kun)\n"+
+			"🧊 Streak muzlatish: <b>%d / %d</b>\n\n"+
 			"📅 <b>Bugungi maqsad (%d XP):</b>\n"+
 			"%s <b>%d / %d XP</b>\n\n"+
 			"📚 Tugatilgan darslar: <b>%d / %d</b>\n"+
@@ -95,8 +96,10 @@ func (r *Router) sendProfile(ctx context.Context, chatID, messageID int64, user 
 		telegram.EscapeHTML(user.Level),
 		rank,
 		user.XP,
-		user.StreakDays,
+		user.CurrentStreak(now),
 		user.LongestStreak,
+		user.StreakFreezes,
+		MaxStreakFreezes,
 		goal,
 		bar,
 		act.XPEarned,
@@ -116,46 +119,14 @@ func (r *Router) sendProfile(ctx context.Context, chatID, messageID int64, user 
 				{Text: "🧭 Daraja testi", CallbackData: "menu:placement"},
 				{Text: "⏰ Eslatma", CallbackData: "rem:menu"},
 			},
+			{
+				{Text: "🔥 Streak va muzlatish", CallbackData: "streak:menu"},
+				{Text: "📅 Reyting", CallbackData: "lb:week"},
+			},
 			{{Text: "🏠 Bosh menyu", CallbackData: "menu:home"}},
 		},
 	}
 	r.editOrSend(ctx, chatID, messageID, text, markup)
-}
-
-func (r *Router) sendLeaderboard(ctx context.Context, chatID, messageID int64, user db.User) {
-	entries, err := r.store.GetLeaderboard(ctx, 10)
-	if err != nil {
-		r.editOrSend(ctx, chatID, messageID, "Reytingni yuklashda xatolik yuz berdi.", r.backHomeMarkup())
-		return
-	}
-	rank, _ := r.store.GetUserRank(ctx, user.TelegramID)
-
-	var sb strings.Builder
-	sb.WriteString("🏆 <b>Eng faol o‘quvchilar (Top 10)</b>\n\n")
-	if len(entries) == 0 {
-		sb.WriteString("Hozircha ishtirokchilar yo‘q.")
-	} else {
-		for _, e := range entries {
-			medal := fmt.Sprintf("%d.", e.Rank)
-			switch e.Rank {
-			case 1:
-				medal = "🥇"
-			case 2:
-				medal = "🥈"
-			case 3:
-				medal = "🥉"
-			}
-			you := ""
-			if e.TelegramID == user.TelegramID {
-				you = " (Siz)"
-			}
-			sb.WriteString(fmt.Sprintf("%s <b>%s</b>%s — %d XP · %s · 🔥%d\n",
-				medal, telegram.EscapeHTML(e.FirstName), you, e.XP, telegram.EscapeHTML(e.Level), e.StreakDays))
-		}
-	}
-	sb.WriteString(fmt.Sprintf("\n📍 Sizning o‘rningiz: <b>#%d</b> (%d XP)", rank, user.XP))
-
-	r.editOrSend(ctx, chatID, messageID, sb.String(), r.backHomeMarkup())
 }
 
 func (r *Router) sendHelp(ctx context.Context, chatID, messageID int64) {
@@ -169,6 +140,8 @@ func (r *Router) sendHelp(ctx context.Context, chatID, messageID int64) {
 		"🎭 <b>/roleplay</b> — Rol o‘yinlari: kafe, shifokor, ish suhbati, bank kabi vaziyatlarda AI bilan suhbat, oxirida baho va xatolar tahlili.\n" +
 		"🎙 <b>/pronounce</b> — Ruscha gaplarni ovozli xabar qilib yuboring — AI talaffuzingizni baholab beradi!\n" +
 		"📊 <b>/profile</b> — XP, streak va kunlik maqsad statistikasi.\n" +
+		"🏆 <b>/leaderboard</b> — Haftalik reyting (har dushanba yangilanadi) va umumiy reyting.\n" +
+		"🔥 <b>/streak</b> — Streak va 🧊 muzlatish: XP evaziga olinadi, mashq qilinmagan kunda streakni saqlab qoladi.\n" +
 		"⏰ <b>/reminder</b> — Kunlik eslatma vaqtini tanlash yoki o‘chirish."
 
 	r.editOrSend(ctx, chatID, messageID, text, r.backHomeMarkup())

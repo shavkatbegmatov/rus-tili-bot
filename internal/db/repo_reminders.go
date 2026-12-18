@@ -15,6 +15,7 @@ type ReminderCandidate struct {
 	FirstName   string
 	StreakDays  int
 	LastActive  string
+	Freezes     int
 	DailyGoalXP int
 	XPToday     int
 	DueCards    int
@@ -49,7 +50,7 @@ func (s *Store) ReminderCandidates(ctx context.Context, q ReminderQuery) ([]Remi
 	today := LocalDateString(q.Now)
 	since := q.Now.Add(-q.ActiveWithin)
 	rows, err := s.sql.QueryContext(ctx, `
-		SELECT u.telegram_id, u.first_name, u.streak_days, u.last_active_date,
+		SELECT u.telegram_id, u.first_name, u.streak_days, u.last_active_date, u.streak_freezes,
 		       CASE WHEN u.daily_goal_xp > 0 THEN u.daily_goal_xp ELSE 50 END,
 		       COALESCE(a.xp_earned, 0),
 		       (SELECT COUNT(*) FROM user_srs c WHERE c.telegram_id = u.telegram_id AND c.next_review_at <= ?)
@@ -74,7 +75,7 @@ func (s *Store) ReminderCandidates(ctx context.Context, q ReminderQuery) ([]Remi
 	var out []ReminderCandidate
 	for rows.Next() {
 		var c ReminderCandidate
-		if err := rows.Scan(&c.TelegramID, &c.FirstName, &c.StreakDays, &c.LastActive,
+		if err := rows.Scan(&c.TelegramID, &c.FirstName, &c.StreakDays, &c.LastActive, &c.Freezes,
 			&c.DailyGoalXP, &c.XPToday, &c.DueCards); err != nil {
 			return nil, err
 		}

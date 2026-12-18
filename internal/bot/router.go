@@ -150,7 +150,8 @@ func (r *Router) SetupCommands(ctx context.Context) {
 		{Command: "roleplay", Description: "Rol o‘yinlari: hayotiy vaziyatlarda AI bilan suhbat"},
 		{Command: "pronounce", Description: "Ovozli talaffuz mashqi"},
 		{Command: "profile", Description: "Natijalar, XP va streak"},
-		{Command: "leaderboard", Description: "Eng faol o‘quvchilar reytingi"},
+		{Command: "leaderboard", Description: "Haftalik va umumiy reyting"},
+		{Command: "streak", Description: "Streak va muzlatish"},
 		{Command: "reminder", Description: "Kunlik eslatma vaqti"},
 		{Command: "help", Description: "Yordam va qo‘llanma"},
 	}
@@ -252,7 +253,9 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 		case "/profile":
 			r.sendProfile(ctx, msg.Chat.ID, 0, user)
 		case "/leaderboard":
-			r.sendLeaderboard(ctx, msg.Chat.ID, 0, user)
+			r.sendLeaderboard(ctx, msg.Chat.ID, 0, user, "week")
+		case "/streak":
+			r.sendStreak(ctx, msg.Chat.ID, 0, user)
 		case "/help":
 			r.sendHelp(ctx, msg.Chat.ID, 0)
 		case "/reminder":
@@ -339,7 +342,7 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 		case "profile":
 			r.sendProfile(ctx, chatID, messageID, user)
 		case "leaderboard":
-			r.sendLeaderboard(ctx, chatID, messageID, user)
+			r.sendLeaderboard(ctx, chatID, messageID, user, "week")
 		case "help":
 			r.sendHelp(ctx, chatID, messageID)
 		}
@@ -370,6 +373,17 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 
 	case "rem":
 		r.handleReminderCallback(ctx, cb, chatID, messageID, user, parts)
+
+	case "lb":
+		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "")
+		period := "week"
+		if len(parts) >= 2 {
+			period = parts[1]
+		}
+		r.sendLeaderboard(ctx, chatID, messageID, user, period)
+
+	case "streak":
+		r.handleStreakCallback(ctx, cb, chatID, messageID, user, parts)
 
 	case "admin":
 		r.handleAdminCallback(ctx, cb, chatID, messageID, user, parts)

@@ -27,7 +27,8 @@
     drillIndex: 0,
     recording: false,
     recorderState: null,
-    pronEval: ""
+    pronEval: "",
+    lbPeriod: "week" // week | all
   };
 
   function haptic(kind = "light") {
@@ -149,17 +150,15 @@
     const goal = user.daily_goal_xp || 50;
     const pct = Math.min(100, Math.round(((todayStats.xp_earned || 0) / goal) * 100));
 
-    let lbHtml = "";
-    try {
-      const lb = await api("/api/v1/leaderboard");
-      const top = (lb.entries || []).slice(0, 5);
-      lbHtml = top.map((e) => `
-        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
-          <span><b>#${e.rank}</b> ${esc(e.first_name)} <span class="badge">${esc(e.level)}</span></span>
-          <span>⭐ ${e.xp} · 🔥 ${e.streak_days}</span>
-        </div>
-      `).join("");
-    } catch (_) {}
+    const freezes = user.streak_freezes || 0;
+    const maxFreezes = state.me.max_streak_freezes || 2;
+    const freezeCost = state.me.streak_freeze_cost || 100;
+    let streakNote = "";
+    if (state.me.freezes_at_risk > 0) {
+      streakNote = `🧊 Muzlatish streakni saqlab turibdi: bugun mashq qilsangiz, ${state.me.freezes_at_risk} ta muzlatish sarflanadi va streak davom etadi.`;
+    } else if (user.streak_days === 0) {
+      streakNote = "🌱 Bugun bitta mashq qiling — yangi streak boshlanadi.";
+    }
 
     el.innerHTML = `
       <div class="card">
@@ -197,13 +196,52 @@
       </div>
 
       <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 class="card-title" style="margin:0">🔥 Streak: ${user.streak_days} kun</h3>
+          <span class="badge">🧊 ${freezes} / ${maxFreezes}</span>
+        </div>
+        <div class="muted" style="margin-top:6px">Rekord: ${user.longest_streak} kun. 🧊 Muzlatish mashq qilinmagan kunda streakni saqlab qoladi (har kunga bittadan).</div>
+        ${streakNote ? `<div style="margin-top:8px">${esc(streakNote)}</div>` : ""}
+        ${freezes < maxFreezes ? `<button class="btn btn-sm" id="buyFreeze" style="margin-top:10px">🧊 Muzlatish olish (${freezeCost} XP)</button>` : ""}
+      </div>
+
+      <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <h3 class="card-title" style="margin:0">🏆 Reyting (Top 5)</h3>
+          <h3 class="card-title" style="margin:0">🏆 Reyting</h3>
           <span class="muted">AI limit: ${ai_enabled ? ai_remaining : "o‘chiq"}</span>
         </div>
-        ${lbHtml || '<div class="muted">Ma’lumot yo‘q</div>'}
+        <div class="seg-tabs">
+          <button class="seg-btn ${state.lbPeriod === "week" ? "active" : ""}" data-lb="week">📅 Bu hafta</button>
+          <button class="seg-btn ${state.lbPeriod === "all" ? "active" : ""}" data-lb="all">🏆 Umumiy</button>
+        </div>
+        <div id="lbBox"><div class="muted">Yuklanmoqda...</div></div>
       </div>
     `;
+
+    renderLeaderboard(el.querySelector("#lbBox"));
+    el.querySelectorAll("[data-lb]").forEach((b) => {
+      b.onclick = () => {
+        state.lbPeriod = b.dataset.lb;
+        el.querySelectorAll("[data-lb]").forEach((x) => x.classList.toggle("active", x === b));
+        renderLeaderboard(el.querySelector("#lbBox"));
+      };
+    });
+    const buyBtn = el.querySelector("#buyFreeze");
+    if (buyBtn) {
+      buyBtn.onclick = async () => {
+        buyBtn.disabled = true;
+        try {
+          await api("/api/v1/streak/freeze", { method: "POST", json: { have: freezes } });
+          haptic("medium");
+          showToast("🧊 Muzlatish olindi!");
+          await loadMe();
+          renderHome();
+        } catch (err) {
+          showToast(err.message);
+          buyBtn.disabled = false;
+        }
+      };
+    }
 
     el.querySelector("#qaLessons").onclick = () => switchTab("lessons");
     el.querySelector("#qaSRS").onclick = () => switchTab("srs");
@@ -226,6 +264,35 @@
         showToast(`Daraja ${lvl} ga o‘zgartirildi`);
       };
     });
+  }
+
+  async function renderLeaderboard(box) {
+    const period = state.lbPeriod;
+    try {
+      const lb = await api(`/api/v1/leaderboard?period=${period}`);
+      if (period !== state.lbPeriod || !box.isConnected) return;
+      const top = (lb.entries || []).slice(0, 5);
+      const rows = top.map((e) => `
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+          <span><b>#${e.rank}</b> ${esc(e.first_name)} <span class="badge">${esc(e.level)}</span></span>
+          <span>⭐ ${e.xp} · 🔥 ${e.streak_days}</span>
+        </div>
+      `).join("");
+      let foot;
+      if (period === "week") {
+        const head = `<div class="muted" style="margin-bottom:4px">Har dushanba hamma 0 XP dan boshlaydi.</div>`;
+        foot = lb.your_rank > 0
+          ? `Siz: <b>#${lb.your_rank}</b> · bu hafta <b>${lb.your_xp} XP</b>`
+          : "Bu hafta hali XP to‘plamadingiz — bitta mashq qiling!";
+        box.innerHTML = head + (rows || '<div class="muted">Bu hafta hali hech kim XP to‘plamadi.</div>') +
+          `<div style="margin-top:8px">${foot}</div>`;
+      } else {
+        foot = `Siz: <b>#${lb.your_rank}</b> · jami <b>${lb.your_xp} XP</b>`;
+        box.innerHTML = (rows || '<div class="muted">Ma’lumot yo‘q</div>') + `<div style="margin-top:8px">${foot}</div>`;
+      }
+    } catch (_) {
+      if (box.isConnected) box.innerHTML = '<div class="muted">Reytingni yuklab bo‘lmadi</div>';
+    }
   }
 
   // ---- LESSONS TAB ----

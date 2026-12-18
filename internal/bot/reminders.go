@@ -153,6 +153,9 @@ func (r *Router) reminderMessage(c db.ReminderCandidate, now time.Time) (string,
 	case c.LastActive == yesterday && c.StreakDays > 0:
 		fmt.Fprintf(&sb, "🔥 Streak: <b>%d kun</b>. Bugun bitta mashq qilsangiz, <b>%d kun</b> bo‘ladi!\n",
 			c.StreakDays, c.StreakDays+1)
+	case db.CurrentStreak(c.StreakDays, c.LastActive, c.Freezes, now) > 0:
+		fmt.Fprintf(&sb, "🧊 Muzlatish <b>%d kunlik</b> streakingizni saqlab turibdi. Bugun mashq qilsangiz, streak davom etadi!\n",
+			c.StreakDays)
 	default:
 		sb.WriteString("🌱 Bugun 5 daqiqa ajrating — yangi streak bitta mashqdan boshlanadi.\n")
 	}

@@ -146,6 +146,7 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("POST /api/v1/quiz/daily/submit", s.withAuth(s.handleSubmitDailyQuiz))
 
 	mux.Handle("GET /api/v1/leaderboard", s.withAuth(s.handleLeaderboard))
+	mux.Handle("POST /api/v1/streak/freeze", s.withAuth(s.handleBuyStreakFreeze))
 	mux.Handle("GET /api/v1/ai/history", s.withAuth(s.handleGetAIHistory))
 	mux.Handle("POST /api/v1/ai/chat", s.withAuth(s.handleAIChat))
 	mux.Handle("DELETE /api/v1/ai/history", s.withAuth(s.handleClearAIHistory))
