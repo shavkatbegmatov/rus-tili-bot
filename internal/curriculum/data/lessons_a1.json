@@ -573,5 +573,610 @@
         "uz": "Uchrashuv soat to‘qqizda boshlanadi."
       }
     ]
+  },
+  {
+    "id": "a1_07",
+    "level": "A1",
+    "order": 7,
+    "title_uz": "«Menda ... bor»: «У меня есть» va «нет»",
+    "title_ru": "У меня есть… / У меня нет…",
+    "summary_uz": "Egalikni bildirish: «У меня есть брат» (Mening akam bor) va inkor: «У меня нет машины» (Mening mashinam yo‘q).",
+    "xp_reward": 25,
+    "grammar_sections": [
+      {
+        "heading": "1. «У кого есть?» — egalik qurilishi",
+        "explanation_uz": "O‘zbekchadagi «menda ... bor» rus tilida «у + kim + есть + nima» bilan aytiladi. Olmosh shakli o‘zgaradi: я → у меня, ты → у тебя, он → у него, она → у неё, мы → у нас, вы → у вас, они → у них. Narsaning o‘zi esa o‘zgarmaydi.",
+        "examples": [
+          {
+            "ru": "У меня есть брат и сестра.",
+            "stress": "У меня́ есть брат и сестра́.",
+            "phonetic": "u menya yest'",
+            "uz": "Mening akam va singlim bor."
+          },
+          {
+            "ru": "У тебя есть ручка?",
+            "stress": "У тебя́ есть ру́чка?",
+            "phonetic": "savol ohangi: РУЧКА↑",
+            "uz": "Senda ruchka bormi?"
+          },
+          {
+            "ru": "У нас есть новая квартира.",
+            "stress": "У нас есть но́вая кварти́ра.",
+            "phonetic": "мы → у нас",
+            "uz": "Bizning yangi kvartiramiz bor."
+          }
+        ]
+      },
+      {
+        "heading": "2. «Нет» — yo‘q (inkor)",
+        "explanation_uz": "«Yo‘q» deyish uchun «есть» o‘rniga «нет» qo‘yiladi, narsa esa Qaratqich kelishigiga (Родительный падеж) o‘tadi. Hozircha eng ko‘p uchraydigan shakllarni yodlab olish kifoya: машина → нет машины, время → нет времени, брат → нет брата, хлеб → нет хлеба.",
+        "examples": [
+          {
+            "ru": "У меня нет машины.",
+            "stress": "У меня́ нет маши́ны.",
+            "phonetic": "машина → машины",
+            "uz": "Mening mashinam yo‘q."
+          },
+          {
+            "ru": "Извините, у меня нет времени.",
+            "stress": "Извини́те, у меня́ нет вре́мени.",
+            "phonetic": "время → времени",
+            "uz": "Kechirasiz, vaqtim yo‘q."
+          },
+          {
+            "ru": "У него нет брата.",
+            "stress": "У него́ нет бра́та.",
+            "phonetic": "u nevo («г» → «в»)",
+            "uz": "Uning akasi yo‘q."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Азиз",
+        "ru": "Лола, у тебя есть словарь?",
+        "uz": "Lola, senda lug‘at bormi?"
+      },
+      {
+        "speaker": "Лола",
+        "ru": "Да, есть. Вот, пожалуйста.",
+        "uz": "Ha, bor. Mana, marhamat."
+      },
+      {
+        "speaker": "Азиз",
+        "ru": "Спасибо! А ручка у тебя есть?",
+        "uz": "Rahmat! Ruchkang ham bormi?"
+      },
+      {
+        "speaker": "Лола",
+        "ru": "Нет, ручки у меня нет, но есть карандаш.",
+        "uz": "Yo‘q, ruchkam yo‘q, lekin qalamim bor."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "У меня есть старший брат",
+        "stress": "У меня́ есть ста́рший брат",
+        "uz": "Mening akam bor"
+      },
+      {
+        "ru": "У вас есть свободное время?",
+        "stress": "У вас есть свобо́дное вре́мя?",
+        "uz": "Bo‘sh vaqtingiz bormi?"
+      },
+      {
+        "ru": "У нас нет хлеба и молока",
+        "stress": "У нас нет хле́ба и молока́",
+        "uz": "Bizda non ham, sut ham yo‘q"
+      }
+    ]
+  },
+  {
+    "id": "a1_08",
+    "level": "A1",
+    "order": 8,
+    "title_uz": "Sifatlar va ranglar: какой? какая? какое? какие?",
+    "title_ru": "Прилагательные и цвета",
+    "summary_uz": "Sifat otning jinsi va soniga moslashadi: новый дом, новая машина, новое окно, новые книги. Asosiy ranglar va «Какого цвета…?» savoli.",
+    "xp_reward": 25,
+    "grammar_sections": [
+      {
+        "heading": "1. Sifat otga moslashadi",
+        "explanation_uz": "Sifat «qanday?» savoliga javob beradi va otning jinsi hamda soniga moslashadi. Erkak jinsi — какой? (-ый/-ий/-ой: новый, синий, большой), ayol jinsi — какая? (-ая/-яя: новая, синяя), o‘rta jins — какое? (-ое/-ее: новое, синее), ko‘plik — какие? (-ые/-ие: новые, синие).",
+        "examples": [
+          {
+            "ru": "Это новый дом.",
+            "stress": "Э́то но́вый дом.",
+            "phonetic": "-ый (м)",
+            "uz": "Bu yangi uy."
+          },
+          {
+            "ru": "Это новая машина.",
+            "stress": "Э́то но́вая маши́на.",
+            "phonetic": "-ая (ж)",
+            "uz": "Bu yangi mashina."
+          },
+          {
+            "ru": "Это новое окно.",
+            "stress": "Э́то но́вое окно́.",
+            "phonetic": "-ое (ср)",
+            "uz": "Bu yangi deraza."
+          },
+          {
+            "ru": "Это новые книги.",
+            "stress": "Э́то но́вые кни́ги.",
+            "phonetic": "-ые (мн)",
+            "uz": "Bular yangi kitoblar."
+          }
+        ]
+      },
+      {
+        "heading": "2. Ranglar (Цвета)",
+        "explanation_uz": "Ranglar ham sifat, shuning uchun ular ham otga moslashadi: красный (qizil), синий (ko‘k), белый (oq), чёрный (qora), зелёный (yashil), жёлтый (sariq). «Синий» yumshoq turda o‘zgaradi: синий дом, синяя сумка, синее небо, синие глаза. Rangni so‘rash: «Какого цвета…?» (Qanday rangda…?).",
+        "examples": [
+          {
+            "ru": "У неё красная сумка.",
+            "stress": "У неё кра́сная су́мка.",
+            "phonetic": "-ая (ж)",
+            "uz": "Uning qizil sumkasi bor."
+          },
+          {
+            "ru": "Небо сегодня синее.",
+            "stress": "Не́бо сего́дня си́нее.",
+            "phonetic": "-ее (ср)",
+            "uz": "Bugun osmon ko‘m-ko‘k."
+          },
+          {
+            "ru": "Какого цвета твоя машина? — Белая.",
+            "stress": "Како́го цве́та твоя́ маши́на? — Бе́лая.",
+            "phonetic": "kakova tsveta",
+            "uz": "Mashinang qanday rangda? — Oq."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Продавец",
+        "ru": "Вот новые сумки. Какая вам нравится?",
+        "uz": "Mana yangi sumkalar. Sizga qaysi biri yoqadi?"
+      },
+      {
+        "speaker": "Нигора",
+        "ru": "Красная очень красивая. А чёрная есть?",
+        "uz": "Qizili juda chiroyli. Qorasi ham bormi?"
+      },
+      {
+        "speaker": "Продавец",
+        "ru": "Да, вот чёрная. Она большая и удобная.",
+        "uz": "Ha, mana qorasi. U katta va qulay."
+      },
+      {
+        "speaker": "Нигора",
+        "ru": "Отлично! Сколько она стоит?",
+        "uz": "Ajoyib! U qancha turadi?"
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "У меня зелёный чай и белый хлеб",
+        "stress": "У меня́ зелёный чай и бе́лый хлеб",
+        "uz": "Menda ko‘k choy va oq non bor"
+      },
+      {
+        "ru": "Это очень красивая улица",
+        "stress": "Э́то о́чень краси́вая у́лица",
+        "uz": "Bu juda chiroyli ko‘cha"
+      },
+      {
+        "ru": "Мой любимый цвет — синий",
+        "stress": "Мой люби́мый цвет — си́ний",
+        "uz": "Mening sevimli rangim — ko‘k"
+      }
+    ]
+  },
+  {
+    "id": "a1_09",
+    "level": "A1",
+    "order": 9,
+    "title_uz": "Savol so‘zlari: кто? что? где? когда? почему?",
+    "title_ru": "Вопросительные слова",
+    "summary_uz": "Savol berishni o‘rganamiz: кто, что, где, куда, когда, как, почему, сколько. «Ha/yo‘q» savoli esa so‘z tartibini o‘zgartirmasdan, faqat ohang bilan beriladi.",
+    "xp_reward": 25,
+    "grammar_sections": [
+      {
+        "heading": "1. Asosiy savol so‘zlari",
+        "explanation_uz": "кто? — kim?, что? — nima?, где? — qayerda?, куда? — qayerga?, когда? — qachon?, как? — qanday?, почему? — nega?, сколько? — qancha/nechta? Savol so‘zi odatda gap boshida turadi: «Где ты живёшь?». «Что» so‘zi «што» deb talaffuz qilinadi.",
+        "examples": [
+          {
+            "ru": "Кто это? — Это мой друг Тимур.",
+            "stress": "Кто э́то? — Э́то мой друг Тиму́р.",
+            "phonetic": "kto eta",
+            "uz": "Bu kim? — Bu mening do‘stim Temur."
+          },
+          {
+            "ru": "Где ты живёшь?",
+            "stress": "Где ты живёшь?",
+            "phonetic": "gde ti jivyosh",
+            "uz": "Qayerda yashaysan?"
+          },
+          {
+            "ru": "Почему ты не пьёшь чай?",
+            "stress": "Почему́ ты не пьёшь чай?",
+            "phonetic": "pachemu",
+            "uz": "Nega choy ichmayapsan?"
+          },
+          {
+            "ru": "Сколько стоит этот телефон?",
+            "stress": "Ско́лько сто́ит э́тот телефо́н?",
+            "phonetic": "skol'ka stoit",
+            "uz": "Bu telefon qancha turadi?"
+          }
+        ]
+      },
+      {
+        "heading": "2. Ohang bilan savol (Ha / Yo‘q)",
+        "explanation_uz": "«Ha/yo‘q» savolida so‘z tartibi o‘zgarmaydi, faqat ohang o‘zgaradi: so‘ralayotgan so‘zda ovoz ko‘tariladi. «Ты студент.» (Sen talabasan.) → «Ты студент?» (Sen talabamisan?). O‘zbekchadagi «-mi» qo‘shimchasining vazifasini ohang bajaradi.",
+        "examples": [
+          {
+            "ru": "Вы говорите по-русски?",
+            "stress": "Вы говори́те по-ру́сски?",
+            "phonetic": "ohang: ПО-РУССКИ↑",
+            "uz": "Siz ruscha gapirasizmi?"
+          },
+          {
+            "ru": "Это ваш паспорт?",
+            "stress": "Э́то ваш па́спорт?",
+            "phonetic": "ohang: ПАСПОРТ↑",
+            "uz": "Bu sizning pasportingizmi?"
+          },
+          {
+            "ru": "Магазин уже открыт?",
+            "stress": "Магази́н уже́ откры́т?",
+            "phonetic": "ohang: ОТКРЫТ↑",
+            "uz": "Do‘kon ochilganmi?"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Алишер",
+        "ru": "Извините, где здесь метро?",
+        "uz": "Kechirasiz, bu yerda metro qayerda?"
+      },
+      {
+        "speaker": "Женщина",
+        "ru": "Метро? Вон там, рядом с банком.",
+        "uz": "Metromi? Ana u yerda, bank yonida."
+      },
+      {
+        "speaker": "Алишер",
+        "ru": "Спасибо! А когда закрывается метро?",
+        "uz": "Rahmat! Metro qachon yopiladi?"
+      },
+      {
+        "speaker": "Женщина",
+        "ru": "В полночь. Не опаздывайте!",
+        "uz": "Yarim tunda. Kechikmang!"
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Как вас зовут?",
+        "stress": "Как вас зову́т?",
+        "uz": "Ismingiz nima?"
+      },
+      {
+        "ru": "Когда начинается урок?",
+        "stress": "Когда́ начина́ется уро́к?",
+        "uz": "Dars qachon boshlanadi?"
+      },
+      {
+        "ru": "Куда ты идёшь после работы?",
+        "stress": "Куда́ ты идёшь по́сле рабо́ты?",
+        "uz": "Ishdan keyin qayerga borasan?"
+      }
+    ]
+  },
+  {
+    "id": "a1_10",
+    "level": "A1",
+    "order": 10,
+    "title_uz": "Xohlash va qila olish: хотеть, мочь, нужно, можно, нельзя",
+    "title_ru": "Хотеть, мочь, нужно, можно, нельзя",
+    "summary_uz": "Xohish, imkoniyat, zarurat va ruxsatni ifodalash: «Я хочу пить», «Я могу помочь», «Мне нужно идти», «Здесь нельзя курить».",
+    "xp_reward": 25,
+    "grammar_sections": [
+      {
+        "heading": "1. «Хотеть» va «мочь» tuslanishi",
+        "explanation_uz": "Bu ikki fe’l qoidaga bo‘ysunmay tuslanadi, ularni yodlash kerak. хотеть (xohlamoq): я хочу, ты хочешь, он хочет, мы хотим, вы хотите, они хотят. мочь (qila olmoq): я могу, ты можешь, он может, мы можем, вы можете, они могут. Ulardan keyin fe’l noaniq shaklda (infinitiv) keladi: «Я хочу спать».",
+        "examples": [
+          {
+            "ru": "Я хочу пить.",
+            "stress": "Я хочу́ пить.",
+            "phonetic": "xachu",
+            "uz": "Ichgim kelyapti."
+          },
+          {
+            "ru": "Мы хотим пойти в парк.",
+            "stress": "Мы хоти́м пойти́ в парк.",
+            "phonetic": "xatim",
+            "uz": "Biz bog‘ga bormoqchimiz."
+          },
+          {
+            "ru": "Вы можете мне помочь?",
+            "stress": "Вы мо́жете мне помо́чь?",
+            "phonetic": "mojete",
+            "uz": "Menga yordam bera olasizmi?"
+          }
+        ]
+      },
+      {
+        "heading": "2. «Нужно», «можно», «нельзя»",
+        "explanation_uz": "Bu so‘zlar shaxsga qarab o‘zgarmaydi. Kim uchunligini Jo‘nalish kelishigidagi olmosh bildiradi: мне (menga), тебе (senga), ему (unga), ей (unga, ayol), нам (bizga), вам (sizga). нужно — kerak, можно — mumkin, нельзя — mumkin emas. «Можно?» yolg‘iz o‘zi ham ruxsat so‘rash uchun ishlatiladi.",
+        "examples": [
+          {
+            "ru": "Мне нужно купить хлеб.",
+            "stress": "Мне ну́жно купи́ть хлеб.",
+            "phonetic": "mne nujna",
+            "uz": "Men non sotib olishim kerak."
+          },
+          {
+            "ru": "Можно открыть окно?",
+            "stress": "Мо́жно откры́ть окно́?",
+            "phonetic": "mojna",
+            "uz": "Derazani ochsam bo‘ladimi?"
+          },
+          {
+            "ru": "Здесь нельзя курить.",
+            "stress": "Здесь нельзя́ кури́ть.",
+            "phonetic": "nel'zya",
+            "uz": "Bu yerda chekish mumkin emas."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Бахтиёр",
+        "ru": "Можно войти?",
+        "uz": "Kirsam bo‘ladimi?"
+      },
+      {
+        "speaker": "Учитель",
+        "ru": "Да, конечно. Почему ты опоздал?",
+        "uz": "Ha, albatta. Nega kechikding?"
+      },
+      {
+        "speaker": "Бахтиёр",
+        "ru": "Извините, я не мог найти ключ.",
+        "uz": "Kechirasiz, kalitni topa olmadim."
+      },
+      {
+        "speaker": "Учитель",
+        "ru": "Хорошо. Садись, нам нужно начинать урок.",
+        "uz": "Yaxshi. O‘tir, darsni boshlashimiz kerak."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Я хочу выучить русский язык",
+        "stress": "Я хочу́ вы́учить ру́сский язы́к",
+        "uz": "Men rus tilini o‘rganib olmoqchiman"
+      },
+      {
+        "ru": "Ты можешь позвонить мне вечером?",
+        "stress": "Ты мо́жешь позвони́ть мне ве́чером?",
+        "uz": "Kechqurun menga qo‘ng‘iroq qila olasanmi?"
+      },
+      {
+        "ru": "Нам нужно идти домой",
+        "stress": "Нам ну́жно идти́ домо́й",
+        "uz": "Biz uyga ketishimiz kerak"
+      }
+    ]
+  },
+  {
+    "id": "a1_11",
+    "level": "A1",
+    "order": 11,
+    "title_uz": "Kun tartibi: -ся fe’llari va hafta kunlari",
+    "title_ru": "Мой день: возвратные глаголы и дни недели",
+    "summary_uz": "Kundalik ishlarni aytish: «Я просыпаюсь в семь», «Я занимаюсь спортом». Hafta kunlari va «в понедельник» shakli.",
+    "xp_reward": 25,
+    "grammar_sections": [
+      {
+        "heading": "1. -ся bilan tugaydigan fe’llar",
+        "explanation_uz": "«-ся» ko‘pincha harakat o‘zingizga qaratilganini bildiradi (o‘zbekchadagi «-in/-n»: yuvinmoq, kiyinmoq). Fe’l odatdagidek tuslanadi, oxiriga undoshdan keyin «-ся», unlidan keyin «-сь» qo‘shiladi: я просыпаюсь, ты просыпаешься, он просыпается, мы просыпаемся, вы просыпаетесь, они просыпаются. «-тся / -ться» «ца» deb o‘qiladi.",
+        "examples": [
+          {
+            "ru": "Я просыпаюсь в семь часов.",
+            "stress": "Я просыпа́юсь в семь часо́в.",
+            "phonetic": "prasipayus'",
+            "uz": "Men soat yettida uyg‘onaman."
+          },
+          {
+            "ru": "Он умывается и одевается.",
+            "stress": "Он умыва́ется и одева́ется.",
+            "phonetic": "-ется → «-етца»",
+            "uz": "U yuvinadi va kiyinadi."
+          },
+          {
+            "ru": "Мы занимаемся спортом.",
+            "stress": "Мы занима́емся спо́ртом.",
+            "phonetic": "zanimayemsya",
+            "uz": "Biz sport bilan shug‘ullanamiz."
+          }
+        ]
+      },
+      {
+        "heading": "2. Hafta kunlari (Дни недели)",
+        "explanation_uz": "понедельник — dushanba, вторник — seshanba, среда — chorshanba, четверг — payshanba, пятница — juma, суббота — shanba, воскресенье — yakshanba. «Qaysi kuni?» savoliga «в» + kun bilan javob beriladi: в понедельник, во вторник, в среду, в пятницу, в субботу. «-а» bilan tugaydigan kunlar «-у» oladi.",
+        "examples": [
+          {
+            "ru": "В понедельник я работаю.",
+            "stress": "В понеде́льник я рабо́таю.",
+            "phonetic": "f panedel'nik",
+            "uz": "Dushanba kuni ishlayman."
+          },
+          {
+            "ru": "Во вторник у нас урок русского языка.",
+            "stress": "Во вто́рник у нас уро́к ру́сского языка́.",
+            "phonetic": "va ftornik",
+            "uz": "Seshanba kuni bizda rus tili darsi bor."
+          },
+          {
+            "ru": "В субботу мы отдыхаем.",
+            "stress": "В суббо́ту мы отдыха́ем.",
+            "phonetic": "суббота → в субботу",
+            "uz": "Shanba kuni dam olamiz."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Санжар",
+        "ru": "Во сколько ты обычно встаёшь?",
+        "uz": "Odatda soat nechada turasan?"
+      },
+      {
+        "speaker": "Дильноза",
+        "ru": "В будни в шесть тридцать, а в воскресенье поздно.",
+        "uz": "Ish kunlari olti yarimda, yakshanba esa kech."
+      },
+      {
+        "speaker": "Санжар",
+        "ru": "А что ты делаешь утром?",
+        "uz": "Ertalab nima qilasan?"
+      },
+      {
+        "speaker": "Дильноза",
+        "ru": "Умываюсь, завтракаю и иду на работу.",
+        "uz": "Yuvinaman, nonushta qilaman va ishga boraman."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Я ложусь спать в одиннадцать",
+        "stress": "Я ложу́сь спать в оди́ннадцать",
+        "uz": "Men soat o‘n birda uxlagani yotaman"
+      },
+      {
+        "ru": "В пятницу я встречаюсь с друзьями",
+        "stress": "В пя́тницу я встреча́юсь с друзья́ми",
+        "uz": "Juma kuni do‘stlarim bilan uchrashaman"
+      },
+      {
+        "ru": "Как ты себя чувствуешь сегодня?",
+        "stress": "Как ты себя́ чу́вствуешь сего́дня?",
+        "uz": "Bugun o‘zingni qanday his qilyapsan?"
+      }
+    ]
+  },
+  {
+    "id": "a1_12",
+    "level": "A1",
+    "order": 12,
+    "title_uz": "Bozor va do‘konda: «Сколько стоит?»",
+    "title_ru": "На рынке и в магазине",
+    "summary_uz": "Narx so‘rash, xarid qilish va savdolashish: «Сколько стоит?», «Дайте, пожалуйста…», «Можно дешевле?». Pul miqdori: рубль / рубля / рублей va сум.",
+    "xp_reward": 25,
+    "grammar_sections": [
+      {
+        "heading": "1. Narx so‘rash va xarid qilish",
+        "explanation_uz": "Narxni so‘rash: «Сколько стоит …?» (bitta narsa) yoki «Сколько стоят …?» (bir nechta narsa). Biror narsa so‘rash uchun «Дайте, пожалуйста…» (Iltimos, bering…) deyiladi. Og‘irlik: килограмм (kilo), полкило (yarim kilo).",
+        "examples": [
+          {
+            "ru": "Сколько стоит килограмм яблок?",
+            "stress": "Ско́лько сто́ит килогра́мм я́блок?",
+            "phonetic": "skol'ka stoit",
+            "uz": "Bir kilo olma qancha turadi?"
+          },
+          {
+            "ru": "Дайте, пожалуйста, два килограмма помидоров.",
+            "stress": "Да́йте, пожа́луйста, два килогра́мма помидо́ров.",
+            "phonetic": "dayte, pajalusta",
+            "uz": "Iltimos, ikki kilo pomidor bering."
+          },
+          {
+            "ru": "Можно дешевле?",
+            "stress": "Мо́жно деше́вле?",
+            "phonetic": "mojna deshevle",
+            "uz": "Arzonroq bo‘ladimi?"
+          }
+        ]
+      },
+      {
+        "heading": "2. Pul va son: рубль / рубля / рублей",
+        "explanation_uz": "Sondan keyin ot shakli o‘zgaradi (bu qoidani «час / часа / часов» dan bilasiz): 1 — рубль, 2–4 — рубля, 5 va undan ko‘p — рублей. O‘zbek so‘mi ruschada «сум» deyiladi va xuddi shunday o‘zgaradi: 1 сум, 2 сума, 5 сумов. Katta sonlar: тысяча (ming), миллион (million).",
+        "examples": [
+          {
+            "ru": "Это стоит сто рублей.",
+            "stress": "Э́то сто́ит сто рубле́й.",
+            "phonetic": "5+ → рублей",
+            "uz": "Bu yuz rubl turadi."
+          },
+          {
+            "ru": "Хлеб стоит три тысячи сумов.",
+            "stress": "Хлеб сто́ит три ты́сячи су́мов.",
+            "phonetic": "2–4 → тысячи",
+            "uz": "Non uch ming so‘m turadi."
+          },
+          {
+            "ru": "У вас есть сдача?",
+            "stress": "У вас есть сда́ча?",
+            "phonetic": "sdacha",
+            "uz": "Qaytimga maydangiz bormi?"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Малика",
+        "ru": "Здравствуйте! Сколько стоят эти помидоры?",
+        "uz": "Assalomu alaykum! Bu pomidorlar qancha turadi?"
+      },
+      {
+        "speaker": "Продавец",
+        "ru": "Пятнадцать тысяч за килограмм.",
+        "uz": "Kilosi o‘n besh ming."
+      },
+      {
+        "speaker": "Малика",
+        "ru": "Дорого! Можно дешевле?",
+        "uz": "Qimmat-ku! Arzonroq bo‘ladimi?"
+      },
+      {
+        "speaker": "Продавец",
+        "ru": "Ладно, для вас — двенадцать тысяч.",
+        "uz": "Mayli, siz uchun — o‘n ikki ming."
+      },
+      {
+        "speaker": "Малика",
+        "ru": "Хорошо, дайте, пожалуйста, два килограмма.",
+        "uz": "Yaxshi, iltimos, ikki kilo bering."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Сколько стоит эта рубашка?",
+        "stress": "Ско́лько сто́ит э́та руба́шка?",
+        "uz": "Bu ko‘ylak qancha turadi?"
+      },
+      {
+        "ru": "Дайте, пожалуйста, бутылку воды",
+        "stress": "Да́йте, пожа́луйста, буты́лку воды́",
+        "uz": "Iltimos, bir shisha suv bering"
+      },
+      {
+        "ru": "Можно заплатить картой?",
+        "stress": "Мо́жно заплати́ть ка́ртой?",
+        "uz": "Karta bilan to‘lasam bo‘ladimi?"
+      }
+    ]
   }
 ]

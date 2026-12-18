@@ -13,21 +13,21 @@
         "explanation_uz": "НСВ (несовершенный вид) harakatning davomiyligini yoki takrorlanishini ko‘rsatadi («Что делать?»). СВ (совершенный вид) esa harakat oxiriga yetganini va natija berganini bildiradi («Что сделать?»). СВ fe’llarida hozirgi zamon yo‘q — tuslanganda ular kelasi zamonni bildiradi!",
         "examples": [
           {
-            "ru": "Я весь вечер писал отчёт. (НСВ)",
+            "ru": "Я весь вечер писал отчёт.",
             "stress": "Я весь ве́чер писа́л отчёт.",
-            "phonetic": "jarayon",
+            "phonetic": "jarayon (НСВ)",
             "uz": "Men butun kechqurun hisobot yozdim (jarayon)."
           },
           {
-            "ru": "Я наконец написал отчёт! (СВ)",
+            "ru": "Я наконец написал отчёт!",
             "stress": "Я наконе́ц написа́л отчёт!",
-            "phonetic": "natija",
+            "phonetic": "natija (СВ)",
             "uz": "Men nihoyat hisobotni yozib bo‘ldim (natija)!"
           },
           {
-            "ru": "Завтра я позвоню вам утром. (СВ)",
+            "ru": "Завтра я позвоню вам утром.",
             "stress": "За́втра я позвоню́ вам у́тром.",
-            "phonetic": "sodda kelasi",
+            "phonetic": "sodda kelasi (СВ)",
             "uz": "Ertaga ertalab sizga qo‘ng‘iroq qilaman."
           }
         ]

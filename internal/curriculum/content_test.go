@@ -1,0 +1,239 @@
+package curriculum
+
+import (
+	"fmt"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// These checks catch the mistakes that are easy to miss when reviewing hand-written lessons:
+// a stress mark on the wrong letter or missing, a stressed text that differs from the plain
+// one, IDs out of sequence, duplicated words and quiz options, and Uzbek o‘/g‘ typed with an
+// ASCII apostrophe.
+
+const (
+	acute     = "́"
+	ruVowels  = "аеёиоуыэюяАЕЁИОУЫЭЮЯ"
+	ruWordSet = `[А-Яа-яЁё\x{0301}-]+`
+)
+
+var (
+	ruWordRe       = regexp.MustCompile(ruWordSet)
+	asciiOkinaRe   = regexp.MustCompile(`[oOgG]'[A-Za-z]`)
+	levelPrefixMap = map[string]string{"A1": "a1", "A2": "a2", "B1": "b1"}
+)
+
+func mustLoad(t *testing.T) *Catalog {
+	t.Helper()
+	cat, err := Load()
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	return cat
+}
+
+// stressProblems reports how stress differs from text with acute accents added: one accent per
+// word of two or more syllables (none where ё already marks it), each right after a vowel.
+func stressProblems(text, stress string) []string {
+	if strings.TrimSpace(text) == "" || strings.TrimSpace(stress) == "" {
+		return []string{"empty text or stress"}
+	}
+	var out []string
+	if strings.ReplaceAll(stress, acute, "") != text {
+		out = append(out, fmt.Sprintf("stress %q is not text %q with accents", stress, text))
+	}
+	for _, word := range ruWordRe.FindAllString(stress, -1) {
+		runes := []rune(word)
+		accents, vowels := 0, 0
+		for i, r := range runes {
+			if strings.ContainsRune(ruVowels, r) {
+				vowels++
+			}
+			if string(r) == acute {
+				accents++
+				if i == 0 || !strings.ContainsRune(ruVowels, runes[i-1]) {
+					out = append(out, fmt.Sprintf("accent not after a vowel in %q", word))
+				}
+			}
+		}
+		hasYo := strings.ContainsAny(word, "ёЁ")
+		switch {
+		case accents > 1:
+			out = append(out, fmt.Sprintf("more than one accent in %q", word))
+		case hasYo && accents > 0:
+			out = append(out, fmt.Sprintf("%q has ё, which is always stressed, and an accent too", word))
+		case vowels >= 2 && accents == 0 && !hasYo:
+			out = append(out, fmt.Sprintf("no stress mark in %q", word))
+		}
+	}
+	return out
+}
+
+func checkStress(t *testing.T, where, text, stress string) {
+	t.Helper()
+	for _, p := range stressProblems(text, stress) {
+		t.Errorf("%s: %s", where, p)
+	}
+}
+
+func TestStressProblemsCatchesMistakes(t *testing.T) {
+	good := [][2]string{
+		{"Мне нужно позвонить врачу.", "Мне ну́жно позвони́ть врачу́."},
+		{"Вы говорите по-русски?", "Вы говори́те по-ру́сски?"},
+		{"Где ты живёшь?", "Где ты живёшь?"},
+	}
+	for _, c := range good {
+		if p := stressProblems(c[0], c[1]); len(p) != 0 {
+			t.Errorf("%q: unexpected %v", c[1], p)
+		}
+	}
+	bad := [][2]string{
+		{"Мне нужно позвонить.", "Мне нужно позвони́ть."},      // missing accent
+		{"Мне нужно позвонить.", "Мне ну́жно по́звони́ть."},    // two accents in a word
+		{"Мне нужно позвонить.", "Мне нж́но позвони́ть."},      // text differs
+		{"Мне нужно позвонить.", "Мне ну́жно позвон́ить."},     // accent after a consonant
+		{"Где ты живёшь?", "Где ты живё́шь?"},                  // ё plus an accent
+		{"Я весь вечер писал. (НСВ)", "Я весь ве́чер писа́л."}, // note left in the text
+	}
+	for _, c := range bad {
+		if p := stressProblems(c[0], c[1]); len(p) == 0 {
+			t.Errorf("%q: mistake not caught", c[1])
+		}
+	}
+}
+
+func nonEmpty(t *testing.T, where string, fields map[string]string) {
+	t.Helper()
+	for name, v := range fields {
+		if strings.TrimSpace(v) == "" {
+			t.Errorf("%s: empty %s", where, name)
+		}
+	}
+}
+
+func TestLessonsContent(t *testing.T) {
+	cat := mustLoad(t)
+	for level, prefix := range levelPrefixMap {
+		for i, l := range cat.LessonsByLevel[level] {
+			want := fmt.Sprintf("%s_%02d", prefix, i+1)
+			if l.ID != want || l.Order != i+1 || l.Level != level {
+				t.Errorf("lesson %s (order %d, level %s): want id %s, order %d", l.ID, l.Order, l.Level, want, i+1)
+			}
+			nonEmpty(t, l.ID, map[string]string{"title_uz": l.TitleUz, "title_ru": l.TitleRu, "summary_uz": l.SummaryUz})
+			if l.XPReward <= 0 {
+				t.Errorf("%s: xp_reward must be positive", l.ID)
+			}
+			if len(l.GrammarSections) < 2 || len(l.Dialogue) < 3 || len(l.PracticePhrases) < 3 {
+				t.Errorf("%s: want >= 2 grammar sections, >= 3 dialogue lines and >= 3 practice phrases", l.ID)
+			}
+			for si, s := range l.GrammarSections {
+				where := fmt.Sprintf("%s section %d", l.ID, si+1)
+				nonEmpty(t, where, map[string]string{"heading": s.Heading, "explanation_uz": s.ExplanationUz})
+				if len(s.Examples) < 2 {
+					t.Errorf("%s: want >= 2 examples", where)
+				}
+				for ei, ex := range s.Examples {
+					w := fmt.Sprintf("%s example %d", where, ei+1)
+					nonEmpty(t, w, map[string]string{"phonetic": ex.Phonetic, "uz": ex.Uz})
+					checkStress(t, w, ex.Ru, ex.Stress)
+				}
+			}
+			for di, d := range l.Dialogue {
+				nonEmpty(t, fmt.Sprintf("%s dialogue %d", l.ID, di+1), map[string]string{"speaker": d.Speaker, "ru": d.Ru, "uz": d.Uz})
+			}
+			for pi, p := range l.PracticePhrases {
+				w := fmt.Sprintf("%s practice %d", l.ID, pi+1)
+				nonEmpty(t, w, map[string]string{"uz": p.Uz})
+				checkStress(t, w, p.Ru, p.Stress)
+			}
+		}
+	}
+}
+
+func TestVocabularyContent(t *testing.T) {
+	cat := mustLoad(t)
+	next := map[string]int{}
+	seen := map[string]string{}
+	for _, w := range cat.AllVocab {
+		prefix, ok := levelPrefixMap[w.Level]
+		if !ok {
+			t.Errorf("%s: unknown level %q", w.ID, w.Level)
+			continue
+		}
+		next[w.Level]++
+		if want := fmt.Sprintf("w_%s_%02d", prefix, next[w.Level]); w.ID != want {
+			t.Errorf("word %s: want id %s (ids go in order within a level)", w.ID, want)
+		}
+		nonEmpty(t, w.ID, map[string]string{
+			"topic": w.Topic, "phonetic": w.Phonetic, "uz": w.Uz, "pos": w.POS,
+			"example_ru": w.ExampleRu, "example_uz": w.ExampleUz,
+		})
+		checkStress(t, w.ID, w.Ru, w.Stress)
+		key := strings.ToLower(w.Ru)
+		if other, dup := seen[key]; dup {
+			t.Errorf("%s: %q is already %s", w.ID, w.Ru, other)
+		}
+		seen[key] = w.ID
+	}
+}
+
+func checkQuestion(t *testing.T, q QuizQuestion) {
+	t.Helper()
+	nonEmpty(t, q.ID, map[string]string{"prompt_uz": q.PromptUz, "prompt_ru": q.PromptRu, "explanation_uz": q.ExplanationUz})
+	if len(q.Options) != 4 {
+		t.Errorf("%s: want 4 options, got %d", q.ID, len(q.Options))
+	}
+	opts := map[string]bool{}
+	for _, o := range q.Options {
+		if strings.TrimSpace(o) == "" || opts[o] {
+			t.Errorf("%s: empty or repeated option %q", q.ID, o)
+		}
+		opts[o] = true
+	}
+	if q.CorrectIndex < 0 || q.CorrectIndex >= len(q.Options) {
+		t.Errorf("%s: correct_index %d out of range", q.ID, q.CorrectIndex)
+	}
+}
+
+func TestQuizzesAndDrillsContent(t *testing.T) {
+	cat := mustLoad(t)
+	for i, q := range cat.PlacementQuestions {
+		if want := fmt.Sprintf("pl_%02d", i+1); q.ID != want {
+			t.Errorf("placement %s: want id %s", q.ID, want)
+		}
+		checkQuestion(t, q)
+	}
+	for level, prefix := range levelPrefixMap {
+		for i, q := range cat.QuizzesByLevel[level] {
+			if want := fmt.Sprintf("q_%s_%02d", prefix, i+1); q.ID != want {
+				t.Errorf("question %s: want id %s", q.ID, want)
+			}
+			checkQuestion(t, q)
+		}
+		for i, d := range cat.DrillsByLevel[level] {
+			if want := fmt.Sprintf("pr_%s_%02d", prefix, i+1); d.ID != want {
+				t.Errorf("drill %s: want id %s", d.ID, want)
+			}
+			nonEmpty(t, d.ID, map[string]string{"uz": d.Uz, "focus_tip_uz": d.FocusTipUz})
+			checkStress(t, d.ID, d.Ru, d.Stress)
+		}
+	}
+}
+
+func TestUzbekTextUsesProperApostrophe(t *testing.T) {
+	entries, err := dataFS.ReadDir("data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		raw, err := dataFS.ReadFile("data/" + e.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, loc := range asciiOkinaRe.FindAllIndex(raw, -1) {
+			from, to := max(0, loc[0]-30), min(len(raw), loc[1]+20)
+			t.Errorf("%s: write o‘/g‘ with ‘ (U+2018), not ': …%s…", e.Name(), raw[from:to])
+		}
+	}
+}
