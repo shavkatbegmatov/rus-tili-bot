@@ -80,6 +80,12 @@ type BotCommand struct {
 	Description string `json:"description"`
 }
 
+// BotCommandScope limits a command list to some chats. Type "chat" with ChatID targets one chat.
+type BotCommandScope struct {
+	Type   string `json:"type"`
+	ChatID int64  `json:"chat_id,omitempty"`
+}
+
 // MenuButtonWebApp sets the persistent Mini App button next to the chat input bar.
 type MenuButtonWebApp struct {
 	Type   string     `json:"type"`

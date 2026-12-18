@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -151,8 +152,18 @@ func (r *Router) SetupCommands(ctx context.Context) {
 		{Command: "reminder", Description: "Kunlik eslatma vaqti"},
 		{Command: "help", Description: "Yordam va qo‘llanma"},
 	}
-	if err := r.tg.SetMyCommands(ctx, cmds); err != nil {
+	if err := r.tg.SetMyCommands(ctx, cmds, nil); err != nil {
 		r.logger.Warn("setMyCommands failed", "err", err)
+	}
+	// Admins get the same list plus /stats, only in their own private chat with the bot.
+	if len(r.admins) > 0 {
+		adminCmds := append(slices.Clone(cmds), telegram.BotCommand{Command: "stats", Description: "Bot statistikasi (admin)"})
+		for id := range r.admins {
+			scope := &telegram.BotCommandScope{Type: "chat", ChatID: id}
+			if err := r.tg.SetMyCommands(ctx, adminCmds, scope); err != nil {
+				r.logger.Warn("setMyCommands for admin failed; the admin must /start the bot, then redeploy", "err", err)
+			}
+		}
 	}
 	if r.webAppURL != "" {
 		btn := telegram.MenuButtonWebApp{

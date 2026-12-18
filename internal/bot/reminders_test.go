@@ -286,3 +286,39 @@ func hasCall(calls []tgCall, method, substr string) bool {
 	}
 	return false
 }
+
+func TestSetupCommandsShowsStatsOnlyToAdmins(t *testing.T) {
+	fake := &fakeTelegram{}
+	router, _ := newTestRouter(t, fake)
+	router.SetupCommands(t.Context())
+	calls := fake.take()
+	if !hasCall(calls, "setMyCommands", `"reminder"`) || hasCall(calls, "setMyCommands", `"stats"`) || hasCall(calls, "setMyCommands", `"scope"`) {
+		t.Fatalf("without admins: %+v", calls)
+	}
+
+	router.SetAdmins([]int64{42})
+	router.SetupCommands(t.Context())
+	var defaults, admin int
+	for _, c := range fake.take() {
+		if c.Method != "setMyCommands" {
+			continue
+		}
+		switch {
+		case !strings.Contains(c.Raw, `"scope"`):
+			defaults++
+			if strings.Contains(c.Raw, `"stats"`) {
+				t.Fatalf("default list shows /stats: %s", c.Raw)
+			}
+		case strings.Contains(c.Raw, `"scope":{"type":"chat","chat_id":42}`):
+			admin++
+			if !strings.Contains(c.Raw, `"stats"`) || !strings.Contains(c.Raw, `"reminder"`) {
+				t.Fatalf("admin list lacks commands: %s", c.Raw)
+			}
+		default:
+			t.Fatalf("unexpected scope: %s", c.Raw)
+		}
+	}
+	if defaults != 1 || admin != 1 {
+		t.Fatalf("setMyCommands calls: default=%d admin=%d", defaults, admin)
+	}
+}

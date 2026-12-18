@@ -142,9 +142,13 @@ func (c *Client) DeleteWebhook(ctx context.Context) error {
 	return c.callJSON(ctx, c.http, "deleteWebhook", map[string]any{"drop_pending_updates": false}, nil)
 }
 
-// SetMyCommands sets the bot slash command list.
-func (c *Client) SetMyCommands(ctx context.Context, commands []BotCommand) error {
-	return c.callJSON(ctx, c.http, "setMyCommands", map[string]any{"commands": commands}, nil)
+// SetMyCommands sets the bot slash command list. A nil scope sets the default list for every chat.
+func (c *Client) SetMyCommands(ctx context.Context, commands []BotCommand, scope *BotCommandScope) error {
+	payload := map[string]any{"commands": commands}
+	if scope != nil {
+		payload["scope"] = scope
+	}
+	return c.callJSON(ctx, c.http, "setMyCommands", payload, nil)
 }
 
 // SetChatMenuButton sets the default Mini App menu button for private chats.
