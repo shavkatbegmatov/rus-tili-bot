@@ -220,6 +220,79 @@ func (s *Server) handleRolePlayMessage(w http.ResponseWriter, r *http.Request, u
 	})
 }
 
+func (s *Server) handleRolePlayAudio(w http.ResponseWriter, r *http.Request, user db.User) {
+	aiCtx, cancel := context.WithTimeout(r.Context(), aiRequestTimeout)
+	defer cancel()
+
+	id := strings.TrimSpace(r.PathValue("id"))
+	sc, ok := s.catalog.RolePlayByID[id]
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "role-play topilmadi"})
+		return
+	}
+	if !s.gemini.IsEnabled() {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Rol o‘yinlari uchun GEMINI_API_KEY sozlanmagan"})
+		return
+	}
+	audioBytes, mimeType, err := readUploadedAudio(w, r)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+
+	historyRows, err := s.store.ListAIMessages(r.Context(), user.TelegramID, sc.ID, bot.RolePlayMaxTurns*2+1)
+	if err != nil {
+		s.serverError(w, r, "failed to load roleplay history", err)
+		return
+	}
+	if len(historyRows) == 0 {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "Avval rol o‘yinini boshlang"})
+		return
+	}
+	turns := bot.CountUserTurns(historyRows)
+	if turns >= bot.RolePlayMaxTurns {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "Suhbat yakuniga yetdi. Tahlil olish uchun «Yakunlash» ni bosing."})
+		return
+	}
+
+	chargedAt := time.Now()
+	allowed, remaining, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, chargedAt)
+	if err != nil {
+		s.serverError(w, r, "rate limit check failed", err)
+		return
+	}
+	if !allowed {
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "Bugungi AI limitingiz tugadi"})
+		return
+	}
+
+	chat := make([]ai.ChatMessage, 0, len(historyRows))
+	for _, h := range historyRows {
+		chat = append(chat, ai.ChatMessage{Role: h.Role, Content: h.Content})
+	}
+	transcript, reply, err := s.gemini.RolePlayReplyAudio(aiCtx, bot.RolePlaySetup(sc), user.Level, chat, audioBytes, mimeType)
+	if err != nil {
+		s.refundAIRequest(r.Context(), user.TelegramID, chargedAt)
+		s.logger.Warn("gemini roleplay audio failed", "scenario", sc.ID, "err", err)
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": ai.FriendlyErrorUz(err)})
+		return
+	}
+	_ = s.store.AddAIMessage(r.Context(), user.TelegramID, sc.ID, "user", transcript)
+	_ = s.store.AddAIMessage(r.Context(), user.TelegramID, sc.ID, "model", reply)
+	updatedUser, _ := s.store.AddXPAndUpdateStreak(r.Context(), user.TelegramID, bot.RolePlayTurnXP, 0, 0, time.Now())
+	updatedUser.StreakDays = updatedUser.CurrentStreak(time.Now())
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"transcript":   transcript,
+		"reply":        reply,
+		"turns_used":   turns + 1,
+		"max_turns":    bot.RolePlayMaxTurns,
+		"ai_remaining": remaining,
+		"xp_awarded":   bot.RolePlayTurnXP,
+		"user":         updatedUser,
+	})
+}
+
 func (s *Server) handleFinishRolePlay(w http.ResponseWriter, r *http.Request, user db.User) {
 	aiCtx, cancel := context.WithTimeout(r.Context(), aiRequestTimeout)
 	defer cancel()

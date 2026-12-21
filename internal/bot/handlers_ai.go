@@ -235,13 +235,8 @@ func (r *Router) handleAITextMessage(ctx context.Context, user db.User, chatID i
 }
 
 func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *telegram.Message) {
-	if isRolePlayMode(user.AIMode) {
-		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID,
-			"🎭 Rol o‘yinida javobingizni matn bilan yozing. Talaffuzni tekshirish uchun: /pronounce", nil)
-		return
-	}
 	if !r.gemini.IsEnabled() {
-		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Ovozli talaffuz tahlili uchun GEMINI_API_KEY sozlanmagan.", nil)
+		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Ovozli tahlil uchun GEMINI_API_KEY sozlanmagan.", nil)
 		return
 	}
 
@@ -265,6 +260,15 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 		return
 	}
 
+	if sc, ok := r.catalog.RolePlayByID[user.AIMode]; ok && isRolePlayMode(user.AIMode) {
+		r.handleRolePlayVoice(ctx, user, msg.Chat.ID, sc, fileID, mimeType, maxVoiceBytes)
+		return
+	}
+	if user.AIMode == "chat" {
+		r.handleChatVoice(ctx, user, msg.Chat.ID, fileID, mimeType, maxVoiceBytes)
+		return
+	}
+
 	chargedAt := time.Now()
 	allowed, remaining, err := r.store.CheckAndIncrementAIRateLimit(ctx, user.TelegramID, r.aiLimit, chargedAt)
 	if err != nil {
@@ -278,13 +282,7 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 
 	stopTyping := r.startTypingLoop(ctx, msg.Chat.ID)
 	defer stopTyping()
-	tgFile, err := r.tg.GetFile(ctx, fileID)
-	if err != nil || tgFile.FilePath == "" {
-		r.refundAI(ctx, user.TelegramID, chargedAt)
-		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Ovozli faylni yuklab bo‘lmadi.", nil)
-		return
-	}
-	audioBytes, err := r.tg.DownloadFile(ctx, tgFile.FilePath, maxVoiceBytes)
+	audioBytes, err := r.downloadTelegramVoice(ctx, fileID, maxVoiceBytes)
 	if err != nil {
 		r.refundAI(ctx, user.TelegramID, chargedAt)
 		_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, "Ovozli faylni o‘qishda xatolik.", nil)
@@ -306,6 +304,120 @@ func (r *Router) handleVoiceMessage(ctx context.Context, user db.User, msg *tele
 		telegram.FormatAITextHTML(eval) +
 		fmt.Sprintf("\n\n<i>+15 XP · Bugungi AI limit: %d qoldi</i>", remaining)
 	_, _ = r.tg.SendMessage(ctx, msg.Chat.ID, out, nil)
+}
+
+func (r *Router) downloadTelegramVoice(ctx context.Context, fileID string, maxBytes int64) ([]byte, error) {
+	tgFile, err := r.tg.GetFile(ctx, fileID)
+	if err != nil || tgFile.FilePath == "" {
+		return nil, fmt.Errorf("getFile failed: %w", err)
+	}
+	return r.tg.DownloadFile(ctx, tgFile.FilePath, maxBytes)
+}
+
+func (r *Router) handleChatVoice(ctx context.Context, user db.User, chatID int64, fileID, mimeType string, maxBytes int64) {
+	chargedAt := time.Now()
+	allowed, remaining, err := r.store.CheckAndIncrementAIRateLimit(ctx, user.TelegramID, r.aiLimit, chargedAt)
+	if err != nil {
+		_, _ = r.tg.SendMessage(ctx, chatID, "Xatolik yuz berdi.", nil)
+		return
+	}
+	if !allowed {
+		_, _ = r.tg.SendMessage(ctx, chatID, fmt.Sprintf("Bugungi AI limiti (%d ta) tugadi.", r.aiLimit), nil)
+		return
+	}
+	stopTyping := r.startTypingLoop(ctx, chatID)
+	defer stopTyping()
+
+	audioBytes, err := r.downloadTelegramVoice(ctx, fileID, maxBytes)
+	if err != nil {
+		r.refundAI(ctx, user.TelegramID, chargedAt)
+		_, _ = r.tg.SendMessage(ctx, chatID, "Ovozli faylni o‘qishda xatolik.", nil)
+		return
+	}
+	historyRows, _ := r.store.ListAIMessages(ctx, user.TelegramID, "chat", 12)
+	history := make([]ai.ChatMessage, 0, len(historyRows))
+	for _, h := range historyRows {
+		history = append(history, ai.ChatMessage{Role: h.Role, Content: h.Content})
+	}
+	transcript, reply, err := r.gemini.ChatAudio(ctx, "chat", user.Level, history, audioBytes, mimeType)
+	if err != nil {
+		r.refundAI(ctx, user.TelegramID, chargedAt)
+		r.logger.Warn("gemini chat audio failed", "err", err)
+		_, _ = r.tg.SendMessage(ctx, chatID, telegram.EscapeHTML(ai.FriendlyErrorUz(err)), nil)
+		return
+	}
+	_ = r.store.AddAIMessage(ctx, user.TelegramID, "chat", "user", transcript)
+	_ = r.store.AddAIMessage(ctx, user.TelegramID, "chat", "model", reply)
+	_, _ = r.store.AddXPAndUpdateStreak(ctx, user.TelegramID, 5, 0, 0, time.Now())
+
+	formatted := fmt.Sprintf("🎤 <i>Siz: %s</i>\n\n%s\n\n<i>+5 XP · Bugungi AI limit: %d qoldi</i>",
+		telegram.EscapeHTML(transcript), telegram.FormatAITextHTML(reply), remaining)
+	var rows [][]telegram.InlineKeyboardButton
+	if r.tts.IsEnabled() {
+		rows = append(rows, []telegram.InlineKeyboardButton{
+			{Text: "🔊 Javobni tinglash", CallbackData: "ai:speak_last"},
+			{Text: "🚪 Menyuga qaytish", CallbackData: "menu:home"},
+		})
+	} else {
+		rows = append(rows, []telegram.InlineKeyboardButton{{Text: "🚪 Menyuga qaytish", CallbackData: "menu:home"}})
+	}
+	_, _ = r.tg.SendMessage(ctx, chatID, formatted, &telegram.InlineKeyboardMarkup{InlineKeyboard: rows})
+}
+
+func (r *Router) handleRolePlayVoice(ctx context.Context, user db.User, chatID int64, sc curriculum.RolePlay, fileID, mimeType string, maxBytes int64) {
+	history, err := r.store.ListAIMessages(ctx, user.TelegramID, sc.ID, RolePlayMaxTurns*2+1)
+	if err != nil || len(history) == 0 {
+		_, _ = r.tg.SendMessage(ctx, chatID, "Bu suhbat topilmadi. Vaziyatni qaytadan boshlang.", rolePlayAfterMarkup(sc))
+		return
+	}
+	turns := CountUserTurns(history)
+	if turns >= RolePlayMaxTurns {
+		_, _ = r.tg.SendMessage(ctx, chatID,
+			"Bu suhbat yakuniga yetdi. Baho va xatolar tahlilini olish uchun «🏁 Yakunlash» tugmasini bosing.", r.rolePlayMarkup())
+		return
+	}
+
+	chargedAt := time.Now()
+	allowed, remaining, err := r.store.CheckAndIncrementAIRateLimit(ctx, user.TelegramID, r.aiLimit, chargedAt)
+	if err != nil {
+		_, _ = r.tg.SendMessage(ctx, chatID, "Xatolik yuz berdi.", nil)
+		return
+	}
+	if !allowed {
+		_, _ = r.tg.SendMessage(ctx, chatID, fmt.Sprintf("Bugungi AI so‘rovlar limitingiz (%d ta) tugadi. Ertaga davom ettiring!", r.aiLimit), nil)
+		return
+	}
+	stopTyping := r.startTypingLoop(ctx, chatID)
+	defer stopTyping()
+
+	audioBytes, err := r.downloadTelegramVoice(ctx, fileID, maxBytes)
+	if err != nil {
+		r.refundAI(ctx, user.TelegramID, chargedAt)
+		_, _ = r.tg.SendMessage(ctx, chatID, "Ovozli faylni o‘qishda xatolik.", nil)
+		return
+	}
+	chat := make([]ai.ChatMessage, 0, len(history))
+	for _, h := range history {
+		chat = append(chat, ai.ChatMessage{Role: h.Role, Content: h.Content})
+	}
+	transcript, reply, err := r.gemini.RolePlayReplyAudio(ctx, RolePlaySetup(sc), user.Level, chat, audioBytes, mimeType)
+	if err != nil {
+		r.refundAI(ctx, user.TelegramID, chargedAt)
+		r.logger.Warn("gemini roleplay audio failed", "scenario", sc.ID, "err", err)
+		_, _ = r.tg.SendMessage(ctx, chatID, telegram.EscapeHTML(ai.FriendlyErrorUz(err)), nil)
+		return
+	}
+	_ = r.store.AddAIMessage(ctx, user.TelegramID, sc.ID, "user", transcript)
+	_ = r.store.AddAIMessage(ctx, user.TelegramID, sc.ID, "model", reply)
+	_, _ = r.store.AddXPAndUpdateStreak(ctx, user.TelegramID, RolePlayTurnXP, 0, 0, time.Now())
+
+	left := RolePlayMaxTurns - (turns + 1)
+	footer := fmt.Sprintf("\n\n<i>+%d XP · yana %d ta javob · AI limit: %d qoldi</i>", RolePlayTurnXP, left, remaining)
+	if left <= 0 {
+		footer = fmt.Sprintf("\n\n<i>+%d XP · Suhbat yakuniga yetdi — tahlil uchun «🏁 Yakunlash» ni bosing.</i>", RolePlayTurnXP)
+	}
+	head := fmt.Sprintf("🎤 <i>Siz: %s</i>\n\n", telegram.EscapeHTML(transcript))
+	_, _ = r.tg.SendMessage(ctx, chatID, head+rolePlayLineHTML(sc, reply)+footer, r.rolePlayMarkup())
 }
 
 // refundAI gives the AI quota back after a failed call, on a fresh context because ctx may have expired.

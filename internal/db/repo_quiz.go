@@ -63,3 +63,82 @@ func (s *Store) TakeWebQuizSession(ctx context.Context, telegramID int64, quizTy
 	}
 	return ids, nil
 }
+
+// QuizMistakeResult records the outcome of one answered quiz question.
+type QuizMistakeResult struct {
+	QuestionID string
+	Correct    bool
+}
+
+// RecordQuizMistakes updates user_quiz_mistakes atomically: wrong answers set needs_review=1
+// and increment wrong_count; correct answers clear needs_review=0 if the question was tracked.
+func (s *Store) RecordQuizMistakes(ctx context.Context, telegramID int64, results []QuizMistakeResult, now time.Time) error {
+	if len(results) == 0 {
+		return nil
+	}
+	tx, err := s.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	for _, r := range results {
+		if r.Correct {
+			if _, err := tx.ExecContext(ctx, `
+				UPDATE user_quiz_mistakes
+				SET needs_review = 0, updated_at = ?
+				WHERE telegram_id = ? AND question_id = ? AND needs_review = 1
+			`, now.UTC(), telegramID, r.QuestionID); err != nil {
+				return fmt.Errorf("clear quiz mistake %s: %w", r.QuestionID, err)
+			}
+			continue
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO user_quiz_mistakes (telegram_id, question_id, wrong_count, needs_review, updated_at)
+			VALUES (?, ?, 1, 1, ?)
+			ON CONFLICT(telegram_id, question_id) DO UPDATE SET
+				wrong_count = user_quiz_mistakes.wrong_count + 1,
+				needs_review = 1,
+				updated_at = excluded.updated_at
+		`, telegramID, r.QuestionID, now.UTC()); err != nil {
+			return fmt.Errorf("record quiz mistake %s: %w", r.QuestionID, err)
+		}
+	}
+	return tx.Commit()
+}
+
+// ListQuizMistakes returns up to limit question IDs marked needs_review=1, oldest first.
+func (s *Store) ListQuizMistakes(ctx context.Context, telegramID int64, limit int) ([]string, error) {
+	if limit <= 0 {
+		limit = 10
+	}
+	rows, err := s.sql.QueryContext(ctx, `
+		SELECT question_id FROM user_quiz_mistakes
+		WHERE telegram_id = ? AND needs_review = 1
+		ORDER BY updated_at ASC, question_id ASC
+		LIMIT ?
+	`, telegramID, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := make([]string, 0)
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
+}
+
+// CountQuizMistakes returns how many quiz questions currently need review for the user.
+func (s *Store) CountQuizMistakes(ctx context.Context, telegramID int64) (int, error) {
+	var n int
+	err := s.sql.QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM user_quiz_mistakes WHERE telegram_id = ? AND needs_review = 1
+	`, telegramID).Scan(&n)
+	return n, err
+}

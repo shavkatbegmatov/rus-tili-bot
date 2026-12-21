@@ -74,6 +74,7 @@ func (s *Server) handleGetMe(w http.ResponseWriter, r *http.Request, user db.Use
 	}
 	srsStats, _ := s.store.GetSRSStats(r.Context(), user.TelegramID, now)
 	rank, _ := s.store.GetUserRank(r.Context(), user.TelegramID)
+	quizMistakes, _ := s.store.CountQuizMistakes(r.Context(), user.TelegramID)
 
 	aiRem := s.aiDailyLimit - act.AIRequests
 	if aiRem < 0 {
@@ -94,6 +95,7 @@ func (s *Server) handleGetMe(w http.ResponseWriter, r *http.Request, user db.Use
 		"total_vocab":        len(s.catalog.AllVocab),
 		"srs_stats":          srsStats,
 		"rank":               rank,
+		"quiz_mistake_count": quizMistakes,
 		"ai_enabled":         s.gemini.IsEnabled(),
 		"ai_daily_limit":     s.aiDailyLimit,
 		"ai_remaining":       aiRem,
@@ -543,6 +545,13 @@ func (s *Server) gradeQuizSubmission(w http.ResponseWriter, r *http.Request, use
 	}
 
 	now := time.Now()
+	mistakeUpdates := make([]db.QuizMistakeResult, 0, len(results))
+	for _, item := range results {
+		mistakeUpdates = append(mistakeUpdates, db.QuizMistakeResult{QuestionID: item.QuestionID, Correct: item.Correct})
+	}
+	if err := s.store.RecordQuizMistakes(r.Context(), user.TelegramID, mistakeUpdates, now); err != nil {
+		s.logger.Warn("record quiz mistakes failed", "err", err)
+	}
 	dailyToday, _ := s.store.CountQuizAttemptsToday(r.Context(), user.TelegramID, "daily", now)
 	xpEarned := bot.QuizXP(quizType, score, user.PlacementDone, dailyToday)
 
@@ -740,6 +749,81 @@ func (s *Server) handleAIChat(w http.ResponseWriter, r *http.Request, user db.Us
 		"xp_awarded":   5,
 		"user":         updatedUser,
 	})
+}
+
+func (s *Server) handleAIChatAudio(w http.ResponseWriter, r *http.Request, user db.User) {
+	aiCtx, cancel := context.WithTimeout(r.Context(), aiRequestTimeout)
+	defer cancel()
+
+	if !s.gemini.IsEnabled() {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "AI Repetitor uchun GEMINI_API_KEY sozlanmagan"})
+		return
+	}
+	audioBytes, mimeType, err := readUploadedAudio(w, r)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+
+	chargedAt := time.Now()
+	allowed, remaining, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, chargedAt)
+	if err != nil {
+		s.serverError(w, r, "rate limit check failed", err)
+		return
+	}
+	if !allowed {
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "Bugungi AI limitingiz tugadi"})
+		return
+	}
+
+	historyRows, _ := s.store.ListAIMessages(r.Context(), user.TelegramID, "chat", 12)
+	history := make([]ai.ChatMessage, 0, len(historyRows))
+	for _, h := range historyRows {
+		history = append(history, ai.ChatMessage{Role: h.Role, Content: h.Content})
+	}
+	transcript, reply, err := s.gemini.ChatAudio(aiCtx, "chat", user.Level, history, audioBytes, mimeType)
+	if err != nil {
+		s.refundAIRequest(r.Context(), user.TelegramID, chargedAt)
+		s.logger.Warn("gemini chat audio failed", "err", err)
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": ai.FriendlyErrorUz(err)})
+		return
+	}
+	_ = s.store.AddAIMessage(r.Context(), user.TelegramID, "chat", "user", transcript)
+	_ = s.store.AddAIMessage(r.Context(), user.TelegramID, "chat", "model", reply)
+	updatedUser, _ := s.store.AddXPAndUpdateStreak(r.Context(), user.TelegramID, 5, 0, 0, time.Now())
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"transcript":   transcript,
+		"reply":        reply,
+		"ai_remaining": remaining,
+		"xp_awarded":   5,
+		"user":         updatedUser,
+	})
+}
+
+func readUploadedAudio(w http.ResponseWriter, r *http.Request) ([]byte, string, error) {
+	const maxUpload = 5 * 1024 * 1024
+	r.Body = http.MaxBytesReader(w, r.Body, maxUpload+64*1024)
+	if err := r.ParseMultipartForm(maxUpload); err != nil {
+		return nil, "", errors.New("audio hajmi 5 MB dan oshmasligi kerak")
+	}
+	file, header, err := r.FormFile("audio")
+	if err != nil {
+		return nil, "", errors.New("audio fayl yuborilmadi")
+	}
+	defer file.Close()
+	audioBytes, err := io.ReadAll(io.LimitReader(file, maxUpload+1))
+	if err != nil || len(audioBytes) == 0 || len(audioBytes) > maxUpload {
+		return nil, "", errors.New("audio fayl noto‘g‘ri")
+	}
+	mimeType := strings.TrimSpace(r.FormValue("mime_type"))
+	if mimeType == "" && header != nil {
+		mimeType = header.Header.Get("Content-Type")
+	}
+	if mimeType == "" {
+		mimeType = "audio/wav"
+	}
+	return audioBytes, mimeType, nil
 }
 
 func (s *Server) handleGetDrills(w http.ResponseWriter, r *http.Request, user db.User) {

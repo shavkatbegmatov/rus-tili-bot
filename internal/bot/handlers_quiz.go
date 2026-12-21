@@ -15,7 +15,7 @@ import (
 )
 
 type activeQuizSession struct {
-	Type        string   `json:"type"` // "daily" or "placement"
+	Type        string   `json:"type"` // "daily", "placement", or "mistakes"
 	QuestionIDs []string `json:"question_ids"`
 	Index       int      `json:"index"`
 	Score       int      `json:"score"`
@@ -26,6 +26,20 @@ func (r *Router) startQuiz(ctx context.Context, chatID, messageID int64, user db
 	if quizType == "placement" {
 		for _, q := range r.catalog.PlacementQuestions {
 			qIDs = append(qIDs, q.ID)
+		}
+	} else if quizType == "mistakes" {
+		ids, err := r.store.ListQuizMistakes(ctx, user.TelegramID, 10)
+		if err != nil {
+			r.logger.Warn("list quiz mistakes failed", "err", err)
+		}
+		for _, id := range ids {
+			if _, ok := r.catalog.QuizByID[id]; ok {
+				qIDs = append(qIDs, id)
+			}
+		}
+		if len(qIDs) == 0 {
+			r.editOrSend(ctx, chatID, messageID, "🎉 Hozircha qayta yechish uchun xato savollar yo‘q!", r.backHomeMarkup())
+			return
 		}
 	} else {
 		pool := append([]curriculum.QuizQuestion(nil), r.catalog.QuizzesByLevel[user.Level]...)
@@ -73,6 +87,8 @@ func (r *Router) renderQuizQuestion(ctx context.Context, chatID, messageID int64
 	title := "🎯 Kunlik test"
 	if sess.Type == "placement" {
 		title = "🧭 Daraja aniqlash testi"
+	} else if sess.Type == "mistakes" {
+		title = "🔁 Xatolar ustida ishlash"
 	}
 
 	var sb strings.Builder
@@ -103,6 +119,11 @@ func (r *Router) renderQuizQuestion(ctx context.Context, chatID, messageID int64
 func (r *Router) handleQuizCallback(ctx context.Context, cb *telegram.CallbackQuery, chatID, messageID int64, user db.User, parts []string) {
 	if len(parts) < 2 {
 		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "")
+		return
+	}
+	if parts[1] == "mistakes" {
+		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "")
+		r.startQuiz(ctx, chatID, messageID, user, "mistakes")
 		return
 	}
 	raw, err := r.store.GetQuizSession(ctx, user.TelegramID)
@@ -157,6 +178,7 @@ func (r *Router) handleQuizCallback(ctx context.Context, cb *telegram.CallbackQu
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Bu savol allaqachon javoblangan")
 			return
 		}
+		_ = r.store.RecordQuizMistakes(ctx, user.TelegramID, []db.QuizMistakeResult{{QuestionID: q.ID, Correct: correct}}, time.Now())
 		if correct {
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "✅ To‘g‘ri!")
 		} else {
@@ -230,15 +252,20 @@ func (r *Router) finishQuiz(ctx context.Context, chatID, messageID int64, user d
 		sb.WriteString("\n\n<i>" + telegram.EscapeHTML(QuizNoXPNoteUz) + "</i>")
 	}
 
-	markup := &telegram.InlineKeyboardMarkup{
-		InlineKeyboard: [][]telegram.InlineKeyboardButton{
-			{
-				{Text: "📚 Darslarga o‘tish", CallbackData: "menu:lessons"},
-				{Text: "🃏 So‘z yodlash", CallbackData: "menu:words"},
-			},
-			{{Text: "🏠 Bosh menyu", CallbackData: "menu:home"}},
-		},
+	var rows [][]telegram.InlineKeyboardButton
+	if mCount, _ := r.store.CountQuizMistakes(ctx, user.TelegramID); mCount > 0 {
+		rows = append(rows, []telegram.InlineKeyboardButton{
+			{Text: fmt.Sprintf("🔁 Xatolarimni yechish (%d)", mCount), CallbackData: "quiz:mistakes"},
+		})
 	}
+	rows = append(rows,
+		[]telegram.InlineKeyboardButton{
+			{Text: "📚 Darslarga o‘tish", CallbackData: "menu:lessons"},
+			{Text: "🃏 So‘z yodlash", CallbackData: "menu:words"},
+		},
+		[]telegram.InlineKeyboardButton{{Text: "🏠 Bosh menyu", CallbackData: "menu:home"}},
+	)
+	markup := &telegram.InlineKeyboardMarkup{InlineKeyboard: rows}
 	r.editOrSend(ctx, chatID, messageID, sb.String(), markup)
 }
 

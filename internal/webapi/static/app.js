@@ -16,8 +16,22 @@
     srsCards: [],
     srsStats: null,
     srsRevealed: false,
-    quizSection: "quiz", // quiz | cases
+    quizSection: "quiz", // quiz | cases | listen | builder
     quizMode: "menu", // menu | running | result
+    listenView: "menu", // menu | running | result
+    listenItems: [],
+    listenIndex: 0,
+    listenAnswers: [],
+    listenResult: null,
+    listenSessionsToday: 0,
+    listenMaxSessions: 5,
+    builderView: "menu", // menu | running | result
+    builderItems: [],
+    builderIndex: 0,
+    builderPicked: [], // per-item array of picked token indices
+    builderResult: null,
+    builderSessionsToday: 0,
+    builderMaxSessions: 5,
     quizType: "daily",
     quizQuestions: [],
     quizIndex: 0,
@@ -609,9 +623,15 @@
     state.quizType = type;
     const path = type === "placement"
       ? "/api/v1/quiz/placement"
-      : `/api/v1/quiz/daily?level=${encodeURIComponent(state.me?.user?.level || "A1")}`;
+      : type === "mistakes"
+        ? "/api/v1/quiz/mistakes"
+        : `/api/v1/quiz/daily?level=${encodeURIComponent(state.me?.user?.level || "A1")}`;
     const data = await api(path);
     state.quizQuestions = data.questions || [];
+    if (state.quizQuestions.length === 0) {
+      showToast("Savollar topilmadi");
+      return;
+    }
     state.quizIndex = 0;
     state.quizAnswers = [];
     state.quizResult = null;
@@ -643,8 +663,10 @@
     const el = document.getElementById("tab-quiz");
     const switcher = `
       <div class="seg-tabs">
-        <button class="seg-btn ${state.quizSection === "quiz" ? "active" : ""}" data-qsec="quiz">🎯 Testlar</button>
-        <button class="seg-btn ${state.quizSection === "cases" ? "active" : ""}" data-qsec="cases">🧩 Kelishiklar</button>
+        <button class="seg-btn ${state.quizSection === "quiz" ? "active" : ""}" data-qsec="quiz">🎯 Test</button>
+        <button class="seg-btn ${state.quizSection === "cases" ? "active" : ""}" data-qsec="cases">🧩 Kelishik</button>
+        <button class="seg-btn ${state.quizSection === "listen" ? "active" : ""}" data-qsec="listen">🎧 Tinglash</button>
+        <button class="seg-btn ${state.quizSection === "builder" ? "active" : ""}" data-qsec="builder">🔤 Gap</button>
       </div>
     `;
     const bindSwitcher = () => {
@@ -653,6 +675,8 @@
           state.quizSection = b.dataset.qsec;
           state.caseView = "menu";
           state.activeCase = null;
+          state.listenView = "menu";
+          state.builderView = "menu";
           setBackAction(null);
           if (state.quizSection === "cases") {
             await loadCases().catch((err) => showToast(err.message));
@@ -666,14 +690,24 @@
       renderCasesSection(el, switcher, bindSwitcher);
       return;
     }
+    if (state.quizSection === "listen") {
+      renderListeningSection(el, switcher, bindSwitcher);
+      return;
+    }
+    if (state.quizSection === "builder") {
+      renderBuilderSection(el, switcher, bindSwitcher);
+      return;
+    }
 
     setBackAction(null);
     if (state.quizMode === "menu") {
+      const mCount = state.me?.quiz_mistake_count || 0;
       el.innerHTML = switcher + `
         <div class="card">
           <h2 class="card-title">🎯 Kunlik bilim testi</h2>
           <p class="muted">Joriy darajangiz (${esc(state.me?.user?.level || "A1")}) bo‘yicha 5 ta tezkor savol va har biriga o‘zbekcha izoh.</p>
           <button class="btn btn-primary btn-block" id="btnStartDaily">Kunlik testni boshlash</button>
+          ${mCount > 0 ? `<button class="btn btn-warn btn-block" id="btnStartMistakes" style="margin-top:8px">🔁 Xatolarimni yechish (${mCount})</button>` : ""}
         </div>
         <div class="card">
           <h2 class="card-title">🧭 Darajani aniqlash testi</h2>
@@ -683,6 +717,8 @@
       `;
       bindSwitcher();
       el.querySelector("#btnStartDaily").onclick = () => startQuiz("daily");
+      const mBtn = el.querySelector("#btnStartMistakes");
+      if (mBtn) mBtn.onclick = () => startQuiz("mistakes");
       el.querySelector("#btnStartPlacement").onclick = () => startQuiz("placement");
       return;
     }
@@ -768,7 +804,11 @@
         question_id: qq.id,
         selected_index: state.quizAnswers[idx] ?? 0
       }));
-      const endpoint = state.quizType === "placement" ? "/api/v1/quiz/placement/submit" : "/api/v1/quiz/daily/submit";
+      const endpoint = state.quizType === "placement"
+        ? "/api/v1/quiz/placement/submit"
+        : state.quizType === "mistakes"
+          ? "/api/v1/quiz/mistakes/submit"
+          : "/api/v1/quiz/daily/submit";
       state.quizResult = await api(endpoint, { method: "POST", json: { answers } });
       state.quizMode = "result";
       await loadMe();
@@ -1010,6 +1050,7 @@
           </div>
           <form class="chat-input-row" id="aiChatForm">
             <input class="text-input" id="aiInput" placeholder="${state.aiMode === "fix" ? "Tekshirish uchun ruscha gap yozing..." : state.aiMode === "translate" ? "Tarjima uchun matn yozing..." : "Ruscha yozing (masalan: Привет!)..."}" ${!aiEnabled ? "disabled" : ""} />
+            ${state.aiMode === "chat" ? `<button class="btn mic-btn ${state.recording ? "btn-danger" : ""}" type="button" id="btnChatMic" title="Ovozli xabar" ${!aiEnabled ? "disabled" : ""}>${state.recording ? "⏹" : "🎙"}</button>` : ""}
             <button class="btn btn-primary" type="submit" ${!aiEnabled ? "disabled" : ""}>Yuborish</button>
           </form>
         </div>
@@ -1056,6 +1097,10 @@
         await api(`/api/v1/ai/history?mode=${encodeURIComponent(state.aiMode)}`, { method: "DELETE" });
         renderAI();
       };
+      const chatMic = el.querySelector("#btnChatMic");
+      if (chatMic) {
+        chatMic.onclick = () => toggleAudioUpload("/api/v1/ai/chat/audio", "chat");
+      }
       el.querySelector("#aiChatForm").onsubmit = async (e) => {
         e.preventDefault();
         const input = el.querySelector("#aiInput");
@@ -1147,6 +1192,7 @@
           </div>
           <form class="chat-input-row" id="rpChatForm">
             <input class="text-input" id="rpInput" placeholder="${state.rpTurnsUsed >= state.rpMaxTurns ? "Suhbat yakuniga yetdi — Yakunlash ni bosing" : "Ruscha javob yozing..."}" ${!aiEnabled || state.rpTurnsUsed >= state.rpMaxTurns ? "disabled" : ""} />
+            <button class="btn mic-btn ${state.recording ? "btn-danger" : ""}" type="button" id="btnRpMic" title="Ovozli javob" ${!aiEnabled || state.rpTurnsUsed >= state.rpMaxTurns ? "disabled" : ""}>${state.recording ? "⏹" : "🎙"}</button>
             <button class="btn btn-primary" type="submit" ${!aiEnabled || state.rpTurnsUsed >= state.rpMaxTurns ? "disabled" : ""}>Yuborish</button>
           </form>
         </div>
@@ -1263,6 +1309,11 @@
       };
     }
 
+    const rpMic = el.querySelector("#btnRpMic");
+    if (rpMic && state.rpActive) {
+      rpMic.onclick = () => toggleAudioUpload(`/api/v1/roleplay/${encodeURIComponent(state.rpActive.id)}/audio`, "roleplay");
+    }
+
     const form = el.querySelector("#rpChatForm");
     if (form && state.rpActive) {
       form.onsubmit = async (e) => {
@@ -1291,6 +1342,278 @@
           input.disabled = false;
         }
       };
+    }
+  }
+
+  // ---- LISTENING & SENTENCE BUILDER ----
+  async function startListening() {
+    const data = await api("/api/v1/practice/listening");
+    state.listenItems = data.items || [];
+    state.listenSessionsToday = data.sessions_today || 0;
+    state.listenMaxSessions = data.max_rewarded_sessions || 5;
+    state.listenIndex = 0;
+    state.listenAnswers = [];
+    state.listenResult = null;
+    state.listenView = "running";
+    renderQuiz();
+  }
+
+  function renderListeningSection(el, switcher, bindSwitcher) {
+    const goMenu = () => { state.listenView = "menu"; setBackAction(null); renderQuiz(); };
+    if (state.listenView === "running") {
+      const it = state.listenItems[state.listenIndex];
+      if (!it) { goMenu(); return; }
+      setBackAction(goMenu);
+      const pct = Math.round(((state.listenIndex + 1) / state.listenItems.length) * 100);
+      const cur = state.listenAnswers[state.listenIndex];
+      el.innerHTML = switcher + `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="badge">🎧 Tinglash · ${esc(it.level)}</span>
+            <span class="muted">${state.listenIndex + 1} / ${state.listenItems.length}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div style="text-align:center;margin:16px 0">
+            <button class="btn btn-primary" id="btnPlayListen">🔊 Audioni tinglash</button>
+            <div class="muted" style="margin-top:6px">Ruscha matn javob bergandan keyin ko‘rinadi</div>
+          </div>
+          ${(it.options || []).map((opt, idx) => `
+            <button class="btn option-btn ${cur === idx ? "selected" : ""}" data-lopt="${idx}">${esc(opt)}</button>
+          `).join("")}
+          <div class="grid-2" style="margin-top:8px">
+            <button class="btn" id="btnListenCancel">Bekor qilish</button>
+            <button class="btn btn-primary" id="btnListenNext" ${cur === undefined ? "disabled" : ""}>
+              ${state.listenIndex + 1 === state.listenItems.length ? "Yakunlash 🏁" : "Keyingi ➡️"}
+            </button>
+          </div>
+        </div>
+      `;
+      bindSwitcher();
+      el.querySelector("#btnPlayListen").onclick = () => speakText(it.ru);
+      el.querySelectorAll("[data-lopt]").forEach((b) => {
+        b.onclick = () => { state.listenAnswers[state.listenIndex] = Number(b.dataset.lopt); renderQuiz(); };
+      });
+      el.querySelector("#btnListenCancel").onclick = goMenu;
+      el.querySelector("#btnListenNext").onclick = async () => {
+        if (state.listenIndex + 1 < state.listenItems.length) { state.listenIndex++; renderQuiz(); return; }
+        const answers = state.listenItems.map((x, idx) => ({ id: x.id, selected_index: state.listenAnswers[idx] ?? 0 }));
+        try {
+          state.listenResult = await api("/api/v1/practice/listening/submit", { method: "POST", json: { answers } });
+          state.listenView = "result";
+          await loadMe();
+          renderQuiz();
+        } catch (err) { showToast(err.message); }
+      };
+      return;
+    }
+
+    if (state.listenView === "result" && state.listenResult) {
+      setBackAction(goMenu);
+      const r = state.listenResult;
+      el.innerHTML = switcher + `
+        <div class="card" style="text-align:center">
+          <div style="font-size:38px">🎧</div>
+          <h2 class="card-title">Tinglash mashqi yakunlandi!</h2>
+          <p style="font-size:18px;font-weight:700;margin:6px 0">${r.score} / ${r.total} to‘g‘ri · +${r.xp_awarded} XP ⭐</p>
+          ${r.xp_note ? `<p class="muted">${esc(r.xp_note)}</p>` : ""}
+          <button class="btn btn-primary btn-block" id="btnListenAgain">Yana mashq</button>
+        </div>
+        ${(r.results || []).map((item, idx) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div>
+                <div style="font-weight:700">${idx + 1}. ${item.correct ? "✅ To‘g‘ri" : "❌ Noto‘g‘ri"}</div>
+                <div style="font-weight:700;margin-top:4px">${esc(item.stress || item.ru)}</div>
+                <div class="muted">${esc(item.uz)}</div>
+              </div>
+              <button class="btn btn-sm" data-say="${esc(item.ru)}">🔊</button>
+            </div>
+          </div>
+        `).join("")}
+      `;
+      bindSwitcher();
+      el.querySelector("#btnListenAgain").onclick = () => startListening().catch((err) => showToast(err.message));
+      el.querySelectorAll("[data-say]").forEach((b) => { b.onclick = () => speakText(b.dataset.say); });
+      return;
+    }
+
+    setBackAction(null);
+    el.innerHTML = switcher + `
+      <div class="card">
+        <h2 class="card-title">🎧 Tinglab tushunish</h2>
+        <p class="muted">Ruscha gap yoki so‘zni eshiting va 4 ta o‘zbekcha variantdan to‘g‘risini toping. Har bir to‘g‘ri javob +5 XP.</p>
+        <button class="btn btn-primary btn-block" id="btnStartListen">Tinglash mashqini boshlash</button>
+      </div>
+    `;
+    bindSwitcher();
+    el.querySelector("#btnStartListen").onclick = () => startListening().catch((err) => showToast(err.message));
+  }
+
+  async function startBuilder() {
+    const data = await api("/api/v1/practice/builder");
+    state.builderItems = data.items || [];
+    state.builderSessionsToday = data.sessions_today || 0;
+    state.builderMaxSessions = data.max_rewarded_sessions || 5;
+    state.builderIndex = 0;
+    state.builderPicked = state.builderItems.map(() => []);
+    state.builderResult = null;
+    state.builderView = "running";
+    renderQuiz();
+  }
+
+  function renderBuilderSection(el, switcher, bindSwitcher) {
+    const goMenu = () => { state.builderView = "menu"; setBackAction(null); renderQuiz(); };
+    if (state.builderView === "running") {
+      const it = state.builderItems[state.builderIndex];
+      if (!it) { goMenu(); return; }
+      setBackAction(goMenu);
+      const picked = state.builderPicked[state.builderIndex] || [];
+      const pct = Math.round(((state.builderIndex + 1) / state.builderItems.length) * 100);
+      el.innerHTML = switcher + `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="badge">🔤 Gap tuzish · ${esc(it.level)}</span>
+            <span class="muted">${state.builderIndex + 1} / ${state.builderItems.length}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div style="font-weight:700;margin-top:8px">🇺🇿 ${esc(it.uz)}</div>
+          <div class="builder-slot" id="builderSlot">
+            ${picked.length === 0 ? `<span class="muted">Quyidagi so‘zlarni tartib bilan bosing...</span>` : picked.map((tIdx, pos) => `<button class="token-chip placed" data-rm="${pos}">${esc(it.tokens[tIdx])}</button>`).join("")}
+          </div>
+          <div class="token-pool">
+            ${(it.tokens || []).map((tok, idx) => `<button class="token-chip ${picked.includes(idx) ? "used" : ""}" data-add="${idx}" ${picked.includes(idx) ? "disabled" : ""}>${esc(tok)}</button>`).join("")}
+          </div>
+          <div class="grid-2" style="margin-top:8px">
+            <button class="btn" id="btnBuilderCancel">Bekor qilish</button>
+            <button class="btn btn-primary" id="btnBuilderNext" ${picked.length === 0 ? "disabled" : ""}>
+              ${state.builderIndex + 1 === state.builderItems.length ? "Tekshirish 🏁" : "Keyingi ➡️"}
+            </button>
+          </div>
+        </div>
+      `;
+      bindSwitcher();
+      el.querySelectorAll("[data-add]").forEach((b) => {
+        b.onclick = () => {
+          picked.push(Number(b.dataset.add));
+          state.builderPicked[state.builderIndex] = picked;
+          renderQuiz();
+        };
+      });
+      el.querySelectorAll("[data-rm]").forEach((b) => {
+        b.onclick = () => {
+          picked.splice(Number(b.dataset.rm), 1);
+          state.builderPicked[state.builderIndex] = picked;
+          renderQuiz();
+        };
+      });
+      el.querySelector("#btnBuilderCancel").onclick = goMenu;
+      el.querySelector("#btnBuilderNext").onclick = async () => {
+        if (state.builderIndex + 1 < state.builderItems.length) { state.builderIndex++; renderQuiz(); return; }
+        const answers = state.builderItems.map((x, idx) => ({
+          id: x.id,
+          sentence: (state.builderPicked[idx] || []).map((tIdx) => x.tokens[tIdx]).join(" ")
+        }));
+        try {
+          state.builderResult = await api("/api/v1/practice/builder/submit", { method: "POST", json: { answers } });
+          state.builderView = "result";
+          await loadMe();
+          renderQuiz();
+        } catch (err) { showToast(err.message); }
+      };
+      return;
+    }
+
+    if (state.builderView === "result" && state.builderResult) {
+      setBackAction(goMenu);
+      const r = state.builderResult;
+      el.innerHTML = switcher + `
+        <div class="card" style="text-align:center">
+          <div style="font-size:38px">🔤</div>
+          <h2 class="card-title">Gap tuzish yakunlandi!</h2>
+          <p style="font-size:18px;font-weight:700;margin:6px 0">${r.score} / ${r.total} to‘g‘ri · +${r.xp_awarded} XP ⭐</p>
+          ${r.xp_note ? `<p class="muted">${esc(r.xp_note)}</p>` : ""}
+          <button class="btn btn-primary btn-block" id="btnBuilderAgain">Yana mashq</button>
+        </div>
+        ${(r.results || []).map((item, idx) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div>
+                <div style="font-weight:700">${idx + 1}. ${item.correct ? "✅ To‘g‘ri" : "❌ Noto‘g‘ri"}</div>
+                <div style="font-weight:700;margin-top:4px">${esc(item.stress || item.ru)}</div>
+                ${!item.correct && item.given ? `<div class="muted">Siz yozgan: <s>${esc(item.given)}</s></div>` : ""}
+                <div class="muted">${esc(item.uz)}</div>
+              </div>
+              <button class="btn btn-sm" data-say="${esc(item.ru)}">🔊</button>
+            </div>
+          </div>
+        `).join("")}
+      `;
+      bindSwitcher();
+      el.querySelector("#btnBuilderAgain").onclick = () => startBuilder().catch((err) => showToast(err.message));
+      el.querySelectorAll("[data-say]").forEach((b) => { b.onclick = () => speakText(b.dataset.say); });
+      return;
+    }
+
+    setBackAction(null);
+    el.innerHTML = switcher + `
+      <div class="card">
+        <h2 class="card-title">🔤 Gap tuzish mashqi</h2>
+        <p class="muted">O‘zbekcha tarjimaga qarab aralashtirilgan ruscha so‘zlardan to‘g‘ri gap yig‘ing. Har bir to‘g‘ri gap +5 XP.</p>
+        <button class="btn btn-primary btn-block" id="btnStartBuilder">Gap tuzishni boshlash</button>
+      </div>
+    `;
+    bindSwitcher();
+    el.querySelector("#btnStartBuilder").onclick = () => startBuilder().catch((err) => showToast(err.message));
+  }
+
+  async function toggleAudioUpload(endpoint, kind) {
+    if (!state.recording) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const src = ctx.createMediaStreamSource(stream);
+        const proc = ctx.createScriptProcessor(4096, 1, 1);
+        const chunks = [];
+        proc.onaudioprocess = (e) => { chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+        src.connect(proc);
+        proc.connect(ctx.destination);
+        state.recorderState = { stream, ctx, src, proc, chunks, sampleRate: ctx.sampleRate };
+        state.recording = true;
+        renderAI();
+      } catch (_) {
+        showToast("Mikrofonga ruxsat berilmadi");
+      }
+      return;
+    }
+    const rec = state.recorderState;
+    state.recording = false;
+    state.recorderState = null;
+    if (!rec) return;
+    rec.proc.disconnect();
+    rec.src.disconnect();
+    rec.stream.getTracks().forEach((t) => t.stop());
+    const wavBlob = encodeWAVFromChunks(rec.chunks, rec.sampleRate, 16000);
+    await rec.ctx.close().catch(() => {});
+    showToast("Ovoz tahlil qilinmoqda...");
+    try {
+      const fd = new FormData();
+      fd.append("audio", wavBlob, "voice.wav");
+      fd.append("mime_type", "audio/wav");
+      const res = await api(endpoint, { method: "POST", body: fd });
+      state.me.user = res.user;
+      if (res.ai_remaining !== undefined) state.me.ai_remaining = res.ai_remaining;
+      if (kind === "roleplay") {
+        state.rpMessages.push({ role: "user", content: res.transcript || "[Ovozli xabar]" });
+        state.rpMessages.push({ role: "model", content: res.reply });
+        state.rpTurnsUsed = res.turns_used;
+      }
+      updateHeader();
+      showToast(`+${res.xp_awarded || 5} XP ⭐`);
+      renderAI();
+    } catch (err) {
+      showToast(err.message);
+      renderAI();
     }
   }
 

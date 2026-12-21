@@ -491,3 +491,50 @@ body {
   font-size: 14px;
   line-height: 1.5;
 }
+
+.builder-slot {
+  min-height: 54px;
+  padding: 10px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.token-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.token-chip {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.token-chip.used {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.token-chip.placed {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+
+.mic-btn {
+  flex: 0 0 auto;
+  width: 42px;
+  padding: 0;
+}

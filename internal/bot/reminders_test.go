@@ -48,6 +48,14 @@ func (f *fakeTelegram) handler(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"ok":false,"error_code":403,"description":"Forbidden: bot was blocked by the user"}`))
 		return
 	}
+	if strings.Contains(r.URL.Path, "/file/") {
+		_, _ = w.Write([]byte("fake-ogg-bytes"))
+		return
+	}
+	if path.Base(r.URL.Path) == "getFile" {
+		_, _ = w.Write([]byte(`{"ok":true,"result":{"file_id":"voice-1","file_path":"voice/voice-1.ogg"}}`))
+		return
+	}
 	_, _ = w.Write([]byte(`{"ok":true,"result":{"message_id":1}}`))
 }
 

@@ -145,6 +145,13 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("POST /api/v1/quiz/placement/submit", s.withAuth(s.handleSubmitPlacement))
 	mux.Handle("GET /api/v1/quiz/daily", s.withAuth(s.handleGetDailyQuiz))
 	mux.Handle("POST /api/v1/quiz/daily/submit", s.withAuth(s.handleSubmitDailyQuiz))
+	mux.Handle("GET /api/v1/quiz/mistakes", s.withAuth(s.handleGetQuizMistakes))
+	mux.Handle("POST /api/v1/quiz/mistakes/submit", s.withAuth(s.handleSubmitQuizMistakes))
+
+	mux.Handle("GET /api/v1/practice/listening", s.withAuth(s.handleGetListening))
+	mux.Handle("POST /api/v1/practice/listening/submit", s.withAuth(s.handleSubmitListening))
+	mux.Handle("GET /api/v1/practice/builder", s.withAuth(s.handleGetBuilder))
+	mux.Handle("POST /api/v1/practice/builder/submit", s.withAuth(s.handleSubmitBuilder))
 
 	mux.Handle("GET /api/v1/cases", s.withAuth(s.handleListCases))
 	mux.Handle("POST /api/v1/cases/start", s.withAuth(s.handleStartCases))
@@ -154,12 +161,14 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("POST /api/v1/streak/freeze", s.withAuth(s.handleBuyStreakFreeze))
 	mux.Handle("GET /api/v1/ai/history", s.withAuth(s.handleGetAIHistory))
 	mux.Handle("POST /api/v1/ai/chat", s.withAuth(s.handleAIChat))
+	mux.Handle("POST /api/v1/ai/chat/audio", s.withAuth(s.handleAIChatAudio))
 	mux.Handle("DELETE /api/v1/ai/history", s.withAuth(s.handleClearAIHistory))
 
 	mux.Handle("GET /api/v1/roleplay", s.withAuth(s.handleListRolePlays))
 	mux.Handle("POST /api/v1/roleplay/{id}/start", s.withAuth(s.handleStartRolePlay))
 	mux.Handle("GET /api/v1/roleplay/{id}/history", s.withAuth(s.handleGetRolePlayHistory))
 	mux.Handle("POST /api/v1/roleplay/{id}/message", s.withAuth(s.handleRolePlayMessage))
+	mux.Handle("POST /api/v1/roleplay/{id}/audio", s.withAuth(s.handleRolePlayAudio))
 	mux.Handle("POST /api/v1/roleplay/{id}/finish", s.withAuth(s.handleFinishRolePlay))
 
 	mux.Handle("GET /api/v1/pronunciation/drills", s.withAuth(s.handleGetDrills))

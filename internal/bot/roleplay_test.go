@@ -247,22 +247,31 @@ func TestRolePlayGuards(t *testing.T) {
 	router.HandleUpdate(ctx, callback(uid, "rp:start:rp_doctor"))
 	tg.take()
 
-	// A voice note is not sent to pronunciation scoring or the AI.
+	// A voice note inside a role-play is downloaded, transcribed, replied to in character, and saved.
+	const voiceUID = 509
+	router.HandleUpdate(ctx, callback(voiceUID, "rp:start:rp_doctor"))
+	tg.take()
+	gem.set("🎤 У меня болит голова.\n\nДавно болит голова?\n🇺🇿 Boshingiz anchadan beri og‘riyaptimi?", 0)
 	router.HandleUpdate(ctx, telegram.Update{Message: &telegram.Message{
 		MessageID: 2,
-		From:      &telegram.User{ID: uid, FirstName: "Sardor"},
-		Chat:      telegram.Chat{ID: uid, Type: "private"},
+		From:      &telegram.User{ID: voiceUID, FirstName: "Sardor"},
+		Chat:      telegram.Chat{ID: voiceUID, Type: "private"},
 		Voice:     &telegram.Voice{FileID: "voice-1", MimeType: "audio/ogg", FileSize: 10},
 	}})
 	calls := tg.take()
+	gotFile := false
 	for _, c := range calls {
 		if c.Method == "getFile" {
-			t.Fatal("voice note in a role-play was downloaded")
+			gotFile = true
 		}
 	}
-	if txt := lastSent(t, calls); !strings.Contains(txt, "matn bilan yozing") {
-		t.Fatalf("voice hint: %q", txt)
+	if !gotFile {
+		t.Fatal("expected voice note in role-play to be downloaded via getFile")
 	}
+	if txt := lastSent(t, calls); !strings.Contains(txt, "У меня болит голова") || !strings.Contains(txt, "Давно болит голова") {
+		t.Fatalf("voice role-play reply: %q", txt)
+	}
+	gem.take()
 
 	// An over-long answer is refused before the quota is charged.
 	router.HandleUpdate(ctx, message(uid, "private", strings.Repeat("а", RolePlayMaxInputRunes+1)))
