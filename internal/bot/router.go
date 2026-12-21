@@ -141,7 +141,7 @@ func (r *Router) Enqueue(upd telegram.Update) bool {
 func (r *Router) SetupCommands(ctx context.Context) {
 	cmds := []telegram.BotCommand{
 		{Command: "start", Description: "Bosh menyu va Mini Ilova"},
-		{Command: "lessons", Description: "A1–B1 rus tili darslari"},
+		{Command: "lessons", Description: "A1–B2 rus tili darslari"},
 		{Command: "words", Description: "So‘z yodlash kartochkalari (SRS)"},
 		{Command: "quiz", Description: "Kunlik 5 savolli test"},
 		{Command: "listen", Description: "Tinglab tushunish mashqi"},

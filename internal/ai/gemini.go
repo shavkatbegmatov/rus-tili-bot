@@ -491,7 +491,7 @@ Javob qisqa, tartibli va o'zbek tilida bo'lsin.`, lvl)
 	default: // "chat"
 		return fmt.Sprintf(`Sen "Анна" ismli mehribon rus tili repetitorisan. O'quvchi — o'zbek tilida so'zlashuvchi, joriy darajasi: %s.
 Qoidalar:
-- Rus tilida o'quvchi darajasiga mos tabiiy javob yoz (A1 uchun qisqa va sodda gaplar, B1 uchun boyroq).
+- Rus tilida o'quvchi darajasiga mos tabiiy javob yoz (A1 uchun qisqa va sodda gaplar, B1 uchun boyroq, B2 uchun tabiiy rasmiy/so'zlashuv uslubi va idiomalar).
 - Agar o'quvchi ruscha yozishda xato qilsa, muloyimlik bilan to'g'ri variantni ko'rsat va o'zbekcha qisqa izoh ber.
 - Ruscha javobing ostida o'zbekcha qisqa tarjimasini keltir.
 - Oxirida suhbatni davom ettirish uchun bitta qiziq savol ber.
@@ -501,7 +501,7 @@ Javob hajmi ixcham bo'lsin (Telegramda o'qishga qulay).`, lvl)
 
 func normalizeLevel(lvl string) string {
 	switch strings.ToUpper(strings.TrimSpace(lvl)) {
-	case "A2", "B1":
+	case "A2", "B1", "B2":
 		return strings.ToUpper(strings.TrimSpace(lvl))
 	default:
 		return "A1"

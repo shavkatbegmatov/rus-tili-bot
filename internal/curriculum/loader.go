@@ -121,7 +121,7 @@ func Load() (*Catalog, error) {
 		VerbDrillsByTopic: make(map[string][]VerbDrill),
 	}
 
-	lessonFiles := []string{"data/lessons_a1.json", "data/lessons_a2.json", "data/lessons_b1.json"}
+	lessonFiles := []string{"data/lessons_a1.json", "data/lessons_a2.json", "data/lessons_b1.json", "data/lessons_b2.json"}
 	for _, path := range lessonFiles {
 		var batch []Lesson
 		if err := readEmbeddedJSON(path, &batch); err != nil {

@@ -111,8 +111,8 @@ func (s *Server) handleSetLevel(w http.ResponseWriter, r *http.Request, user db.
 		return
 	}
 	lvl := strings.ToUpper(strings.TrimSpace(body.Level))
-	if lvl != "A1" && lvl != "A2" && lvl != "B1" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "level must be A1, A2, or B1"})
+	if lvl != "A1" && lvl != "A2" && lvl != "B1" && lvl != "B2" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "level must be A1, A2, B1, or B2"})
 		return
 	}
 	if err := s.store.SetUserLevel(r.Context(), user.TelegramID, lvl, false); err != nil {
@@ -166,7 +166,7 @@ func (s *Server) handleUpdateSettings(w http.ResponseWriter, r *http.Request, us
 func (s *Server) handleListLessons(w http.ResponseWriter, r *http.Request, user db.User) {
 	level := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("level")))
 	var list []curriculum.Lesson
-	if level == "A1" || level == "A2" || level == "B1" {
+	if level == "A1" || level == "A2" || level == "B1" || level == "B2" {
 		list = s.catalog.LessonsByLevel[level]
 	} else {
 		list = s.catalog.AllLessons
@@ -257,7 +257,7 @@ func (s *Server) handleCompleteLesson(w http.ResponseWriter, r *http.Request, us
 func (s *Server) handleSRSDue(w http.ResponseWriter, r *http.Request, user db.User) {
 	now := time.Now()
 	level := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("level")))
-	if level != "A1" && level != "A2" && level != "B1" {
+	if level != "A1" && level != "A2" && level != "B1" && level != "B2" {
 		level = user.Level
 	}
 
@@ -316,7 +316,7 @@ func (s *Server) handleSRSEnroll(w http.ResponseWriter, r *http.Request, user db
 	}
 	_ = decodeJSON(w, r, &body, 4096)
 	level := strings.ToUpper(strings.TrimSpace(body.Level))
-	if level != "A1" && level != "A2" && level != "B1" {
+	if level != "A1" && level != "A2" && level != "B1" && level != "B2" {
 		level = user.Level
 	}
 	now := time.Now()
@@ -442,7 +442,7 @@ func (s *Server) handleGetPlacement(w http.ResponseWriter, r *http.Request, user
 
 func (s *Server) handleGetDailyQuiz(w http.ResponseWriter, r *http.Request, user db.User) {
 	level := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("level")))
-	if level != "A1" && level != "A2" && level != "B1" {
+	if level != "A1" && level != "A2" && level != "B1" && level != "B2" {
 		level = user.Level
 	}
 	pool := append([]curriculum.QuizQuestion(nil), s.catalog.QuizzesByLevel[level]...)
@@ -829,7 +829,7 @@ func readUploadedAudio(w http.ResponseWriter, r *http.Request) ([]byte, string, 
 func (s *Server) handleGetDrills(w http.ResponseWriter, r *http.Request, user db.User) {
 	level := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("level")))
 	var drills []curriculum.PronunciationDrill
-	if level == "A1" || level == "A2" || level == "B1" {
+	if level == "A1" || level == "A2" || level == "B1" || level == "B2" {
 		drills = s.catalog.DrillsByLevel[level]
 	} else {
 		drills = s.catalog.PronunciationDrills

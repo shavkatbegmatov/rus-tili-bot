@@ -1,0 +1,508 @@
+[
+  {
+    "id": "b2_01",
+    "level": "B2",
+    "order": 1,
+    "title_uz": "Ish suhbati va rezyume",
+    "title_ru": "Собеседование и резюме",
+    "summary_uz": "Professional tajriba, yutuqlar, kutilayotgan maosh va murakkab savollarga ishonchli, rasmiy rus tilida javob berish.",
+    "xp_reward": 40,
+    "grammar_sections": [
+      {
+        "heading": "1. Tajriba va yutuqlarni ifodalash",
+        "explanation_uz": "Ish suhbatida oddiy «я делал» o‘rniga kuchliroq fe’llardan foydalaning: «реализовал проект», «оптимизировал процесс», «руководил командой», «повысил показатели».",
+        "examples": [
+          {
+            "ru": "Я руководил командой из пяти человек.",
+            "stress": "Я руководи́л кома́ндой из пяти́ челове́к.",
+            "phonetic": "boshqarganman",
+            "uz": "Men besh kishilik jamoani boshqarganman."
+          },
+          {
+            "ru": "Мы успешно запустили новый продукт.",
+            "stress": "Мы успе́шно запусти́ли но́вый проду́кт.",
+            "phonetic": "muvaffaqiyatli ishga tushirdik",
+            "uz": "Biz yangi mahsulotni muvaffaqiyatli ishga tushirdik."
+          }
+        ]
+      },
+      {
+        "heading": "2. Maosh va shartlarni muloyim muhokama qilish",
+        "explanation_uz": "Kutilayotgan maosh va imtiyozlar haqida «я рассчитываю на…», «для меня важно…», «предусмотрен ли…» kabi rasmiy iboralar ishlatiladi.",
+        "examples": [
+          {
+            "ru": "Я рассчитываю на конкурентную зарплату.",
+            "stress": "Я рассчи́тываю на конкуре́нтную зарпла́ту.",
+            "phonetic": "umid qilaman / kutaman",
+            "uz": "Men raqobatbardosh maoshga umid qilaman."
+          },
+          {
+            "ru": "Предусмотрен ли гибридный график работы?",
+            "stress": "Предусмо́трен ли гибри́дный гра́фик рабо́ты?",
+            "phonetic": "ko‘zda tutilganmi",
+            "uz": "Gibrid ish jadvali ko‘zda tutilganmi?"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "HR-менеджер",
+        "ru": "Расскажите о вашем главном достижении на прошлой работе.",
+        "uz": "Oldingi ishingizdagi eng katta yutug‘ingiz haqida aytib bering."
+      },
+      {
+        "speaker": "Дилшод",
+        "ru": "Я оптимизировал обработку заявок, и время ответа сократилось вдвое.",
+        "uz": "Arizalarni qayta ishlashni optimallashtirdim va javob vaqti ikki barobar qisqardi."
+      },
+      {
+        "speaker": "HR-менеджер",
+        "ru": "Впечатляет! Какие у вас ожидания по уровню дохода?",
+        "uz": "Ta’sirli! Daromad darajasi bo‘yicha kutishlaringiz qanday?"
+      },
+      {
+        "speaker": "Дилшод",
+        "ru": "Я ориентируюсь на рынок и готов обсудить условия после технического этапа.",
+        "uz": "Men bozorga qarayman va texnik bosqichdan keyin shartlarni muhokama qilishga tayyorman."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "У меня обширный опыт в управлении проектами",
+        "stress": "У меня́ обши́рный о́пыт в управле́нии прое́ктами",
+        "uz": "Loyihalarni boshqarishda keng tajribam bor"
+      },
+      {
+        "ru": "Я быстро адаптируюсь к новым задачам",
+        "stress": "Я бы́стро адапти́руюсь к но́вым зада́чам",
+        "uz": "Men yangi vazifalarga tez moslashaman"
+      },
+      {
+        "ru": "Подскажите, какие перспективы роста предусмотрены",
+        "stress": "Подскажи́те, каки́е перспекти́вы ро́ста предусмо́трены",
+        "uz": "Ayting-chi, o‘sish istiqbollari qanday ko‘zda tutilgan"
+      }
+    ]
+  },
+  {
+    "id": "b2_02",
+    "level": "B2",
+    "order": 2,
+    "title_uz": "Hujjatlar va rasmiy muloqot",
+    "title_ru": "Документы и официальное общение",
+    "summary_uz": "Shartnoma, ariza, rasmiy xatlar va davlat idoralarida ishlatiladigan aniq rasmiy uslub (деловой стиль).",
+    "xp_reward": 40,
+    "grammar_sections": [
+      {
+        "heading": "1. Rasmiy murojaat va so‘rov iboralari",
+        "explanation_uz": "Rasmiy xat va arizalarda «прошу вас», «в соответствии с», «на основании», «во вложении» iboralari asosiy rol o‘ynaydi.",
+        "examples": [
+          {
+            "ru": "Направляю вам подписанный договор во вложении.",
+            "stress": "Направля́ю вам подпи́санный догово́р во вложе́нии.",
+            "phonetic": "ilova qilib yuboryapman",
+            "uz": "Sizga imzolangan shartnomani ilova qilib yuboryapman."
+          },
+          {
+            "ru": "В соответствии с условиями контракта срок продлён.",
+            "stress": "В соотве́тствии с усло́виями контра́кта срок продлён.",
+            "phonetic": "muvofiq ravishda",
+            "uz": "Shartnoma shartlariga muvofiq muddat uzaytirildi."
+          }
+        ]
+      },
+      {
+        "heading": "2. Kelishuv va tasdiqlash",
+        "explanation_uz": "Hujjat bilan ishlashda muhim fe’llar: «согласовать» (kelishmoq), «утвердить» (tasdiqlamoq), «оформить» (rasmiylashtirmoq), «продлить» (uzaytirmoq).",
+        "examples": [
+          {
+            "ru": "Необходимо согласовать этот пункт с юристом.",
+            "stress": "Необходи́мо согласова́ть э́тот пункт с юри́стом.",
+            "phonetic": "kelishish zarur",
+            "uz": "Bu bandni yurist bilan kelishish zarur."
+          },
+          {
+            "ru": "Просим подтвердить получение уведомления.",
+            "stress": "Про́сим подтверди́ть получе́ние уведомле́ния.",
+            "phonetic": "xabarnoma olinganini tasdiqlang",
+            "uz": "Xabarnoma olinganini tasdiqlashingizni so‘raymiz."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Юрист",
+        "ru": "Вы уже ознакомились с новой редакцией соглашения?",
+        "uz": "Kelishuvning yangi tahriri bilan tanishib chiqdingizmi?"
+      },
+      {
+        "speaker": "Малика",
+        "ru": "Да, но у нас есть замечание по пункту об оплате.",
+        "uz": "Ha, lekin to‘lov haqidagi band bo‘yicha e’tirozimiz bor."
+      },
+      {
+        "speaker": "Юрист",
+        "ru": "Пришлите ваши правки на почту, и мы внесём изменения.",
+        "uz": "Tuzatishlaringizni pochtaga yuboring, biz o‘zgartirish kiritamiz."
+      },
+      {
+        "speaker": "Малика",
+        "ru": "Хорошо, отправлю документ до конца рабочего дня.",
+        "uz": "Yaxshi, hujjatni ish kuni oxirigacha yuboraman."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Прошу предоставить копию справки",
+        "stress": "Прошу́ предоста́вить ко́пию спра́вки",
+        "uz": "Ma’lumotnomaning nusxasini taqdim etishingizni so‘rayman"
+      },
+      {
+        "ru": "Документ вступает в силу после подписания",
+        "stress": "Докуме́нт вступа́ет в си́лу по́сле подписа́ния",
+        "uz": "Hujjat imzolangandan keyin kuchga kiradi"
+      },
+      {
+        "ru": "Мы рассмотрим ваше обращение в кратчайшие сроки",
+        "stress": "Мы рассмо́трим ва́ше обраще́ние в кратча́йшие сро́ки",
+        "uz": "Murojaatingizni eng qisqa muddatda ko‘rib chiqamiz"
+      }
+    ]
+  },
+  {
+    "id": "b2_03",
+    "level": "B2",
+    "order": 3,
+    "title_uz": "Tibbiyot va sog‘liq",
+    "title_ru": "В больнице и аптеке",
+    "summary_uz": "Alomatlarni aniq tasvirlash, shifokor ko‘rigida savol berish, retsept va dori qo‘llanilishini tushunish.",
+    "xp_reward": 40,
+    "grammar_sections": [
+      {
+        "heading": "1. Alomatlarni aniq aytish",
+        "explanation_uz": "Oddiy «болит голова» dan tashqari: «повышенная температура», «головокружение», «аллергическая реакция», «давление скачет».",
+        "examples": [
+          {
+            "ru": "У меня кружится голова и слабость.",
+            "stress": "У меня́ кру́жится голова́ и сла́бость.",
+            "phonetic": "boshim aylanyapti va holsizlik",
+            "uz": "Boshim aylanyapti va holsizlik bor."
+          },
+          {
+            "ru": "Эта боль появляется после физической нагрузки.",
+            "stress": "Э́та боль появля́ется по́сле физи́ческой нагру́зки.",
+            "phonetic": "jismoniy zo‘riqishdan keyin",
+            "uz": "Bu og‘riq jismoniy zo‘riqishdan keyin paydo bo‘ladi."
+          }
+        ]
+      },
+      {
+        "heading": "2. Davolanish va dorilar haqida so‘rash",
+        "explanation_uz": "Dorixonada yoki shifokorda: «побочные эффекты» (nojo‘ya ta’sirlar), «дозировка» (me’yor), «курс лечения» (davolash kursi).",
+        "examples": [
+          {
+            "ru": "Есть ли у этого лекарства побочные эффекты?",
+            "stress": "Есть ли у э́того лека́рства побо́чные эффе́кты?",
+            "phonetic": "nojo‘ya ta’sirlar",
+            "uz": "Bu dorining nojo‘ya ta’sirlari bormi?"
+          },
+          {
+            "ru": "Мне нужно принимать таблетки до или после еды?",
+            "stress": "Мне ну́жно принима́ть табле́тки до и́ли по́сле еды́?",
+            "phonetic": "ovqatdan oldin yoki keyin",
+            "uz": "Tabletkalarni ovqatdan oldin ichishim kerakmi yoki keyin?"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Врач",
+        "ru": "Как давно вы заметили эти симптомы?",
+        "uz": "Bu alomatlarni qachondan beri sezyapsiz?"
+      },
+      {
+        "speaker": "Сардор",
+        "ru": "Примерно три дня назад поднялась температура и начался кашель.",
+        "uz": "Taxminan uch kun oldin isitmam ko‘tarildi va yo‘tal boshlandi."
+      },
+      {
+        "speaker": "Врач",
+        "ru": "Я выпишу вам рецепт и направлю на анализ крови.",
+        "uz": "Sizga retsept yozib beraman va qon tahliliga yuboraman."
+      },
+      {
+        "speaker": "Сардор",
+        "ru": "Спасибо, когда мне лучше прийти на повторный приём?",
+        "uz": "Rahmat, qayta ko‘rikka qachon kelganim ma’qul?"
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "У меня аллергия на антибиотики",
+        "stress": "У меня́ аллерги́я на антибио́тики",
+        "uz": "Menda antibiotiklarga allergiya bor"
+      },
+      {
+        "ru": "Подберите, пожалуйста, аналог подешевле",
+        "stress": "Подбери́те, пожа́луйста, ана́лог подеше́вле",
+        "uz": "Iltimos, arzonroq muqobilini topib bering"
+      },
+      {
+        "ru": "Необходимо соблюдать строгий режим сна",
+        "stress": "Необходи́мо соблюда́ть стро́гий режи́м сна",
+        "uz": "Qat’iy uyqu tartibiga rioya qilish zarur"
+      }
+    ]
+  },
+  {
+    "id": "b2_04",
+    "level": "B2",
+    "order": 4,
+    "title_uz": "Biznes, muzokara va IT muloqoti",
+    "title_ru": "Деловое общение и переговоры",
+    "summary_uz": "Muzokarada pozitsiyani asoslash, murosa topish, muddat (дедлайн) va mas’uliyatni aniq kelishish.",
+    "xp_reward": 40,
+    "grammar_sections": [
+      {
+        "heading": "1. Fikrni asoslash va qarshi dalil keltirish",
+        "explanation_uz": "Muzokarada keskin «нет» o‘rniga: «мы готовы рассмотреть…», «с одной стороны…, с другой стороны…», «при условии, что…» ishlatiladi.",
+        "examples": [
+          {
+            "ru": "Мы согласны на этот бюджет при условии соблюдения сроков.",
+            "stress": "Мы согла́сны на э́тот бюдже́т при усло́вии соблюде́ния сро́ков.",
+            "phonetic": "muddatga rioya qilingan taqdirda",
+            "uz": "Muddatlarga rioya qilingan taqdirda bu byudjetga rozimiz."
+          },
+          {
+            "ru": "Предлагаю найти компромисс по стоимости поддержки.",
+            "stress": "Предлага́ю найти́ компроми́сс по сто́имости подде́ржки.",
+            "phonetic": "murosa topishni taklif qilaman",
+            "uz": "Qo‘llab-quvvatlash narxi bo‘yicha murosa topishni taklif qilaman."
+          }
+        ]
+      },
+      {
+        "heading": "2. IT va loyiha boshqaruvi iboralari",
+        "explanation_uz": "Zamonaviy jamoalarda tez-tez uchraydi: «релиз», «приоритет», «согласовать требования», «выявить узкое место» (muammoli joyni aniqlash).",
+        "examples": [
+          {
+            "ru": "Давайте уточним приоритеты на следующий спринт.",
+            "stress": "Дава́йте уточни́м приорите́ты на сле́дующий спринт.",
+            "phonetic": "ustuvorliklarni aniqlaylik",
+            "uz": "Keling, keyingi sprint uchun ustuvor vazifalarni aniqlashtirib olaylik."
+          },
+          {
+            "ru": "После тестирования мы перенесём релиз на пятницу.",
+            "stress": "По́сле тести́рования мы перенесём рели́з на пя́тницу.",
+            "phonetic": "sinovdan keyin ko‘chiramiz",
+            "uz": "Sinovdan keyin relizni jumaga ko‘chiramiz."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Заказчик",
+        "ru": "Сможете ли вы закончить интеграцию до конца месяца?",
+        "uz": "Integratsiyani oy oxirigacha yakunlay olasizmi?"
+      },
+      {
+        "speaker": "Тимур",
+        "ru": "При текущих требованиях это рискованно, лучше заложить ещё неделю.",
+        "uz": "Joriy talablar bilan bu xavfli, yana bir hafta qo‘shib qo‘yish ma’qul."
+      },
+      {
+        "speaker": "Заказчик",
+        "ru": "А если мы сначала запустим только основной функционал?",
+        "uz": "Agar avval faqat asosiy funksionalni ishga tushirsak-chi?"
+      },
+      {
+        "speaker": "Тимур",
+        "ru": "Отличный вариант, тогда мы точно уложимся в срок.",
+        "uz": "Ajoyib variant, unda muddatga aniq ulguramiz."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Давайте подведём итоги нашей встречи",
+        "stress": "Дава́йте подведём ито́ги на́шей встре́чи",
+        "uz": "Keling, uchrashuvimiz yakunlarini sarhisob qilaylik"
+      },
+      {
+        "ru": "Это решение выгодно для обеих сторон",
+        "stress": "Э́то реше́ние вы́годно для обе́их сторо́н",
+        "uz": "Bu qaror har ikki tomon uchun foydali"
+      },
+      {
+        "ru": "Мы обязательно учтём ваши пожелания",
+        "stress": "Мы обяза́тельно учтём ва́ши пожела́ния",
+        "uz": "Istaklaringizni albatta inobatga olamiz"
+      }
+    ]
+  },
+  {
+    "id": "b2_05",
+    "level": "B2",
+    "order": 5,
+    "title_uz": "Sifatdosh va ravishdoshlar",
+    "title_ru": "Причастия и деепричастия",
+    "summary_uz": "Uzun ruscha gaplarni ixcham va adabiy qilish: «читающий / прочитанный» (sifatdosh) hamda «читая / прочитав» (ravishdosh).",
+    "xp_reward": 40,
+    "grammar_sections": [
+      {
+        "heading": "1. Sifatdosh (Причастие) — «который» o‘rniga",
+        "explanation_uz": "Faol sifatdosh: «человек, читающий книгу» (kitob o‘qiyotgan odam). Majhul sifatdosh: «книга, написанная автором» (muallif tomonidan yozilgan kitob).",
+        "examples": [
+          {
+            "ru": "Сотрудник, отвечающий за проект, сейчас в отпуске.",
+            "stress": "Сотру́дник, отвеча́ющий за прое́кт, сейча́с в о́тпуске.",
+            "phonetic": "loyiha uchun mas’ul xodim",
+            "uz": "Loyiha uchun mas’ul xodim hozir ta’tilda."
+          },
+          {
+            "ru": "Все ошибки, найденные при проверке, исправлены.",
+            "stress": "Все оши́бки, на́йденные при прове́рке, испра́влены.",
+            "phonetic": "topilgan xatolar tuzatilgan",
+            "uz": "Tekshiruvda topilgan barcha xatolar tuzatilgan."
+          }
+        ]
+      },
+      {
+        "heading": "2. Ravishdosh (Деепричастие) — qo‘shimcha harakat",
+        "explanation_uz": "НСВ ravishdosh («-я / -а»): «работая» (ishlayotib). СВ ravishdosh («-в / -вши»): «прочитав» (o‘qib bo‘lgach).",
+        "examples": [
+          {
+            "ru": "Прочитав письмо, он сразу перезвонил клиенту.",
+            "stress": "Прочита́в письмо́, он сра́зу перезвони́л клие́нту.",
+            "phonetic": "xatni o‘qib bo‘lgach",
+            "uz": "Xatni o‘qib bo‘lgach, u darhol mijozga qayta qo‘ng‘iroq qildi."
+          },
+          {
+            "ru": "Выходя из офиса, не забудьте выключить свет.",
+            "stress": "Выходя́ из о́фиса, не забу́дьте вы́ключить свет.",
+            "phonetic": "ofisdan chiqayotib",
+            "uz": "Ofisdan chiqayotib, chiroqni o‘chirishni unutmang."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Редактор",
+        "ru": "Вы просмотрели статью, присланную вчера вечером?",
+        "uz": "Kecha kechqurun yuborilgan maqolani ko‘rib chiqdingizmi?"
+      },
+      {
+        "speaker": "Нигора",
+        "ru": "Да, внимательно прочитав текст, я отметила пару неточностей.",
+        "uz": "Ha, matnni diqqat bilan o‘qib chiqib, bir-ikkita noaniqlikni belgiladim."
+      },
+      {
+        "speaker": "Редактор",
+        "ru": "Отправьте автору список правок, требующих срочного внимания.",
+        "uz": "Muallifga zudlik bilan e’tibor talab qiladigan tuzatishlar ro‘yxatini yuboring."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Закончив работу, мы отправились домой",
+        "stress": "Зако́нчив рабо́ту, мы отпра́вились домо́й",
+        "uz": "Ishni tugatgach, uyga yo‘l oldik"
+      },
+      {
+        "ru": "Предложение, сделанное партнёром, звучит разумно",
+        "stress": "Предложе́ние, сде́ланное партнёром, звучи́т разу́мно",
+        "uz": "Hamkor qilgan taklif oqilona eshitiladi"
+      },
+      {
+        "ru": "Используя этот метод, можно сэкономить время",
+        "stress": "Испо́льзуя э́тот ме́тод, мо́жно сэконо́мить вре́мя",
+        "uz": "Bu usuldan foydalanib, vaqtni tejash mumkin"
+      }
+    ]
+  },
+  {
+    "id": "b2_06",
+    "level": "B2",
+    "order": 6,
+    "title_uz": "Murakkab bog‘lovchilar va jonli idiomalar",
+    "title_ru": "Сложные союзы и живые выражения",
+    "summary_uz": "Fikrni ravon bog‘lash («несмотря на то что», «благодаря тому что», «следовательно») hamda tabiiy ruscha iboralar.",
+    "xp_reward": 40,
+    "grammar_sections": [
+      {
+        "heading": "1. Sabab, natija va qarama-qarshilik bog‘lovchilari",
+        "explanation_uz": "B2 nutqini bog‘lovchilar boyitadi: «несмотря на то что» (...ga qaramay), «благодаря тому что» (...tufayli — ijobiy), «из-за того что» (...sababli — salbiy).",
+        "examples": [
+          {
+            "ru": "Несмотря на усталость, мы завершили презентацию.",
+            "stress": "Несмотря́ на уста́лость, мы заверши́ли презента́цию.",
+            "phonetic": "charchoqqa qaramay",
+            "uz": "Charchoqqa qaramay, taqdimotni yakunladik."
+          },
+          {
+            "ru": "Благодаря слаженной работе команда победила.",
+            "stress": "Благодаря́ сла́женной рабо́те кома́нда победи́ла.",
+            "phonetic": "ahil ish tufayli",
+            "uz": "Ahil mehnat tufayli jamoa g‘alaba qozondi."
+          }
+        ]
+      },
+      {
+        "heading": "2. Ko‘p uchraydigan foydali iboralar (idiomalar)",
+        "explanation_uz": "Jonli nutqda juda tabiiy eshitiladi: «иметь в виду» (nazarda tutmoq), «в конце концов» (oxir-oqibat), «найти общий язык» (umumiy til topmoq).",
+        "examples": [
+          {
+            "ru": "Мы быстро нашли общий язык с коллегами.",
+            "stress": "Мы бы́стро нашли́ о́бщий язы́к с колле́гами.",
+            "phonetic": "umumiy til topdik",
+            "uz": "Biz hamkasblar bilan tezda umumiy til topdik."
+          },
+          {
+            "ru": "Имейте в виду, что встреча начнётся ровно в десять.",
+            "stress": "Име́йте в виду́, что встре́ча начнётся ро́вно в де́сять.",
+            "phonetic": "inobatda tuting",
+            "uz": "Uchrashuv roppa-rosa o‘nda boshlanishini yodda tuting."
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Анна",
+        "ru": "Честно говоря, я думала, что мы не успеем к сроку.",
+        "uz": "Rostini aytsam, muddatga ulgurmaymiz deb o‘ylagandim."
+      },
+      {
+        "speaker": "Азиз",
+        "ru": "Тем не менее, благодаря твоей идее всё получилось отлично.",
+        "uz": "Shunga qaramay, sening g‘oyang tufayli hammasi zo‘r chiqdi."
+      },
+      {
+        "speaker": "Анна",
+        "ru": "В конце концов, главное — слаженная работа всей команды.",
+        "uz": "Oxir-oqibat, eng muhimi — butun jamoaning ahil ishi."
+      }
+    ],
+    "practice_phrases": [
+      {
+        "ru": "Не стоит делать поспешные выводы",
+        "stress": "Не сто́ит де́лать поспе́шные вы́воды",
+        "uz": "Shoshilinch xulosalar chiqarish kerak emas"
+      },
+      {
+        "ru": "В данном случае это оптимальный вариант",
+        "stress": "В да́нном слу́чае э́то оптима́льный вариа́нт",
+        "uz": "Bu holatda eng maqbul variant shu"
+      },
+      {
+        "ru": "Как правило, решение находится после обсуждения",
+        "stress": "Как пра́вило, реше́ние нахо́дится по́сле обсужде́ния",
+        "uz": "Odatda yechim muhokamadan keyin topiladi"
+      }
+    ]
+  }
+]

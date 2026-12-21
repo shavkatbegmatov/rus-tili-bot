@@ -14,10 +14,10 @@ import (
 )
 
 func (r *Router) sendLessonsMenu(ctx context.Context, chatID, messageID int64, user db.User, level string) {
-	if level != "A1" && level != "A2" && level != "B1" {
+	if level != "A1" && level != "A2" && level != "B1" && level != "B2" {
 		level = user.Level
 	}
-	if level != "A1" && level != "A2" && level != "B1" {
+	if level != "A1" && level != "A2" && level != "B1" && level != "B2" {
 		level = "A1"
 	}
 
@@ -37,6 +37,7 @@ func (r *Router) sendLessonsMenu(ctx context.Context, chatID, messageID int64, u
 		{Text: levelTabLabel("A1", level), CallbackData: "lvl:A1"},
 		{Text: levelTabLabel("A2", level), CallbackData: "lvl:A2"},
 		{Text: levelTabLabel("B1", level), CallbackData: "lvl:B1"},
+		{Text: levelTabLabel("B2", level), CallbackData: "lvl:B2"},
 	})
 
 	for _, l := range lessons {

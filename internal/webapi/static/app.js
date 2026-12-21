@@ -251,7 +251,7 @@
         <h3 class="card-title">O‘qish darajasini tanlash</h3>
         <div class="muted" style="margin-bottom:8px">Joriy darajangizni istalgan payt almashtirishingiz mumkin:</div>
         <div class="seg-tabs" style="margin-bottom:0">
-          ${["A1", "A2", "B1"].map((lvl) => `<button class="seg-btn ${user.level === lvl ? "active" : ""}" data-set-lvl="${lvl}">${lvl}</button>`).join("")}
+          ${["A1", "A2", "B1", "B2"].map((lvl) => `<button class="seg-btn ${user.level === lvl ? "active" : ""}" data-set-lvl="${lvl}">${lvl}</button>`).join("")}
         </div>
       </div>
 
@@ -501,7 +501,7 @@
     };
     el.innerHTML = `
       <div class="seg-tabs">
-        ${["A1", "A2", "B1"].map((lvl) => `<button class="seg-btn ${state.lessonLevel === lvl ? "active" : ""}" data-lvl="${lvl}">${countBadge(lvl)}</button>`).join("")}
+        ${["A1", "A2", "B1", "B2"].map((lvl) => `<button class="seg-btn ${state.lessonLevel === lvl ? "active" : ""}" data-lvl="${lvl}">${countBadge(lvl)}</button>`).join("")}
       </div>
       ${state.lessons.map((l) => `
         <div class="card lesson-item" data-open-lesson="${esc(l.id)}">
@@ -606,7 +606,7 @@
 
     el.innerHTML = switcher + `
       <div class="seg-tabs">
-        ${["A1", "A2", "B1"].map((lvl) => `<button class="seg-btn ${state.srsLevel === lvl ? "active" : ""}" data-srs-lvl="${lvl}">${lvl}</button>`).join("")}
+        ${["A1", "A2", "B1", "B2"].map((lvl) => `<button class="seg-btn ${state.srsLevel === lvl ? "active" : ""}" data-srs-lvl="${lvl}">${lvl}</button>`).join("")}
       </div>
       <div class="muted" style="margin-bottom:8px;display:flex;justify-content:space-between">
         <span>Navbatda: <b>${state.srsCards.length}</b></span>
@@ -770,7 +770,7 @@
         </div>
         <div class="card">
           <h2 class="card-title">🧭 Darajani aniqlash testi</h2>
-          <p class="muted">12 ta bosqichli savol orqali rus tili darajangizni (A1, A2 yoki B1) aniq belgilang.</p>
+          <p class="muted">12 ta bosqichli savol orqali rus tili darajangizni (A1, A2, B1 yoki B2) aniq belgilang.</p>
           <button class="btn btn-block" id="btnStartPlacement">Daraja testini boshlash</button>
         </div>
       `;
@@ -1434,7 +1434,7 @@
           <button class="btn btn-primary" type="submit">Qidirish</button>
         </form>
         <div class="chip-row">
-          ${["ALL", "A1", "A2", "B1"].map((lvl) => `<button class="chip ${state.vocabLevel === lvl ? "active" : ""}" data-vlvl="${lvl}">${lvl === "ALL" ? "Hammasi" : lvl}</button>`).join("")}
+          ${["ALL", "A1", "A2", "B1", "B2"].map((lvl) => `<button class="chip ${state.vocabLevel === lvl ? "active" : ""}" data-vlvl="${lvl}">${lvl === "ALL" ? "Hammasi" : lvl}</button>`).join("")}
         </div>
         ${state.vocabTopics.length > 0 ? `
           <div class="chip-row">

@@ -35,7 +35,7 @@ func (r *Router) mainMenuMarkup() *telegram.InlineKeyboardMarkup {
 	}
 	rows = append(rows,
 		[]telegram.InlineKeyboardButton{
-			{Text: "📚 Darslar (A1–B1)", CallbackData: "menu:lessons"},
+			{Text: "📚 Darslar (A1–B2)", CallbackData: "menu:lessons"},
 			{Text: "🃏 So‘z yodlash (SRS)", CallbackData: "menu:words"},
 		},
 		[]telegram.InlineKeyboardButton{
@@ -135,11 +135,11 @@ func (r *Router) sendProfile(ctx context.Context, chatID, messageID int64, user 
 
 func (r *Router) sendHelp(ctx context.Context, chatID, messageID int64) {
 	text := "ℹ️ <b>Rus Tili Bot — Qo‘llanma</b>\n\n" +
-		"📚 <b>/lessons</b> — A1, A2, B1 darajadagi darslar (o‘zbekcha qoidalar, urg‘ular, dialog va audio).\n" +
+		"📚 <b>/lessons</b> — A1, A2, B1, B2 darajadagi darslar (o‘zbekcha qoidalar, urg‘ular, dialog va audio).\n" +
 		"🃏 <b>/words</b> — SM-2 aqlli takrorlash (kartochkalar qiyin so‘zlarni ko‘proq, osonlarini kamroq ko‘rsatadi).\n" +
 		"🎯 <b>/quiz</b> — Darajangizga mos 5 savolli kunlik test.\n" +
 		"🎧 <b>/listen</b> — Tinglab tushunish mashqi (audio → o‘zbekcha ma’no).\n" +
-		"🧭 <b>/placement</b> — 12 savolli daraja aniqlash testi (A1 / A2 / B1).\n" +
+		"🧭 <b>/placement</b> — 12 savolli daraja aniqlash testi (A1 / A2 / B1 / B2).\n" +
 		"🧩 <b>/cases</b> — Kelishik trenajyori: 6 kelishik qoidasi va mashqlari, xato qilingan gaplar keyinroq yana so‘raladi.\n" +
 		"📖 <b>/verbs</b> — Fe’l trenajyori: I/II-tuslanish, noto‘g‘ri fe’llar, НСВ/СВ va harakat fe’llari.\n" +
 		"🤖 <b>/tutor</b> — Gemini AI repetitor: ruscha suhbat, xato tuzatish va tarjima.\n" +

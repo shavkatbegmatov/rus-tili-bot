@@ -39,7 +39,7 @@ type caseSession struct {
 	Missed  []string `json:"missed,omitempty"`
 }
 
-var levelRank = map[string]int{"A1": 1, "A2": 2, "B1": 3}
+var levelRank = map[string]int{"A1": 1, "A2": 2, "B1": 3, "B2": 4}
 
 // CaseXP returns the XP for a finished case-trainer session: 5 per right answer while fewer than
 // MaxRewardedCaseSessions sessions were already recorded today.

@@ -28,7 +28,7 @@ func TestLoadCatalogIntegrity(t *testing.T) {
 		t.Fatalf("Load() failed: %v", err)
 	}
 
-	for _, lvl := range []string{"A1", "A2", "B1"} {
+	for _, lvl := range []string{"A1", "A2", "B1", "B2"} {
 		lessons := cat.LessonsByLevel[lvl]
 		if len(lessons) < 4 {
 			t.Fatalf("expected >= 4 lessons for %s, got %d", lvl, len(lessons))

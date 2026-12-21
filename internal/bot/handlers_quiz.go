@@ -291,16 +291,18 @@ func QuizXP(quizType string, score int, placementDone bool, dailyQuizzesToday in
 	return score*10 + 15
 }
 
-// ComputePlacementLevel maps placement score to CEFR level (A1, A2, B1).
+// ComputePlacementLevel maps placement score to CEFR level (A1, A2, B1, B2).
 func ComputePlacementLevel(score, total int) string {
 	if total <= 0 {
 		return "A1"
 	}
 	ratio := float64(score) / float64(total)
 	switch {
-	case ratio >= 0.72:
+	case ratio >= 0.85:
+		return "B2"
+	case ratio >= 0.65:
 		return "B1"
-	case ratio >= 0.40:
+	case ratio >= 0.35:
 		return "A2"
 	default:
 		return "A1"
