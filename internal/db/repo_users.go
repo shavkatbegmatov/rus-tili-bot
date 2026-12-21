@@ -27,6 +27,11 @@ type User struct {
 	// Tashkent day (YYYY-MM-DD) a freeze covered, or "".
 	StreakFreezes  int    `json:"streak_freezes"`
 	FreezeUsedDate string `json:"freeze_used_date"`
+	// VoiceReply enables automatic TTS audio replies after voice messages.
+	VoiceReply       bool   `json:"voice_reply"`
+	LastDigestWeek   string `json:"-"`
+	ReferredBy       int64  `json:"-"`
+	ReferralRewarded bool   `json:"-"`
 	// BotBlocked is set when Telegram refused to deliver a reminder (the user blocked the bot).
 	BotBlocked bool      `json:"-"`
 	CreatedAt  time.Time `json:"created_at"`
@@ -79,17 +84,19 @@ func (s *Store) UpsertUser(ctx context.Context, telegramID int64, username, firs
 // GetUser fetches a user by telegram_id.
 func (s *Store) GetUser(ctx context.Context, telegramID int64) (User, error) {
 	var u User
-	var placementInt, blockedInt int
+	var placementInt, blockedInt, voiceInt, refRewardedInt int
 	err := s.sql.QueryRowContext(ctx, `
 		SELECT telegram_id, username, first_name, level, xp, streak_days, longest_streak,
 		       last_active_date, daily_goal_xp, ai_mode, placement_done, reminder_hour, bot_blocked,
-		       streak_freezes, freeze_used_date, created_at, updated_at
+		       streak_freezes, freeze_used_date, voice_reply, last_digest_week, referred_by, referral_rewarded,
+		       created_at, updated_at
 		FROM users
 		WHERE telegram_id = ?
 	`, telegramID).Scan(
 		&u.TelegramID, &u.Username, &u.FirstName, &u.Level, &u.XP,
 		&u.StreakDays, &u.LongestStreak, &u.LastActive, &u.DailyGoalXP,
 		&u.AIMode, &placementInt, &u.ReminderHour, &blockedInt, &u.StreakFreezes, &u.FreezeUsedDate,
+		&voiceInt, &u.LastDigestWeek, &u.ReferredBy, &refRewardedInt,
 		&u.CreatedAt, &u.UpdatedAt,
 	)
 	if err != nil {
@@ -97,6 +104,8 @@ func (s *Store) GetUser(ctx context.Context, telegramID int64) (User, error) {
 	}
 	u.PlacementDone = placementInt == 1
 	u.BotBlocked = blockedInt == 1
+	u.VoiceReply = voiceInt == 1
+	u.ReferralRewarded = refRewardedInt == 1
 	return u, nil
 }
 
@@ -133,6 +142,18 @@ func (s *Store) SetDailyGoalXP(ctx context.Context, telegramID int64, goal int) 
 	_, err := s.sql.ExecContext(ctx, `
 		UPDATE users SET daily_goal_xp = ?, updated_at = CURRENT_TIMESTAMP WHERE telegram_id = ?
 	`, goal, telegramID)
+	return err
+}
+
+// SetVoiceReply toggles automatic voice-to-voice replies for the user.
+func (s *Store) SetVoiceReply(ctx context.Context, telegramID int64, enabled bool) error {
+	v := 0
+	if enabled {
+		v = 1
+	}
+	_, err := s.sql.ExecContext(ctx, `
+		UPDATE users SET voice_reply = ?, updated_at = CURRENT_TIMESTAMP WHERE telegram_id = ?
+	`, v, telegramID)
 	return err
 }
 

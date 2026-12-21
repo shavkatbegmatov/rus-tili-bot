@@ -91,6 +91,48 @@ func (tc *TTSCache) IsEnabled() bool {
 	return (tc.client != nil && tc.client.IsEnabled()) || (tc.local != nil && tc.local.IsEnabled())
 }
 
+// Stats returns the number of cached audio files and their total size in bytes.
+func (tc *TTSCache) Stats() (files int, bytes int64) {
+	if tc == nil {
+		return 0, 0
+	}
+	list := tc.cacheFiles()
+	for _, f := range list {
+		bytes += f.size
+	}
+	return len(list), bytes
+}
+
+// GetOrSynthesizeDialogue synthesizes each dialogue line and caches one continuous WAV with pauses.
+func (tc *TTSCache) GetOrSynthesizeDialogue(ctx context.Context, cacheID string, lines []string) ([]byte, error) {
+	if len(lines) == 0 {
+		return nil, errors.New("dialogue lines required")
+	}
+	key := cacheKey(cacheID+":"+strings.Join(lines, "|"), tc.modelName(), tc.voiceName())
+	cachePath := filepath.Join(tc.dir, "dlg_"+key+".wav")
+	if cached, ok := tc.readCached(cachePath); ok {
+		return cached, nil
+	}
+	clips := make([][]byte, 0, len(lines))
+	for _, ln := range lines {
+		ln = strings.TrimSpace(ln)
+		if ln == "" {
+			continue
+		}
+		wav, err := tc.GetOrSynthesize(ctx, ln)
+		if err != nil {
+			return nil, err
+		}
+		clips = append(clips, wav)
+	}
+	merged, err := ConcatWAVs(clips, 350)
+	if err != nil {
+		return nil, err
+	}
+	tc.writeCache(cachePath, merged)
+	return merged, nil
+}
+
 // GetOrSynthesize returns cached WAV audio for text or synthesizes via Gemini TTS (with fallback to local Piper) and persists it.
 func (tc *TTSCache) GetOrSynthesize(ctx context.Context, text string) ([]byte, error) {
 	clean := strings.TrimSpace(text)

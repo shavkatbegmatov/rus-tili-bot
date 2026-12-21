@@ -125,16 +125,24 @@ func (s *Server) handleSetLevel(w http.ResponseWriter, r *http.Request, user db.
 
 func (s *Server) handleUpdateSettings(w http.ResponseWriter, r *http.Request, user db.User) {
 	var body struct {
-		ReminderHour *int `json:"reminder_hour"`
-		DailyGoalXP  *int `json:"daily_goal_xp"`
+		ReminderHour *int  `json:"reminder_hour"`
+		DailyGoalXP  *int  `json:"daily_goal_xp"`
+		VoiceReply   *bool `json:"voice_reply"`
 	}
 	if err := decodeJSON(w, r, &body, 4096); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
 		return
 	}
-	if body.ReminderHour == nil && body.DailyGoalXP == nil {
+	if body.ReminderHour == nil && body.DailyGoalXP == nil && body.VoiceReply == nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no settings provided"})
 		return
+	}
+	if body.VoiceReply != nil {
+		if err := s.store.SetVoiceReply(r.Context(), user.TelegramID, *body.VoiceReply); err != nil {
+			s.serverError(w, r, "failed to update voice reply", err)
+			return
+		}
+		user.VoiceReply = *body.VoiceReply
 	}
 	if body.ReminderHour != nil {
 		h := *body.ReminderHour
@@ -252,6 +260,39 @@ func (s *Server) handleCompleteLesson(w http.ResponseWriter, r *http.Request, us
 		"xp_awarded":      xpAwarded,
 		"user":            updatedUser,
 	})
+}
+
+func (s *Server) handleGetDialogueAudio(w http.ResponseWriter, r *http.Request, _ db.User) {
+	id := r.PathValue("id")
+	lesson, ok := s.catalog.LessonByID[id]
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "lesson not found"})
+		return
+	}
+	if len(lesson.Dialogue) == 0 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "dialog topilmadi"})
+		return
+	}
+	lines := make([]string, 0, len(lesson.Dialogue))
+	for _, d := range lesson.Dialogue {
+		if strings.TrimSpace(d.Ru) != "" {
+			lines = append(lines, d.Ru)
+		}
+	}
+	wav, err := s.tts.GetOrSynthesizeDialogue(r.Context(), "lesson_"+lesson.ID, lines)
+	if err != nil {
+		if errors.Is(err, ai.ErrDisabled) {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "tts disabled"})
+			return
+		}
+		s.logger.Warn("dialogue tts failed", "lesson_id", lesson.ID, "err", err)
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": ai.FriendlyErrorUz(err)})
+		return
+	}
+	w.Header().Set("Content-Type", "audio/wav")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(wav)
 }
 
 func (s *Server) handleSRSDue(w http.ResponseWriter, r *http.Request, user db.User) {

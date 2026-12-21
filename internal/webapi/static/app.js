@@ -47,6 +47,13 @@
     builderResult: null,
     builderSessionsToday: 0,
     builderMaxSessions: 5,
+    dictView: "menu", // menu | running | result
+    dictItems: [],
+    dictIndex: 0,
+    dictAnswers: [],
+    dictHint: false,
+    dictResult: null,
+    audioRate: (() => { try { return Number(localStorage.getItem("rusedu_rate")) === 0.75 ? 0.75 : 1.0; } catch (_) { return 1.0; } })(),
     quizType: "daily",
     quizQuestions: [],
     quizIndex: 0,
@@ -136,6 +143,33 @@
     return res;
   }
 
+  function updateSpeedPill() {
+    const btn = document.getElementById("pillSpeed");
+    if (btn) btn.textContent = state.audioRate === 0.75 ? "🐢 0.75x" : "1.0x";
+  }
+
+  async function playAudioBlobURL(url) {
+    const audio = new Audio(url);
+    audio.playbackRate = state.audioRate;
+    audio.onended = () => URL.revokeObjectURL(url);
+    await audio.play();
+  }
+
+  async function playDialogueAudio(lessonId) {
+    haptic("light");
+    showToast("Dialog audiosi tayyorlanmoqda...");
+    try {
+      const headers = {};
+      if (tg && tg.initData) headers["X-Telegram-Init-Data"] = tg.initData;
+      const res = await fetch(`/api/v1/lessons/${encodeURIComponent(lessonId)}/dialogue-audio`, { headers });
+      if (!res.ok) throw new Error("Dialog audiosi yaratib bo‘lmadi");
+      const blob = await res.blob();
+      await playAudioBlobURL(URL.createObjectURL(blob));
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
   async function speakText(text) {
     if (!text) return;
     haptic("light");
@@ -145,10 +179,7 @@
       const res = await fetch(`/api/v1/tts?text=${encodeURIComponent(text)}`, { headers });
       if (res.ok) {
         const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audio.onended = () => URL.revokeObjectURL(url);
-        await audio.play();
+        await playAudioBlobURL(URL.createObjectURL(blob));
         return;
       }
     } catch (_) {}
@@ -157,7 +188,7 @@
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "ru-RU";
-      u.rate = 0.92;
+      u.rate = state.audioRate === 0.75 ? 0.72 : 0.92;
       window.speechSynthesis.speak(u);
     } else {
       showToast("Ovozli ijro bu brauzerda qo‘llab-quvvatlanmaydi");
@@ -424,7 +455,10 @@
           </div>
         `).join("")}
         <div class="card">
-          <h3 class="card-title">💬 Dialog</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h3 class="card-title" style="margin:0">💬 Dialog</h3>
+            <button class="btn btn-sm btn-primary" id="btnPlayDialogue">🎬 Butun dialogni tinglash</button>
+          </div>
           ${(lesson.dialogue || []).map((d) => `
             <div class="example-box">
               <div>
@@ -455,6 +489,8 @@
         ${nextLesson ? `<button class="btn btn-block" id="btnNextLesson" style="margin-top:8px">Keyingi dars: ${nextLesson.order}. ${esc(nextLesson.title_uz)} ➡️</button>` : ""}
       `;
       el.querySelector("#btnBackLessons").onclick = goBack;
+      const dlgBtn = el.querySelector("#btnPlayDialogue");
+      if (dlgBtn) dlgBtn.onclick = () => playDialogueAudio(lesson.id);
       el.querySelectorAll("[data-say]").forEach((b) => {
         b.onclick = () => speakText(b.dataset.say);
       });
@@ -717,6 +753,7 @@
         <button class="seg-btn ${state.quizSection === "cases" ? "active" : ""}" data-qsec="cases">🧩 Kelishik</button>
         <button class="seg-btn ${state.quizSection === "verbs" ? "active" : ""}" data-qsec="verbs">📖 Fe’llar</button>
         <button class="seg-btn ${state.quizSection === "listen" ? "active" : ""}" data-qsec="listen">🎧 Tinglash</button>
+        <button class="seg-btn ${state.quizSection === "dictation" ? "active" : ""}" data-qsec="dictation">✍️ Imlo</button>
         <button class="seg-btn ${state.quizSection === "builder" ? "active" : ""}" data-qsec="builder">🔤 Gap</button>
       </div>
     `;
@@ -755,6 +792,10 @@
     }
     if (state.quizSection === "builder") {
       renderBuilderSection(el, switcher, bindSwitcher);
+      return;
+    }
+    if (state.quizSection === "dictation") {
+      renderDictationSection(el, switcher, bindSwitcher);
       return;
     }
 
@@ -1095,9 +1136,12 @@
       state.aiHistory = hist.messages || [];
       bodyHtml = `
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap">
             <span class="muted">Bugungi AI limit: <b>${aiEnabled ? state.me.ai_remaining : "o‘chiq"}</b></span>
-            <button class="btn btn-sm" id="btnClearAI">🧹 Tozalash</button>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm ${state.me?.user?.voice_reply ? "btn-ok" : ""}" id="btnToggleVoiceReply">🎧 ${state.me?.user?.voice_reply ? "Avto: Yoqiq" : "Avto: O‘chiq"}</button>
+              <button class="btn btn-sm" id="btnClearAI">🧹 Tozalash</button>
+            </div>
           </div>
           <div class="chat-box" id="chatBox">
             ${state.aiHistory.length === 0 ? `<div class="muted">Ruscha salom yozing yoki savol bering — Anna javob beradi!</div>` : state.aiHistory.map((m) => `
@@ -1168,6 +1212,16 @@
         await api(`/api/v1/ai/history?mode=${encodeURIComponent(state.aiMode)}`, { method: "DELETE" });
         renderAI();
       };
+      const tvBtn = el.querySelector("#btnToggleVoiceReply");
+      if (tvBtn) {
+        tvBtn.onclick = async () => {
+          const next = !state.me?.user?.voice_reply;
+          const res = await api("/api/v1/me/settings", { method: "POST", json: { voice_reply: next } });
+          state.me.user = res.user;
+          showToast(next ? "🎧 Avto-ovoz yoqildi" : "Avto-ovoz o‘chirildi");
+          renderAI();
+        };
+      }
       const chatMic = el.querySelector("#btnChatMic");
       if (chatMic) {
         chatMic.onclick = () => toggleAudioUpload("/api/v1/ai/chat/audio", "chat");
@@ -1922,6 +1976,114 @@
     el.querySelector("#btnStartBuilder").onclick = () => startBuilder().catch((err) => showToast(err.message));
   }
 
+  async function startDictation() {
+    const data = await api("/api/v1/practice/dictation");
+    state.dictItems = data.items || [];
+    state.dictIndex = 0;
+    state.dictAnswers = state.dictItems.map(() => "");
+    state.dictHint = false;
+    state.dictResult = null;
+    state.dictView = "running";
+    renderQuiz();
+  }
+
+  function renderDictationSection(el, switcher, bindSwitcher) {
+    const goMenu = () => { state.dictView = "menu"; setBackAction(null); renderQuiz(); };
+    if (state.dictView === "running") {
+      const it = state.dictItems[state.dictIndex];
+      if (!it) { goMenu(); return; }
+      setBackAction(goMenu);
+      const pct = Math.round(((state.dictIndex + 1) / state.dictItems.length) * 100);
+      const cur = state.dictAnswers[state.dictIndex] || "";
+      el.innerHTML = switcher + `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="badge">✍️ Imlo · ${esc(it.level)}</span>
+            <span class="muted">${state.dictIndex + 1} / ${state.dictItems.length}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div style="display:flex;gap:8px;justify-content:center;margin:14px 0">
+            <button class="btn btn-primary" id="btnDictPlay">🔊 Audioni tinglash</button>
+            <button class="btn btn-sm" id="btnDictHint">${state.dictHint ? "🙈 Yashirish" : "👁 Ishora"}</button>
+          </div>
+          ${state.dictHint ? `<div class="muted" style="text-align:center;margin-bottom:10px">🇺🇿 ${esc(it.uz)}</div>` : ""}
+          <input class="text-input" style="width:100%;margin-bottom:10px" id="dictInput" placeholder="Eshitgan ruscha gapni yozing..." value="${esc(cur)}" />
+          <div class="grid-2">
+            <button class="btn" id="btnDictCancel">Bekor qilish</button>
+            <button class="btn btn-primary" id="btnDictNext">${state.dictIndex + 1 === state.dictItems.length ? "Tekshirish 🏁" : "Keyingi ➡️"}</button>
+          </div>
+        </div>
+      `;
+      bindSwitcher();
+      el.querySelector("#btnDictPlay").onclick = () => speakText(it.ru);
+      el.querySelector("#btnDictHint").onclick = () => {
+        state.dictAnswers[state.dictIndex] = el.querySelector("#dictInput").value;
+        state.dictHint = !state.dictHint;
+        renderQuiz();
+      };
+      el.querySelector("#btnDictCancel").onclick = goMenu;
+      el.querySelector("#btnDictNext").onclick = async () => {
+        state.dictAnswers[state.dictIndex] = el.querySelector("#dictInput").value.trim();
+        if (state.dictIndex + 1 < state.dictItems.length) {
+          state.dictIndex++;
+          state.dictHint = false;
+          renderQuiz();
+          return;
+        }
+        const answers = state.dictItems.map((x, idx) => ({ id: x.id, text: state.dictAnswers[idx] || "" }));
+        try {
+          state.dictResult = await api("/api/v1/practice/dictation/submit", { method: "POST", json: { answers } });
+          state.dictView = "result";
+          await loadMe();
+          renderQuiz();
+        } catch (err) { showToast(err.message); }
+      };
+      return;
+    }
+
+    if (state.dictView === "result" && state.dictResult) {
+      setBackAction(goMenu);
+      const r = state.dictResult;
+      el.innerHTML = switcher + `
+        <div class="card" style="text-align:center">
+          <div style="font-size:38px">✍️</div>
+          <h2 class="card-title">Imlo mashqi yakunlandi!</h2>
+          <p style="font-size:18px;font-weight:700;margin:6px 0">${r.score} / ${r.total} to‘g‘ri · +${r.xp_awarded} XP ⭐</p>
+          ${r.xp_note ? `<p class="muted">${esc(r.xp_note)}</p>` : ""}
+          <button class="btn btn-primary btn-block" id="btnDictAgain">Yana mashq</button>
+        </div>
+        ${(r.results || []).map((item, idx) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div>
+                <div style="font-weight:700">${idx + 1}. ${item.correct ? (item.near ? "✅ To‘g‘ri (ё/е)" : "✅ To‘g‘ri") : "❌ Noto‘g‘ri"}</div>
+                <div style="font-weight:700;margin-top:4px">${esc(item.stress || item.ru)}</div>
+                ${!item.correct && item.given ? `<div class="muted">Siz yozgan: <s>${esc(item.given)}</s></div>` : ""}
+                <div class="muted">${esc(item.uz)}</div>
+              </div>
+              <button class="btn btn-sm" data-say="${esc(item.ru)}">🔊</button>
+            </div>
+          </div>
+        `).join("")}
+      `;
+      bindSwitcher();
+      el.querySelector("#btnDictAgain").onclick = () => startDictation().catch((err) => showToast(err.message));
+      el.querySelectorAll("[data-say]").forEach((b) => { b.onclick = () => speakText(b.dataset.say); });
+      return;
+    }
+
+    setBackAction(null);
+    el.innerHTML = switcher + `
+      <div class="card">
+        <h2 class="card-title">✍️ Imlo (Dictation) mashqi</h2>
+        <p class="muted">Ruscha audioni eshiting va gapni klaviaturada yozing. Yuqoridagi <b>1.0x / 0.75x</b> tugmasi bilan sekinlashtirishingiz mumkin.</p>
+        <button class="btn btn-primary btn-block" id="btnStartDict">Imlo mashqini boshlash</button>
+      </div>
+    `;
+    bindSwitcher();
+    el.querySelector("#btnStartDict").onclick = () => startDictation().catch((err) => showToast(err.message));
+  }
+
   async function toggleAudioUpload(endpoint, kind) {
     if (!state.recording) {
       try {
@@ -1966,7 +2128,10 @@
       }
       updateHeader();
       showToast(`+${res.xp_awarded || 5} XP ⭐`);
-      renderAI();
+      await renderAI();
+      if (state.me?.user?.voice_reply && res.reply) {
+        speakText(res.reply);
+      }
     } catch (err) {
       showToast(err.message);
       renderAI();
@@ -2070,6 +2235,16 @@
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.onclick = () => switchTab(btn.dataset.tab);
   });
+  updateSpeedPill();
+  const speedBtn = document.getElementById("pillSpeed");
+  if (speedBtn) {
+    speedBtn.onclick = () => {
+      state.audioRate = state.audioRate === 1.0 ? 0.75 : 1.0;
+      try { localStorage.setItem("rusedu_rate", String(state.audioRate)); } catch (_) {}
+      updateSpeedPill();
+      showToast(state.audioRate === 0.75 ? "🐢 Sekin ovoz (0.75x)" : "▶ Oddiy ovoz (1.0x)");
+    };
+  }
 
   loadMe()
     .then(() => renderHome())

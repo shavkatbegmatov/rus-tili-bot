@@ -291,3 +291,113 @@ func (s *Server) handleGetQuizMistakes(w http.ResponseWriter, r *http.Request, u
 func (s *Server) handleSubmitQuizMistakes(w http.ResponseWriter, r *http.Request, user db.User) {
 	s.gradeQuizSubmission(w, r, user, "mistakes")
 }
+
+const (
+	webDictationSessionKey = "dictation"
+	dictationAttemptType   = "dictation"
+)
+
+type publicDictationItem struct {
+	ID    string `json:"id"`
+	Level string `json:"level"`
+	Ru    string `json:"ru"`
+	Uz    string `json:"uz"`
+}
+
+func (s *Server) handleGetDictation(w http.ResponseWriter, r *http.Request, user db.User) {
+	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+	items := s.catalog.PickDictationItems(user.Level, bot.PracticeSessionSize, rng)
+	ids := make([]string, 0, len(items))
+	pub := make([]publicDictationItem, 0, len(items))
+	for _, it := range items {
+		ids = append(ids, it.ID)
+		pub = append(pub, publicDictationItem{ID: it.ID, Level: it.Level, Ru: it.Ru, Uz: it.Uz})
+	}
+	if err := s.store.SaveWebQuizSession(r.Context(), user.TelegramID, webDictationSessionKey, ids); err != nil {
+		s.serverError(w, r, "failed to save dictation session", err)
+		return
+	}
+	today, _ := s.store.CountQuizAttemptsToday(r.Context(), user.TelegramID, dictationAttemptType, time.Now())
+	writeJSON(w, http.StatusOK, map[string]any{
+		"items":                 pub,
+		"sessions_today":        today,
+		"max_rewarded_sessions": bot.MaxRewardedPracticeSessions,
+	})
+}
+
+func (s *Server) handleSubmitDictation(w http.ResponseWriter, r *http.Request, user db.User) {
+	var body struct {
+		Answers []struct {
+			ID   string `json:"id"`
+			Text string `json:"text"`
+		} `json:"answers"`
+	}
+	if err := decodeJSON(w, r, &body, 32768); err != nil || len(body.Answers) == 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "answers required"})
+		return
+	}
+	issued, err := s.store.TakeWebQuizSession(r.Context(), user.TelegramID, webDictationSessionKey)
+	if errors.Is(err, db.ErrNoQuizSession) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "Faol imlo mashqi topilmadi. Qaytadan boshlang."})
+		return
+	}
+	if err != nil {
+		s.serverError(w, r, "failed to load dictation session", err)
+		return
+	}
+	given := make(map[string]string, len(body.Answers))
+	for _, a := range body.Answers {
+		if _, seen := given[a.ID]; !seen {
+			given[a.ID] = strings.TrimSpace(a.Text)
+		}
+	}
+	type graded struct {
+		ID      string `json:"id"`
+		Correct bool   `json:"correct"`
+		Near    bool   `json:"near"`
+		Ru      string `json:"ru"`
+		Stress  string `json:"stress"`
+		Uz      string `json:"uz"`
+		Given   string `json:"given"`
+	}
+	score, total := 0, 0
+	results := make([]graded, 0, len(issued))
+	for _, id := range issued {
+		it, ok := s.catalog.DictationByID(id)
+		if !ok {
+			continue
+		}
+		total++
+		ans := given[id]
+		okAns, near := curriculum.CheckDictation(ans, it.Ru)
+		if okAns {
+			score++
+		}
+		results = append(results, graded{ID: it.ID, Correct: okAns, Near: near, Ru: it.Ru, Stress: it.Stress, Uz: it.Uz, Given: ans})
+	}
+	if total == 0 {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "Faol imlo mashqi topilmadi."})
+		return
+	}
+	now := time.Now()
+	today, _ := s.store.CountQuizAttemptsToday(r.Context(), user.TelegramID, dictationAttemptType, now)
+	xp := bot.PracticeXP(score, today)
+	updated, err := s.store.RecordQuizAttempt(r.Context(), user.TelegramID, dictationAttemptType, score, total, xp, now)
+	if err != nil {
+		s.serverError(w, r, "failed to record dictation attempt", err)
+		return
+	}
+	updated.StreakDays = updated.CurrentStreak(now)
+	xpNote := ""
+	if xp == 0 && today >= bot.MaxRewardedPracticeSessions {
+		xpNote = fmt.Sprintf("XP imlo mashqi uchun kuniga %d martagacha beriladi.", bot.MaxRewardedPracticeSessions)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"score":      score,
+		"total":      total,
+		"xp_awarded": xp,
+		"xp_note":    xpNote,
+		"results":    results,
+		"user":       updated,
+	})
+}

@@ -243,6 +243,82 @@ func (c *Catalog) BuilderByID(id string) (BuilderItem, bool) {
 	return BuilderItem{}, false
 }
 
+// DictationItem is an audio-to-typed-Russian active recall exercise.
+type DictationItem struct {
+	ID     string `json:"id"`
+	Level  string `json:"level"`
+	Ru     string `json:"ru"`
+	Stress string `json:"stress"`
+	Uz     string `json:"uz"`
+}
+
+// DictationPool returns curated phrases and words eligible for dictation practice at level.
+func (c *Catalog) DictationPool(level string) []DictationItem {
+	var all, fit []DictationItem
+	for _, l := range c.AllLessons {
+		for i, p := range l.PracticePhrases {
+			if p.Ru == "" {
+				continue
+			}
+			it := DictationItem{
+				ID:     l.ID + "_p_" + itoa(i+1),
+				Level:  l.Level,
+				Ru:     p.Ru,
+				Stress: p.Stress,
+				Uz:     p.Uz,
+			}
+			all = append(all, it)
+			if l.Level == level {
+				fit = append(fit, it)
+			}
+		}
+	}
+	if len(fit) < 5 {
+		return all
+	}
+	return fit
+}
+
+// PickDictationItems returns up to n randomized dictation items for level.
+func (c *Catalog) PickDictationItems(level string, n int, rng *rand.Rand) []DictationItem {
+	pool := c.DictationPool(level)
+	if len(pool) == 0 || n <= 0 {
+		return []DictationItem{}
+	}
+	rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	if n > len(pool) {
+		n = len(pool)
+	}
+	return pool[:n]
+}
+
+// DictationByID looks up a dictation item by ID across all levels.
+func (c *Catalog) DictationByID(id string) (DictationItem, bool) {
+	for _, it := range c.DictationPool("") {
+		if it.ID == id {
+			return it, true
+		}
+	}
+	return DictationItem{}, false
+}
+
+// CheckDictation compares typed Russian text against expected. It ignores case and punctuation,
+// and treats ё/е equivalence as exact (while reporting exact=false, near=true if only ё/е differed).
+func CheckDictation(given, expected string) (correct bool, near bool) {
+	g := NormalizeSentence(given)
+	e := NormalizeSentence(expected)
+	if g == "" {
+		return false, false
+	}
+	if g == e {
+		return true, false
+	}
+	if strings.ReplaceAll(g, "ё", "е") == strings.ReplaceAll(e, "ё", "е") {
+		return true, true
+	}
+	return false, false
+}
+
 func itoa(n int) string {
 	if n == 0 {
 		return "0"

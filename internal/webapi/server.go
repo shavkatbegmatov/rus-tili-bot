@@ -135,6 +135,7 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("POST /api/v1/me/settings", s.withAuth(s.handleUpdateSettings))
 	mux.Handle("GET /api/v1/lessons", s.withAuth(s.handleListLessons))
 	mux.Handle("GET /api/v1/lessons/{id}", s.withAuth(s.handleGetLesson))
+	mux.Handle("GET /api/v1/lessons/{id}/dialogue-audio", s.withAuth(s.handleGetDialogueAudio))
 	mux.Handle("POST /api/v1/lessons/{id}/complete", s.withAuth(s.handleCompleteLesson))
 
 	mux.Handle("GET /api/v1/srs/due", s.withAuth(s.handleSRSDue))
@@ -157,6 +158,8 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("POST /api/v1/practice/listening/submit", s.withAuth(s.handleSubmitListening))
 	mux.Handle("GET /api/v1/practice/builder", s.withAuth(s.handleGetBuilder))
 	mux.Handle("POST /api/v1/practice/builder/submit", s.withAuth(s.handleSubmitBuilder))
+	mux.Handle("GET /api/v1/practice/dictation", s.withAuth(s.handleGetDictation))
+	mux.Handle("POST /api/v1/practice/dictation/submit", s.withAuth(s.handleSubmitDictation))
 
 	mux.Handle("GET /api/v1/cases", s.withAuth(s.handleListCases))
 	mux.Handle("POST /api/v1/cases/start", s.withAuth(s.handleStartCases))

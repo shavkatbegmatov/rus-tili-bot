@@ -38,15 +38,19 @@ func (r *Router) enterTutorMode(ctx context.Context, chatID, messageID int64, us
 		"🤖 <b>AI Repetitor</b> (Daraja: <b>%s</b>)\n\n%s\n\n<i>Shunchaki matn yozib yuboring!</i>",
 		telegram.EscapeHTML(user.Level), modeDesc,
 	)
-	r.editOrSend(ctx, chatID, messageID, text, r.tutorMarkup(mode))
+	r.editOrSend(ctx, chatID, messageID, text, r.tutorMarkup(mode, user.VoiceReply))
 }
 
-func (r *Router) tutorMarkup(activeMode string) *telegram.InlineKeyboardMarkup {
+func (r *Router) tutorMarkup(activeMode string, voiceReply bool) *telegram.InlineKeyboardMarkup {
 	tab := func(m, label string) string {
 		if m == activeMode {
 			return "• " + label + " •"
 		}
 		return label
+	}
+	voiceLabel := "🎧 Avto-ovoz: O‘chiq"
+	if voiceReply {
+		voiceLabel = "🎧 Avto-ovoz: Yoqiq"
 	}
 	return &telegram.InlineKeyboardMarkup{
 		InlineKeyboard: [][]telegram.InlineKeyboardButton{
@@ -54,6 +58,9 @@ func (r *Router) tutorMarkup(activeMode string) *telegram.InlineKeyboardMarkup {
 				{Text: tab("chat", "💬 Suhbat"), CallbackData: "ai:mode:chat"},
 				{Text: tab("fix", "✍️ Tekshiruv"), CallbackData: "ai:mode:fix"},
 				{Text: tab("translate", "🌐 Tarjima"), CallbackData: "ai:mode:translate"},
+			},
+			{
+				{Text: voiceLabel, CallbackData: "ai:toggle_voice"},
 			},
 			{
 				{Text: "🧹 Tarixni tozalash", CallbackData: "ai:clear:" + activeMode},
@@ -129,6 +136,21 @@ func (r *Router) handleAICallback(ctx context.Context, cb *telegram.CallbackQuer
 			_ = r.store.ClearAIMessages(ctx, user.TelegramID, parts[2])
 		}
 		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Suhbat tarixi tozalandi 🧹")
+	case "toggle_voice":
+		next := !user.VoiceReply
+		if err := r.store.SetVoiceReply(ctx, user.TelegramID, next); err != nil {
+			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Xatolik yuz berdi")
+			return
+		}
+		user.VoiceReply = next
+		msg := "Avto-ovoz o‘chirildi"
+		if next {
+			msg = "🎧 Avto-ovoz yoqildi — AI ovozli xabarlarga audio bilan javob beradi!"
+		}
+		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, msg)
+		if user.AIMode == "chat" || user.AIMode == "fix" || user.AIMode == "translate" {
+			r.enterTutorMode(ctx, chatID, messageID, user, user.AIMode)
+		}
 	case "drill":
 		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "")
 		idx := 0
@@ -409,6 +431,24 @@ func (r *Router) handleChatVoice(ctx context.Context, user db.User, chatID int64
 		rows = append(rows, []telegram.InlineKeyboardButton{{Text: "🚪 Menyuga qaytish", CallbackData: "menu:home"}})
 	}
 	_, _ = r.tg.SendMessage(ctx, chatID, formatted, &telegram.InlineKeyboardMarkup{InlineKeyboard: rows})
+	r.maybeSendAutoVoice(ctx, user, chatID, reply, "ai_reply.wav")
+}
+
+func (r *Router) maybeSendAutoVoice(ctx context.Context, user db.User, chatID int64, reply, fileName string) {
+	if !user.VoiceReply || !r.tts.IsEnabled() {
+		return
+	}
+	ru := ai.ExtractRussianForTTS(reply)
+	if ru == "" {
+		return
+	}
+	_ = r.tg.SendChatAction(ctx, chatID, "upload_voice")
+	wav, err := r.tts.GetOrSynthesize(ctx, ru)
+	if err != nil {
+		r.logger.Warn("auto voice tts failed", "err", err)
+		return
+	}
+	_ = r.tg.SendAudio(ctx, chatID, fileName, wav, "AI", "")
 }
 
 func (r *Router) handleRolePlayVoice(ctx context.Context, user db.User, chatID int64, sc curriculum.RolePlay, fileID, mimeType string, maxBytes int64) {
@@ -465,6 +505,7 @@ func (r *Router) handleRolePlayVoice(ctx context.Context, user db.User, chatID i
 	}
 	head := fmt.Sprintf("🎤 <i>Siz: %s</i>\n\n", telegram.EscapeHTML(transcript))
 	_, _ = r.tg.SendMessage(ctx, chatID, head+rolePlayLineHTML(sc, reply)+footer, r.rolePlayMarkup())
+	r.maybeSendAutoVoice(ctx, user, chatID, reply, "roleplay_reply.wav")
 }
 
 // refundAI gives the AI quota back after a failed call, on a fresh context because ctx may have expired.

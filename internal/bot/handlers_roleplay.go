@@ -90,7 +90,10 @@ func rolePlayLineHTML(sc curriculum.RolePlay, reply string) string {
 func (r *Router) rolePlayMarkup() *telegram.InlineKeyboardMarkup {
 	var rows [][]telegram.InlineKeyboardButton
 	if r.tts.IsEnabled() {
-		rows = append(rows, []telegram.InlineKeyboardButton{{Text: "🔊 Tinglash", CallbackData: "ai:speak_last"}})
+		rows = append(rows, []telegram.InlineKeyboardButton{
+			{Text: "🔊 Tinglash", CallbackData: "ai:speak_last"},
+			{Text: "🎧 Avto-ovoz", CallbackData: "ai:toggle_voice"},
+		})
 	}
 	rows = append(rows, []telegram.InlineKeyboardButton{
 		{Text: "🏁 Yakunlash va tahlil", CallbackData: "rp:finish"},
