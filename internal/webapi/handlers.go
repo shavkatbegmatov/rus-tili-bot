@@ -121,6 +121,46 @@ func (s *Server) handleSetLevel(w http.ResponseWriter, r *http.Request, user db.
 	writeJSON(w, http.StatusOK, map[string]any{"user": user})
 }
 
+func (s *Server) handleUpdateSettings(w http.ResponseWriter, r *http.Request, user db.User) {
+	var body struct {
+		ReminderHour *int `json:"reminder_hour"`
+		DailyGoalXP  *int `json:"daily_goal_xp"`
+	}
+	if err := decodeJSON(w, r, &body, 4096); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	if body.ReminderHour == nil && body.DailyGoalXP == nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no settings provided"})
+		return
+	}
+	if body.ReminderHour != nil {
+		h := *body.ReminderHour
+		if h != db.ReminderOff && (h < 0 || h > 23) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "reminder_hour must be -1 or 0..23"})
+			return
+		}
+		if err := s.store.SetReminderHour(r.Context(), user.TelegramID, h); err != nil {
+			s.serverError(w, r, "failed to update reminder hour", err)
+			return
+		}
+		user.ReminderHour = h
+	}
+	if body.DailyGoalXP != nil {
+		g := *body.DailyGoalXP
+		if g < 20 || g > 300 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "daily_goal_xp must be 20..300"})
+			return
+		}
+		if err := s.store.SetDailyGoalXP(r.Context(), user.TelegramID, g); err != nil {
+			s.serverError(w, r, "failed to update daily goal", err)
+			return
+		}
+		user.DailyGoalXP = g
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"user": user})
+}
+
 func (s *Server) handleListLessons(w http.ResponseWriter, r *http.Request, user db.User) {
 	level := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("level")))
 	var list []curriculum.Lesson
@@ -805,7 +845,11 @@ func (s *Server) handleTTS(w http.ResponseWriter, r *http.Request, user db.User)
 		})
 		return
 	}
-	wav, err := s.tts.GetOrSynthesize(r.Context(), text)
+	ttsText := text
+	if !s.catalog.IsTTSPhrase(text) {
+		ttsText = ai.ExtractRussianForTTS(text)
+	}
+	wav, err := s.tts.GetOrSynthesize(r.Context(), ttsText)
 	if err != nil {
 		if errors.Is(err, ai.ErrDisabled) {
 			writeJSON(w, http.StatusServiceUnavailable, map[string]string{

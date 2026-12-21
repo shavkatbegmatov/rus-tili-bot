@@ -4,9 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
-	"strings"
 	"time"
-	"unicode"
 
 	"rus_tili_bot/internal/ai"
 	"rus_tili_bot/internal/curriculum"
@@ -173,7 +171,7 @@ func (r *Router) handleAICallback(ctx context.Context, cb *telegram.CallbackQuer
 		}
 		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Ovoz tayyorlanmoqda...")
 		_ = r.tg.SendChatAction(ctx, chatID, "upload_voice")
-		wav, err := r.tts.GetOrSynthesize(ctx, extractRussianForTTS(txt))
+		wav, err := r.tts.GetOrSynthesize(ctx, ai.ExtractRussianForTTS(txt))
 		if err != nil {
 			r.logger.Warn("speak_last tts failed", "err", err)
 			_, _ = r.tg.SendMessage(ctx, chatID, "Audio xatosi: "+telegram.EscapeHTML(ai.FriendlyErrorUz(err)), nil)
@@ -343,33 +341,6 @@ func (r *Router) startTypingLoop(ctx context.Context, chatID int64) func() {
 			close(done)
 		}
 	}
-}
-
-func extractRussianForTTS(s string) string {
-	cleaned := strings.NewReplacer("*", "", "`", "", "_", "").Replace(strings.TrimSpace(s))
-	lines := strings.Split(cleaned, "\n")
-	var kept []string
-	for _, line := range lines {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "💡") { // 💡 marks a correction note, not the reply itself
-			continue
-		}
-		var cyr, lat int
-		for _, r := range line {
-			if unicode.Is(unicode.Cyrillic, r) {
-				cyr++
-			} else if unicode.Is(unicode.Latin, r) {
-				lat++
-			}
-		}
-		if cyr > 0 && cyr >= lat {
-			kept = append(kept, line)
-		}
-	}
-	if len(kept) == 0 {
-		return cleaned
-	}
-	return strings.Join(kept, " ")
 }
 
 func (r *Router) getDrill(level string, idx int) (curriculum.PronunciationDrill, bool) {

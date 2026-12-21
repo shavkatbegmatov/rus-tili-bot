@@ -125,6 +125,17 @@ func (s *Store) SetAIMode(ctx context.Context, telegramID int64, mode string) er
 	return err
 }
 
+// SetDailyGoalXP sets the user's daily XP goal (between 20 and 300).
+func (s *Store) SetDailyGoalXP(ctx context.Context, telegramID int64, goal int) error {
+	if goal < 20 || goal > 300 {
+		return fmt.Errorf("daily goal %d out of range", goal)
+	}
+	_, err := s.sql.ExecContext(ctx, `
+		UPDATE users SET daily_goal_xp = ?, updated_at = CURRENT_TIMESTAMP WHERE telegram_id = ?
+	`, goal, telegramID)
+	return err
+}
+
 // AddXPAndUpdateStreak adds XP, updates Tashkent-local streak, and updates daily_activity atomically.
 func (s *Store) AddXPAndUpdateStreak(ctx context.Context, telegramID int64, xpDelta, wordsDelta, quizzesDelta int, now time.Time) (User, error) {
 	tx, err := s.sql.BeginTx(ctx, nil)

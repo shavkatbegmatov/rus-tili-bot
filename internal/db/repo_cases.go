@@ -94,6 +94,43 @@ func (s *Store) AnswerCaseItem(ctx context.Context, telegramID int64, oldPayload
 	return true, nil
 }
 
+// CaseItemResult records the outcome of one answered case-trainer drill.
+type CaseItemResult struct {
+	ItemID  string
+	Correct bool
+}
+
+// RecordCaseAnswers saves a batch of case-trainer answers atomically (used by the Mini App).
+func (s *Store) RecordCaseAnswers(ctx context.Context, telegramID int64, results []CaseItemResult, now time.Time) error {
+	if len(results) == 0 {
+		return nil
+	}
+	tx, err := s.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	for _, r := range results {
+		right, wrong, review := 0, 1, 1
+		if r.Correct {
+			right, wrong, review = 1, 0, 0
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO user_case_items (telegram_id, item_id, correct, wrong, needs_review, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?)
+			ON CONFLICT(telegram_id, item_id) DO UPDATE SET
+				correct = user_case_items.correct + excluded.correct,
+				wrong = user_case_items.wrong + excluded.wrong,
+				needs_review = excluded.needs_review,
+				updated_at = excluded.updated_at
+		`, telegramID, r.ItemID, right, wrong, review, now.UTC()); err != nil {
+			return fmt.Errorf("record case answer %s: %w", r.ItemID, err)
+		}
+	}
+	return tx.Commit()
+}
+
 // CaseItemStats returns the user's answer record for every drill they have answered, by drill ID.
 func (s *Store) CaseItemStats(ctx context.Context, telegramID int64) (map[string]CaseItemStat, error) {
 	rows, err := s.sql.QueryContext(ctx, `

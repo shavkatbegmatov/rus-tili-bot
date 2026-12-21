@@ -73,6 +73,20 @@ func (c *Catalog) buildTTSPhrases() {
 	for _, d := range c.PronunciationDrills {
 		c.addTTSPhrases(d.Ru, d.Stress)
 	}
+	for _, rp := range c.RolePlays {
+		c.addTTSPhrases(rp.OpeningRu)
+		for _, p := range rp.Phrases {
+			c.addTTSPhrases(p.Ru, p.Stress)
+		}
+	}
+	for _, gc := range c.Cases {
+		for _, ex := range gc.Examples {
+			c.addTTSPhrases(ex.Ru, ex.Stress)
+		}
+	}
+	for _, d := range c.CaseDrills {
+		c.addTTSPhrases(d.Filled(d.Answer()))
+	}
 }
 
 // Load parses all embedded curriculum JSON files and builds lookup indexes.

@@ -16,16 +16,16 @@ import (
 )
 
 const (
-	caseSessionSize  = 6 // questions in a one-case session
-	caseMixSize      = 8 // questions in a mixed or mistakes session
-	caseXPPerCorrect = 5
+	CaseSessionSize  = 6 // questions in a one-case session
+	CaseMixSize      = 8 // questions in a mixed or mistakes session
+	CaseXPPerCorrect = 5
 	// MaxRewardedCaseSessions caps how many case-trainer sessions per Tashkent day earn XP.
 	MaxRewardedCaseSessions = 5
-	// caseAttemptType is the quiz_attempts.quiz_type of a finished case-trainer session.
-	caseAttemptType = "cases"
+	// CaseAttemptType is the quiz_attempts.quiz_type of a finished case-trainer session.
+	CaseAttemptType = "cases"
 
-	caseModeMix    = "mix"
-	caseModeReview = "review"
+	CaseModeMix    = "mix"
+	CaseModeReview = "review"
 )
 
 // caseSession is the drill set a learner is answering. Nonce ties buttons to this session, so
@@ -47,13 +47,13 @@ func CaseXP(score, sessionsToday int) int {
 	if sessionsToday >= MaxRewardedCaseSessions {
 		return 0
 	}
-	return score * caseXPPerCorrect
+	return score * CaseXPPerCorrect
 }
 
-// pickCaseDrills chooses up to n drills from pool. Drills at or below the learner's level come
+// PickCaseDrills chooses up to n drills from pool. Drills at or below the learner's level come
 // first, least often answered right first (random among equals); higher-level drills only fill
 // a short set, lower levels first. The chosen drills are returned in random order.
-func pickCaseDrills(pool []curriculum.CaseDrill, level string, stats map[string]db.CaseItemStat, n int, rng *rand.Rand) []string {
+func PickCaseDrills(pool []curriculum.CaseDrill, level string, stats map[string]db.CaseItemStat, n int, rng *rand.Rand) []string {
 	rank, ok := levelRank[level]
 	if !ok {
 		rank = len(levelRank)
@@ -90,9 +90,9 @@ func pickCaseDrills(pool []curriculum.CaseDrill, level string, stats map[string]
 
 func (r *Router) caseSessionTitle(mode string) string {
 	switch mode {
-	case caseModeMix:
+	case CaseModeMix:
 		return "🔀 Aralash mashq"
-	case caseModeReview:
+	case CaseModeReview:
 		return "🔁 Xatolar ustida ishlash"
 	}
 	if gc, ok := r.catalog.CaseByID[mode]; ok {
@@ -151,9 +151,9 @@ func (r *Router) sendCaseMenu(ctx context.Context, chatID, messageID int64, user
 	if len(row) > 0 {
 		rows = append(rows, row)
 	}
-	rows = append(rows, []telegram.InlineKeyboardButton{{Text: "🔀 Aralash mashq", CallbackData: "case:start:" + caseModeMix}})
+	rows = append(rows, []telegram.InlineKeyboardButton{{Text: "🔀 Aralash mashq", CallbackData: "case:start:" + CaseModeMix}})
 	if review > 0 {
-		rows = append(rows, []telegram.InlineKeyboardButton{{Text: fmt.Sprintf("🔁 Xatolarim (%d)", review), CallbackData: "case:start:" + caseModeReview}})
+		rows = append(rows, []telegram.InlineKeyboardButton{{Text: fmt.Sprintf("🔁 Xatolarim (%d)", review), CallbackData: "case:start:" + CaseModeReview}})
 	}
 	rows = append(rows, []telegram.InlineKeyboardButton{{Text: "🏠 Bosh menyu", CallbackData: "menu:home"}})
 	r.editOrSend(ctx, chatID, messageID, sb.String(), &telegram.InlineKeyboardMarkup{InlineKeyboard: rows})
@@ -181,7 +181,7 @@ func caseRuleText(gc curriculum.GrammarCase) string {
 
 func (r *Router) sendCaseRule(ctx context.Context, chatID, messageID int64, gc curriculum.GrammarCase) {
 	markup := &telegram.InlineKeyboardMarkup{InlineKeyboard: [][]telegram.InlineKeyboardButton{
-		{{Text: fmt.Sprintf("▶️ Mashqni boshlash (%d ta savol)", caseSessionSize), CallbackData: "case:start:" + gc.ID}},
+		{{Text: fmt.Sprintf("▶️ Mashqni boshlash (%d ta savol)", CaseSessionSize), CallbackData: "case:start:" + gc.ID}},
 		{{Text: "⬅️ Kelishiklar", CallbackData: "case:menu"}, {Text: "🏠 Bosh menyu", CallbackData: "menu:home"}},
 	}}
 	r.editOrSend(ctx, chatID, messageID, caseRuleText(gc), markup)
@@ -198,15 +198,15 @@ func (r *Router) startCaseSession(ctx context.Context, chatID, messageID int64, 
 
 	var ids []string
 	switch mode {
-	case caseModeMix:
-		ids = pickCaseDrills(r.catalog.CaseDrills, user.Level, stats, caseMixSize, rng)
-	case caseModeReview:
+	case CaseModeMix:
+		ids = PickCaseDrills(r.catalog.CaseDrills, user.Level, stats, CaseMixSize, rng)
+	case CaseModeReview:
 		due, err := r.store.CaseReviewItems(ctx, user.TelegramID, 100)
 		if err != nil {
 			r.logger.Warn("case review items failed", "err", err)
 		}
 		for _, id := range due {
-			if _, ok := r.catalog.CaseDrillByID[id]; ok && len(ids) < caseMixSize {
+			if _, ok := r.catalog.CaseDrillByID[id]; ok && len(ids) < CaseMixSize {
 				ids = append(ids, id)
 			}
 		}
@@ -220,7 +220,7 @@ func (r *Router) startCaseSession(ctx context.Context, chatID, messageID int64, 
 			r.sendCaseMenu(ctx, chatID, messageID, user)
 			return ""
 		}
-		ids = pickCaseDrills(r.catalog.CaseDrillsByCase[mode], user.Level, stats, caseSessionSize, rng)
+		ids = PickCaseDrills(r.catalog.CaseDrillsByCase[mode], user.Level, stats, CaseSessionSize, rng)
 	}
 	if len(ids) == 0 {
 		r.sendCaseMenu(ctx, chatID, messageID, user)
@@ -399,13 +399,13 @@ func (r *Router) finishCaseSession(ctx context.Context, chatID, messageID int64,
 	}
 	total := len(sess.ItemIDs)
 	now := time.Now()
-	today, err := r.store.CountQuizAttemptsToday(ctx, user.TelegramID, caseAttemptType, now)
+	today, err := r.store.CountQuizAttemptsToday(ctx, user.TelegramID, CaseAttemptType, now)
 	if err != nil {
 		r.logger.Warn("count case sessions failed", "err", err)
 		today = MaxRewardedCaseSessions // pay nothing rather than too much
 	}
 	xp := CaseXP(sess.Score, today)
-	if updated, err := r.store.RecordQuizAttempt(ctx, user.TelegramID, caseAttemptType, sess.Score, total, xp, now); err != nil {
+	if updated, err := r.store.RecordQuizAttempt(ctx, user.TelegramID, CaseAttemptType, sess.Score, total, xp, now); err != nil {
 		r.logger.Warn("record case session failed", "err", err)
 		xp = 0
 	} else {
@@ -427,7 +427,7 @@ func (r *Router) finishCaseSession(ctx context.Context, chatID, messageID int64,
 		} else {
 			sb.WriteString("\n🔁 Bu gaplar «Xatolarim» bo‘limiga qo‘shildi va keyinroq yana so‘raladi.")
 		}
-	} else if sess.Mode == caseModeReview {
+	} else if sess.Mode == CaseModeReview {
 		sb.WriteString("\n\n🎉 Barcha xatolar tuzatildi!")
 	} else {
 		sb.WriteString("\n\n🎉 Hammasi to‘g‘ri, zo‘r!")
@@ -437,7 +437,7 @@ func (r *Router) finishCaseSession(ctx context.Context, chatID, messageID int64,
 	}
 
 	again := "🔄 Yana mashq"
-	if sess.Mode == caseModeReview {
+	if sess.Mode == CaseModeReview {
 		again = "🔁 Xatolarim"
 	}
 	markup := &telegram.InlineKeyboardMarkup{InlineKeyboard: [][]telegram.InlineKeyboardButton{

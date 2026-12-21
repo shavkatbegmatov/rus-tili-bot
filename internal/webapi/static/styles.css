@@ -206,23 +206,30 @@ body {
 
 .seg-tabs {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   background: var(--surface);
   padding: 5px;
   border-radius: 14px;
   border: 1px solid var(--border);
   margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.seg-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .seg-btn {
-  flex: 1;
+  flex: 1 0 auto;
   border: none;
   background: transparent;
   color: var(--hint);
-  padding: 8px 6px;
+  padding: 8px 8px;
   border-radius: 10px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12.5px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -411,4 +418,76 @@ body {
 
 .hidden {
   display: none !important;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--hint);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+
+.rule-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+}
+
+.rule-list li {
+  margin-bottom: 4px;
+}
+
+.rp-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rp-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 6px;
+}
+
+.sentence-gap {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 10px 0 4px;
+  line-height: 1.5;
+}
+
+.gap-blank {
+  display: inline-block;
+  min-width: 68px;
+  border-bottom: 2px dashed var(--accent);
+  color: var(--accent);
+  text-align: center;
+  padding: 0 4px;
+}
+
+.review-box {
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.5;
 }

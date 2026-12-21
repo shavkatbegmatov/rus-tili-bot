@@ -14,11 +14,11 @@ import (
 )
 
 const (
-	rolePlayMaxTurns      = 8   // learner answers per role-play; keeps the stored history and the AI cost bounded
-	rolePlayMaxInputRunes = 600 // one answer; longer texts are not dialogue lines
-	rolePlayTurnXP        = 5
-	rolePlayFinishXP      = 20
-	rolePlayMinTurnsForXP = 3 // the finish bonus needs a real conversation
+	RolePlayMaxTurns      = 8   // learner answers per role-play; keeps the stored history and the AI cost bounded
+	RolePlayMaxInputRunes = 600 // one answer; longer texts are not dialogue lines
+	RolePlayTurnXP        = 5
+	RolePlayFinishXP      = 20
+	RolePlayMinTurnsForXP = 3 // the finish bonus needs a real conversation
 )
 
 // isRolePlayMode reports whether an AI mode is a role-play; the mode is the scenario ID (e.g. "rp_cafe").
@@ -26,7 +26,8 @@ func isRolePlayMode(mode string) bool {
 	return strings.HasPrefix(mode, "rp_")
 }
 
-func rolePlaySetup(sc curriculum.RolePlay) ai.RolePlaySetup {
+// RolePlaySetup builds the AI character setup from a curriculum role-play scenario.
+func RolePlaySetup(sc curriculum.RolePlay) ai.RolePlaySetup {
 	return ai.RolePlaySetup{
 		TitleUz:   sc.TitleUz,
 		RoleRu:    sc.RoleRu,
@@ -77,7 +78,7 @@ func rolePlayCardText(sc curriculum.RolePlay) string {
 	if sc.NoteUz != "" {
 		fmt.Fprintf(&sb, "\n⚠️ <i>%s</i>\n", telegram.EscapeHTML(sc.NoteUz))
 	}
-	fmt.Fprintf(&sb, "\n✍️ Ruscha javob yozing. %d ta javobdan keyin yoki istalgan payt «🏁 Yakunlash» tugmasi bilan tahlil olasiz.", rolePlayMaxTurns)
+	fmt.Fprintf(&sb, "\n✍️ Ruscha javob yozing. %d ta javobdan keyin yoki istalgan payt «🏁 Yakunlash» tugmasi bilan tahlil olasiz.", RolePlayMaxTurns)
 	return sb.String()
 }
 
@@ -166,7 +167,8 @@ func (r *Router) handleRolePlayCallback(ctx context.Context, cb *telegram.Callba
 	}
 }
 
-func countUserTurns(history []db.AIMessage) int {
+// CountUserTurns returns how many messages in history were sent by the user.
+func CountUserTurns(history []db.AIMessage) int {
 	n := 0
 	for _, m := range history {
 		if m.Role == "user" {
@@ -177,12 +179,12 @@ func countUserTurns(history []db.AIMessage) int {
 }
 
 func (r *Router) handleRolePlayText(ctx context.Context, user db.User, chatID int64, sc curriculum.RolePlay, text string) {
-	if utf8.RuneCountInString(text) > rolePlayMaxInputRunes {
+	if utf8.RuneCountInString(text) > RolePlayMaxInputRunes {
 		_, _ = r.tg.SendMessage(ctx, chatID,
-			fmt.Sprintf("Javob juda uzun. Suhbatdagidek qisqa yozing (%d belgigacha).", rolePlayMaxInputRunes), nil)
+			fmt.Sprintf("Javob juda uzun. Suhbatdagidek qisqa yozing (%d belgigacha).", RolePlayMaxInputRunes), nil)
 		return
 	}
-	history, err := r.store.ListAIMessages(ctx, user.TelegramID, sc.ID, rolePlayMaxTurns*2+1)
+	history, err := r.store.ListAIMessages(ctx, user.TelegramID, sc.ID, RolePlayMaxTurns*2+1)
 	if err != nil {
 		r.logger.Error("roleplay history failed", "scenario", sc.ID, "err", err)
 		_, _ = r.tg.SendMessage(ctx, chatID, "Xatolik yuz berdi.", nil)
@@ -192,8 +194,8 @@ func (r *Router) handleRolePlayText(ctx context.Context, user db.User, chatID in
 		_, _ = r.tg.SendMessage(ctx, chatID, "Bu suhbat topilmadi. Vaziyatni qaytadan boshlang.", rolePlayAfterMarkup(sc))
 		return
 	}
-	turns := countUserTurns(history)
-	if turns >= rolePlayMaxTurns {
+	turns := CountUserTurns(history)
+	if turns >= RolePlayMaxTurns {
 		_, _ = r.tg.SendMessage(ctx, chatID,
 			"Bu suhbat yakuniga yetdi. Baho va xatolar tahlilini olish uchun «🏁 Yakunlash» tugmasini bosing.", r.rolePlayMarkup())
 		return
@@ -217,7 +219,7 @@ func (r *Router) handleRolePlayText(ctx context.Context, user db.User, chatID in
 	for _, h := range history {
 		chat = append(chat, ai.ChatMessage{Role: h.Role, Content: h.Content})
 	}
-	reply, err := r.gemini.RolePlayReply(ctx, rolePlaySetup(sc), user.Level, chat, text)
+	reply, err := r.gemini.RolePlayReply(ctx, RolePlaySetup(sc), user.Level, chat, text)
 	if err != nil {
 		r.refundAI(ctx, user.TelegramID, chargedAt)
 		r.logger.Warn("gemini roleplay failed", "scenario", sc.ID, "err", err)
@@ -227,19 +229,19 @@ func (r *Router) handleRolePlayText(ctx context.Context, user db.User, chatID in
 
 	_ = r.store.AddAIMessage(ctx, user.TelegramID, sc.ID, "user", text)
 	_ = r.store.AddAIMessage(ctx, user.TelegramID, sc.ID, "model", reply)
-	_, _ = r.store.AddXPAndUpdateStreak(ctx, user.TelegramID, rolePlayTurnXP, 0, 0, time.Now())
+	_, _ = r.store.AddXPAndUpdateStreak(ctx, user.TelegramID, RolePlayTurnXP, 0, 0, time.Now())
 
-	left := rolePlayMaxTurns - (turns + 1)
-	footer := fmt.Sprintf("\n\n<i>+%d XP · yana %d ta javob · AI limit: %d qoldi</i>", rolePlayTurnXP, left, remaining)
+	left := RolePlayMaxTurns - (turns + 1)
+	footer := fmt.Sprintf("\n\n<i>+%d XP · yana %d ta javob · AI limit: %d qoldi</i>", RolePlayTurnXP, left, remaining)
 	if left <= 0 {
-		footer = fmt.Sprintf("\n\n<i>+%d XP · Suhbat yakuniga yetdi — tahlil uchun «🏁 Yakunlash» ni bosing.</i>", rolePlayTurnXP)
+		footer = fmt.Sprintf("\n\n<i>+%d XP · Suhbat yakuniga yetdi — tahlil uchun «🏁 Yakunlash» ni bosing.</i>", RolePlayTurnXP)
 	}
 	_, _ = r.tg.SendMessage(ctx, chatID, rolePlayLineHTML(sc, reply)+footer, r.rolePlayMarkup())
 }
 
-// rolePlayTranscript turns the stored history into plain dialogue for grading:
+// RolePlayTranscript turns the stored history into plain dialogue for grading:
 // the character's translations and corrections are left out, only what was said remains.
-func rolePlayTranscript(sc curriculum.RolePlay, history []db.AIMessage) string {
+func RolePlayTranscript(sc curriculum.RolePlay, history []db.AIMessage) string {
 	var sb strings.Builder
 	for _, m := range history {
 		if m.Role == "user" {
@@ -265,12 +267,12 @@ func (r *Router) finishRolePlay(ctx context.Context, cb *telegram.CallbackQuery,
 		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Faol rol o‘yini yo‘q")
 		return
 	}
-	history, err := r.store.ListAIMessages(ctx, user.TelegramID, sc.ID, rolePlayMaxTurns*2+1)
+	history, err := r.store.ListAIMessages(ctx, user.TelegramID, sc.ID, RolePlayMaxTurns*2+1)
 	if err != nil {
 		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Xatolik yuz berdi")
 		return
 	}
-	turns := countUserTurns(history)
+	turns := CountUserTurns(history)
 	if turns == 0 {
 		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "")
 		_, _ = r.store.DeleteAIMessages(ctx, user.TelegramID, sc.ID)
@@ -294,7 +296,7 @@ func (r *Router) finishRolePlay(ctx context.Context, cb *telegram.CallbackQuery,
 	stopTyping := r.startTypingLoop(ctx, chatID)
 	defer stopTyping()
 
-	review, err := r.gemini.RolePlayReview(ctx, rolePlaySetup(sc), user.Level, rolePlayTranscript(sc, history))
+	review, err := r.gemini.RolePlayReview(ctx, RolePlaySetup(sc), user.Level, RolePlayTranscript(sc, history))
 	if err != nil {
 		r.refundAI(ctx, user.TelegramID, chargedAt)
 		r.logger.Warn("gemini roleplay review failed", "scenario", sc.ID, "err", err)
@@ -310,11 +312,11 @@ func (r *Router) finishRolePlay(ctx context.Context, cb *telegram.CallbackQuery,
 	_ = r.store.SetAIMode(ctx, user.TelegramID, "")
 
 	footer := fmt.Sprintf("\n\n<i>Javoblaringiz: %d ta.</i>", turns)
-	if removed > 0 && turns >= rolePlayMinTurnsForXP {
-		_, _ = r.store.AddXPAndUpdateStreak(ctx, user.TelegramID, rolePlayFinishXP, 0, 0, time.Now())
-		footer = fmt.Sprintf("\n\n<i>Javoblaringiz: %d ta · +%d XP</i>", turns, rolePlayFinishXP)
-	} else if turns < rolePlayMinTurnsForXP {
-		footer = fmt.Sprintf("\n\n<i>Javoblaringiz: %d ta. Yakuniy +%d XP kamida %d ta javobdan keyin beriladi.</i>", turns, rolePlayFinishXP, rolePlayMinTurnsForXP)
+	if removed > 0 && turns >= RolePlayMinTurnsForXP {
+		_, _ = r.store.AddXPAndUpdateStreak(ctx, user.TelegramID, RolePlayFinishXP, 0, 0, time.Now())
+		footer = fmt.Sprintf("\n\n<i>Javoblaringiz: %d ta · +%d XP</i>", turns, RolePlayFinishXP)
+	} else if turns < RolePlayMinTurnsForXP {
+		footer = fmt.Sprintf("\n\n<i>Javoblaringiz: %d ta. Yakuniy +%d XP kamida %d ta javobdan keyin beriladi.</i>", turns, RolePlayFinishXP, RolePlayMinTurnsForXP)
 	}
 	text := fmt.Sprintf("🏁 <b>Tahlil: %s %s</b>\n\n", sc.Emoji, telegram.EscapeHTML(sc.TitleUz)) + telegram.FormatAITextHTML(review) + footer
 	_, _ = r.tg.SendMessage(ctx, chatID, text, rolePlayAfterMarkup(sc))

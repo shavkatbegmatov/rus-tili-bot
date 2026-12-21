@@ -84,7 +84,7 @@ func TestCaseTrainerFlow(t *testing.T) {
 	// An A1 learner gets the A1 drills of the case first, topped up from A2.
 	f.callback(t, "case:start:prep")
 	sess, raw := loadCaseSession(t, f)
-	if sess.Mode != "prep" || len(sess.ItemIDs) != caseSessionSize || sess.Nonce == "" {
+	if sess.Mode != "prep" || len(sess.ItemIDs) != CaseSessionSize || sess.Nonce == "" {
 		t.Fatalf("unexpected session: %+v", sess)
 	}
 	levels := map[string]int{}
@@ -136,7 +136,7 @@ func TestCaseTrainerFlow(t *testing.T) {
 	if xp := userXP(t, f); xp != 15 {
 		t.Fatalf("XP = %d, want 15", xp)
 	}
-	if n, _ := f.store.CountQuizAttemptsToday(ctx, f.user.ID, caseAttemptType, time.Now()); n != 1 {
+	if n, _ := f.store.CountQuizAttemptsToday(ctx, f.user.ID, CaseAttemptType, time.Now()); n != 1 {
 		t.Fatalf("recorded sessions = %d, want 1", n)
 	}
 
@@ -154,7 +154,7 @@ func TestCaseTrainerFlow(t *testing.T) {
 	}
 	f.callback(t, "case:start:review")
 	review, _ := loadCaseSession(t, f)
-	if review.Mode != caseModeReview || len(review.ItemIDs) != 3 {
+	if review.Mode != CaseModeReview || len(review.ItemIDs) != 3 {
 		t.Fatalf("review session: %+v", review)
 	}
 	f.reset()
@@ -177,12 +177,12 @@ func TestCaseTrainerFlow(t *testing.T) {
 
 	// After MaxRewardedCaseSessions sessions in a day, sessions still count but pay no XP.
 	for i := 0; i < MaxRewardedCaseSessions-2; i++ {
-		if _, err := f.store.RecordQuizAttempt(ctx, f.user.ID, caseAttemptType, 0, 6, 0, time.Now()); err != nil {
+		if _, err := f.store.RecordQuizAttempt(ctx, f.user.ID, CaseAttemptType, 0, 6, 0, time.Now()); err != nil {
 			t.Fatal(err)
 		}
 	}
 	f.callback(t, "case:start:mix")
-	if mix, _ := loadCaseSession(t, f); mix.Mode != caseModeMix || len(mix.ItemIDs) != caseMixSize {
+	if mix, _ := loadCaseSession(t, f); mix.Mode != CaseModeMix || len(mix.ItemIDs) != CaseMixSize {
 		t.Fatalf("mix session: %+v", mix)
 	}
 	f.reset()
@@ -203,12 +203,12 @@ func TestPickCaseDrills(t *testing.T) {
 	rng := rand.New(rand.NewSource(1))
 	byID := cat.CaseDrillByID
 
-	ids := pickCaseDrills(cat.CaseDrillsByCase["gen"], "A1", nil, caseSessionSize, rng)
+	ids := PickCaseDrills(cat.CaseDrillsByCase["gen"], "A1", nil, CaseSessionSize, rng)
 	levels := map[string]int{}
 	for _, id := range ids {
 		levels[byID[id].Level]++
 	}
-	if len(ids) != caseSessionSize || levels["A1"] != 4 || levels["A2"] != 2 || levels["B1"] != 0 {
+	if len(ids) != CaseSessionSize || levels["A1"] != 4 || levels["A2"] != 2 || levels["B1"] != 0 {
 		t.Fatalf("A1 learner, genitive: %v", levels)
 	}
 
@@ -219,14 +219,14 @@ func TestPickCaseDrills(t *testing.T) {
 			stats[d.ID] = db.CaseItemStat{Correct: 3}
 		}
 	}
-	ids = pickCaseDrills(cat.CaseDrillsByCase["acc"], "A1", stats, 2, rng)
+	ids = PickCaseDrills(cat.CaseDrillsByCase["acc"], "A1", stats, 2, rng)
 	if got := strings.Join(ids, ","); got != "cs_acc_02,cs_acc_04" && got != "cs_acc_04,cs_acc_02" {
 		t.Fatalf("least practised drills not first: %v", ids)
 	}
 
 	// B1 learners (and unknown levels) draw from every level.
 	for _, level := range []string{"B1", "C2"} {
-		ids = pickCaseDrills(cat.CaseDrills, level, nil, len(cat.CaseDrills), rng)
+		ids = PickCaseDrills(cat.CaseDrills, level, nil, len(cat.CaseDrills), rng)
 		if len(ids) != len(cat.CaseDrills) {
 			t.Fatalf("%s: got %d of %d drills", level, len(ids), len(cat.CaseDrills))
 		}

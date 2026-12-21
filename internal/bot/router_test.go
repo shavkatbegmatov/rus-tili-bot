@@ -108,7 +108,7 @@ func TestBotRouterCommandsAndCallbacks(t *testing.T) {
 
 func TestExtractRussianForTTS(t *testing.T) {
 	mixed := "**Привет!** Меня зовут Анна.\n🇺🇿 Salom! Mening ismim Anna.\nКак тебя зовут?\n🇺🇿 Isming nima?"
-	got := extractRussianForTTS(mixed)
+	got := ai.ExtractRussianForTTS(mixed)
 	if strings.Contains(got, "Salom") || strings.Contains(got, "Isming") {
 		t.Fatalf("expected Uzbek lines stripped, got %q", got)
 	}

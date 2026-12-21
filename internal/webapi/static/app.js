@@ -10,19 +10,35 @@
     me: null,
     lessonLevel: "A1",
     lessons: [],
+    allLessonsMeta: null,
     activeLesson: null,
     srsLevel: "A1",
     srsCards: [],
     srsStats: null,
     srsRevealed: false,
+    quizSection: "quiz", // quiz | cases
     quizMode: "menu", // menu | running | result
     quizType: "daily",
     quizQuestions: [],
     quizIndex: 0,
     quizAnswers: [],
     quizResult: null,
+    casesData: null,
+    caseView: "menu", // menu | rule | running | result
+    activeCase: null,
+    caseTitle: "",
+    caseDrills: [],
+    caseIndex: 0,
+    caseAnswers: [],
+    caseResult: null,
     aiMode: "chat",
     aiHistory: [],
+    rpScenarios: [],
+    rpMaxTurns: 8,
+    rpActive: null,
+    rpMessages: [],
+    rpTurnsUsed: 0,
+    rpReview: null,
     drills: [],
     drillIndex: 0,
     recording: false,
@@ -30,6 +46,19 @@
     pronEval: "",
     lbPeriod: "week" // week | all
   };
+
+  let backAction = null;
+  function setBackAction(fn) {
+    backAction = fn;
+    if (!tg || !tg.BackButton) return;
+    if (fn) tg.BackButton.show();
+    else tg.BackButton.hide();
+  }
+  if (tg && tg.BackButton) {
+    tg.BackButton.onClick(() => {
+      if (backAction) backAction();
+    });
+  }
 
   function haptic(kind = "light") {
     try {
@@ -128,6 +157,7 @@
     document.querySelectorAll(".nav-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.tab === tab);
     });
+    setBackAction(null);
     renderCurrentTab().catch((err) => showToast(err.message));
   }
 
@@ -141,6 +171,7 @@
 
   // ---- HOME TAB ----
   async function renderHome() {
+    setBackAction(null);
     const el = document.getElementById("tab-home");
     if (!state.me) await loadMe();
     const { user, today, completed_lessons, total_lessons, srs_stats, ai_enabled, ai_remaining } = state.me;
@@ -192,6 +223,18 @@
         <div class="muted" style="margin-bottom:8px">Joriy darajangizni istalgan payt almashtirishingiz mumkin:</div>
         <div class="seg-tabs" style="margin-bottom:0">
           ${["A1", "A2", "B1"].map((lvl) => `<button class="seg-btn ${user.level === lvl ? "active" : ""}" data-set-lvl="${lvl}">${lvl}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">⚙️ Kunlik sozlamalar</h3>
+        <div class="muted">Kunlik XP maqsadi:</div>
+        <div class="chip-row">
+          ${[30, 50, 100, 150].map((g) => `<button class="chip ${goal === g ? "active" : ""}" data-set-goal="${g}">${g} XP</button>`).join("")}
+        </div>
+        <div class="muted" style="margin-top:12px">Kunlik eslatma vaqti (Toshkent vaqti):</div>
+        <div class="chip-row">
+          ${[[-1, "O‘chiq"], [9, "09:00"], [13, "13:00"], [18, "18:00"], [20, "20:00"], [21, "21:00"], [22, "22:00"]].map(([h, label]) => `<button class="chip ${user.reminder_hour === h ? "active" : ""}" data-set-rem="${h}">${label}</button>`).join("")}
         </div>
       </div>
 
@@ -264,6 +307,24 @@
         showToast(`Daraja ${lvl} ga o‘zgartirildi`);
       };
     });
+    el.querySelectorAll("[data-set-goal]").forEach((b) => {
+      b.onclick = async () => {
+        const g = Number(b.dataset.setGoal);
+        const res = await api("/api/v1/me/settings", { method: "POST", json: { daily_goal_xp: g } });
+        state.me.user = res.user;
+        renderHome();
+        showToast(`Kunlik maqsad: ${g} XP`);
+      };
+    });
+    el.querySelectorAll("[data-set-rem]").forEach((b) => {
+      b.onclick = async () => {
+        const h = Number(b.dataset.setRem);
+        const res = await api("/api/v1/me/settings", { method: "POST", json: { reminder_hour: h } });
+        state.me.user = res.user;
+        renderHome();
+        showToast(h === -1 ? "Kunlik eslatma o‘chirildi" : `Eslatma: har kuni ${String(h).padStart(2, "0")}:00`);
+      };
+    });
   }
 
   async function renderLeaderboard(box) {
@@ -300,6 +361,16 @@
     const el = document.getElementById("tab-lessons");
     if (state.activeLesson) {
       const { lesson, completed } = state.activeLesson;
+      const goBack = () => {
+        state.activeLesson = null;
+        setBackAction(null);
+        renderLessons();
+      };
+      setBackAction(goBack);
+      const levelList = state.lessons.filter((x) => x.level === lesson.level);
+      const curIdx = levelList.findIndex((x) => x.id === lesson.id);
+      const nextLesson = curIdx >= 0 && curIdx + 1 < levelList.length ? levelList[curIdx + 1] : null;
+      const practice = Array.isArray(lesson.practice_phrases) ? lesson.practice_phrases : [];
       el.innerHTML = `
         <button class="btn btn-sm" id="btnBackLessons" style="margin-bottom:10px">⬅️ Darslar ro‘yxati</button>
         <div class="card">
@@ -335,32 +406,61 @@
             </div>
           `).join("")}
         </div>
+        ${practice.length > 0 ? `
+          <div class="card">
+            <h3 class="card-title">🗣 Mashq iboralari</h3>
+            ${practice.map((p) => `
+              <div class="example-box">
+                <div>
+                  <div style="font-weight:700">${esc(p.stress || p.ru)}</div>
+                  <div class="muted">${esc(p.uz)}</div>
+                </div>
+                <button class="btn btn-sm" data-say="${esc(p.ru)}">🔊</button>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
         <button class="btn ${completed ? "btn-ok" : "btn-primary"} btn-block" id="btnCompleteLesson">
           ${completed ? "✅ Dars yakunlangan" : `✅ Darsni yakunlash (+${lesson.xp_reward} XP)`}
         </button>
+        ${nextLesson ? `<button class="btn btn-block" id="btnNextLesson" style="margin-top:8px">Keyingi dars: ${nextLesson.order}. ${esc(nextLesson.title_uz)} ➡️</button>` : ""}
       `;
-      el.querySelector("#btnBackLessons").onclick = () => {
-        state.activeLesson = null;
-        renderLessons();
-      };
+      el.querySelector("#btnBackLessons").onclick = goBack;
       el.querySelectorAll("[data-say]").forEach((b) => {
         b.onclick = () => speakText(b.dataset.say);
       });
       el.querySelector("#btnCompleteLesson").onclick = async () => {
         const res = await api(`/api/v1/lessons/${lesson.id}/complete`, { method: "POST" });
         state.activeLesson.completed = true;
+        state.allLessonsMeta = null;
         await loadMe();
         renderLessons();
         showToast(res.newly_completed ? `Tabriklaymiz! +${res.xp_awarded} XP 🎉` : "Dars avval yakunlangan");
       };
+      const nextBtn = el.querySelector("#btnNextLesson");
+      if (nextBtn && nextLesson) {
+        nextBtn.onclick = async () => {
+          state.activeLesson = await api(`/api/v1/lessons/${nextLesson.id}`);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          renderLessons();
+        };
+      }
       return;
     }
 
-    const data = await api(`/api/v1/lessons?level=${encodeURIComponent(state.lessonLevel)}`);
-    state.lessons = data.lessons || [];
+    setBackAction(null);
+    const allData = await api("/api/v1/lessons");
+    const allLessons = allData.lessons || [];
+    state.allLessonsMeta = allLessons;
+    state.lessons = allLessons.filter((l) => l.level === state.lessonLevel);
+    const countBadge = (lvl) => {
+      const list = allLessons.filter((x) => x.level === lvl);
+      const done = list.filter((x) => x.completed).length;
+      return `${lvl} (${done}/${list.length})`;
+    };
     el.innerHTML = `
       <div class="seg-tabs">
-        ${["A1", "A2", "B1"].map((lvl) => `<button class="seg-btn ${state.lessonLevel === lvl ? "active" : ""}" data-lvl="${lvl}">${lvl}</button>`).join("")}
+        ${["A1", "A2", "B1"].map((lvl) => `<button class="seg-btn ${state.lessonLevel === lvl ? "active" : ""}" data-lvl="${lvl}">${countBadge(lvl)}</button>`).join("")}
       </div>
       ${state.lessons.map((l) => `
         <div class="card lesson-item" data-open-lesson="${esc(l.id)}">
@@ -519,10 +619,57 @@
     renderQuiz();
   }
 
+  // ---- QUIZ & CASES TAB ----
+  async function loadCases() {
+    state.casesData = await api("/api/v1/cases");
+  }
+
+  async function startCaseSession(mode) {
+    try {
+      const data = await api("/api/v1/cases/start", { method: "POST", json: { mode } });
+      state.caseTitle = data.title_uz || "Kelishik mashqi";
+      state.caseDrills = data.drills || [];
+      state.caseIndex = 0;
+      state.caseAnswers = [];
+      state.caseResult = null;
+      state.caseView = "running";
+      renderQuiz();
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
   function renderQuiz() {
     const el = document.getElementById("tab-quiz");
+    const switcher = `
+      <div class="seg-tabs">
+        <button class="seg-btn ${state.quizSection === "quiz" ? "active" : ""}" data-qsec="quiz">🎯 Testlar</button>
+        <button class="seg-btn ${state.quizSection === "cases" ? "active" : ""}" data-qsec="cases">🧩 Kelishiklar</button>
+      </div>
+    `;
+    const bindSwitcher = () => {
+      el.querySelectorAll("[data-qsec]").forEach((b) => {
+        b.onclick = async () => {
+          state.quizSection = b.dataset.qsec;
+          state.caseView = "menu";
+          state.activeCase = null;
+          setBackAction(null);
+          if (state.quizSection === "cases") {
+            await loadCases().catch((err) => showToast(err.message));
+          }
+          renderQuiz();
+        };
+      });
+    };
+
+    if (state.quizSection === "cases") {
+      renderCasesSection(el, switcher, bindSwitcher);
+      return;
+    }
+
+    setBackAction(null);
     if (state.quizMode === "menu") {
-      el.innerHTML = `
+      el.innerHTML = switcher + `
         <div class="card">
           <h2 class="card-title">🎯 Kunlik bilim testi</h2>
           <p class="muted">Joriy darajangiz (${esc(state.me?.user?.level || "A1")}) bo‘yicha 5 ta tezkor savol va har biriga o‘zbekcha izoh.</p>
@@ -534,6 +681,7 @@
           <button class="btn btn-block" id="btnStartPlacement">Daraja testini boshlash</button>
         </div>
       `;
+      bindSwitcher();
       el.querySelector("#btnStartDaily").onclick = () => startQuiz("daily");
       el.querySelector("#btnStartPlacement").onclick = () => startQuiz("placement");
       return;
@@ -541,7 +689,7 @@
 
     if (state.quizMode === "result" && state.quizResult) {
       const r = state.quizResult;
-      el.innerHTML = `
+      el.innerHTML = switcher + `
         <div class="card" style="text-align:center">
           <div style="font-size:40px">🏁</div>
           <h2 class="card-title">${r.quiz_type === "placement" ? "Daraja testi yakunlandi!" : "Test yakunlandi!"}</h2>
@@ -562,6 +710,7 @@
           `;
         }).join("")}
       `;
+      bindSwitcher();
       el.querySelector("#btnQuizAgain").onclick = () => {
         state.quizMode = "menu";
         renderQuiz();
@@ -578,7 +727,7 @@
     const pct = Math.round(((state.quizIndex + 1) / state.quizQuestions.length) * 100);
     const curAnswer = state.quizAnswers[state.quizIndex];
 
-    el.innerHTML = `
+    el.innerHTML = switcher + `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <span class="badge">${state.quizType === "placement" ? "Daraja testi" : "Kunlik test"} · ${esc(q.level)}</span>
@@ -598,7 +747,7 @@
         </div>
       </div>
     `;
-
+    bindSwitcher();
     el.querySelectorAll("[data-opt]").forEach((b) => {
       b.onclick = () => {
         state.quizAnswers[state.quizIndex] = Number(b.dataset.opt);
@@ -627,13 +776,198 @@
     };
   }
 
+  function renderCasesSection(el, switcher, bindSwitcher) {
+    const goMenu = () => {
+      state.caseView = "menu";
+      state.activeCase = null;
+      setBackAction(null);
+      renderQuiz();
+    };
+
+    if (state.caseView === "rule" && state.activeCase) {
+      const gc = state.activeCase;
+      setBackAction(goMenu);
+      el.innerHTML = switcher + `
+        <button class="btn btn-sm" id="btnCaseBack" style="margin-bottom:10px">⬅️ Kelishiklar ro‘yxati</button>
+        <div class="card">
+          <h2 class="card-title">${esc(gc.emoji)} ${esc(gc.name_uz)}</h2>
+          <div class="muted">${esc(gc.name_ru)} · Savollar: <b>${esc(gc.questions_ru)}</b></div>
+          <p style="margin:8px 0 0;font-size:14px">${esc(gc.summary_uz)}</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Qachon ishlatiladi</h3>
+          <ul class="rule-list">${(gc.uses_uz || []).map((u) => `<li>${esc(u)}</li>`).join("")}</ul>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Qo‘shimchalar</h3>
+          <ul class="rule-list">${(gc.endings_uz || []).map((e) => `<li>${esc(e)}</li>`).join("")}</ul>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Misollar</h3>
+          ${(gc.examples || []).map((ex) => `
+            <div class="example-box">
+              <div>
+                <div style="font-weight:700">${esc(ex.stress || ex.ru)}</div>
+                <div class="muted">${esc(ex.uz)}</div>
+              </div>
+              <button class="btn btn-sm" data-say="${esc(ex.ru)}">🔊</button>
+            </div>
+          `).join("")}
+        </div>
+        <button class="btn btn-primary btn-block" id="btnStartThisCase">▶️ Mashqni boshlash (${state.casesData?.session_size || 6} ta savol)</button>
+      `;
+      bindSwitcher();
+      el.querySelector("#btnCaseBack").onclick = goMenu;
+      el.querySelectorAll("[data-say]").forEach((b) => { b.onclick = () => speakText(b.dataset.say); });
+      el.querySelector("#btnStartThisCase").onclick = () => startCaseSession(gc.id);
+      return;
+    }
+
+    if (state.caseView === "running") {
+      const d = state.caseDrills[state.caseIndex];
+      if (!d) { goMenu(); return; }
+      setBackAction(goMenu);
+      const pct = Math.round(((state.caseIndex + 1) / state.caseDrills.length) * 100);
+      const cur = state.caseAnswers[state.caseIndex];
+      const gapHtml = esc(d.sentence_ru).replace("___", `<span class="gap-blank">${cur !== undefined ? esc(d.options[cur]) : "____"}</span>`);
+      el.innerHTML = switcher + `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="badge">${esc(state.caseTitle)} · ${esc(d.level)}</span>
+            <span class="muted">${state.caseIndex + 1} / ${state.caseDrills.length}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="sentence-gap">${gapHtml}</div>
+          <div class="muted">🔤 So‘z: <b>${esc(d.base)}</b> · 🇺🇿 ${esc(d.uz)}</div>
+          <div style="margin-top:12px">
+            ${(d.options || []).map((opt, idx) => `
+              <button class="btn option-btn ${cur === idx ? "selected" : ""}" data-copt="${idx}">${esc(opt)}</button>
+            `).join("")}
+          </div>
+          <div class="grid-2" style="margin-top:8px">
+            <button class="btn" id="btnCaseCancel">Bekor qilish</button>
+            <button class="btn btn-primary" id="btnCaseNext" ${cur === undefined ? "disabled" : ""}>
+              ${state.caseIndex + 1 === state.caseDrills.length ? "Yakunlash 🏁" : "Keyingi ➡️"}
+            </button>
+          </div>
+        </div>
+      `;
+      bindSwitcher();
+      el.querySelectorAll("[data-copt]").forEach((b) => {
+        b.onclick = () => {
+          state.caseAnswers[state.caseIndex] = Number(b.dataset.copt);
+          renderQuiz();
+        };
+      });
+      el.querySelector("#btnCaseCancel").onclick = goMenu;
+      el.querySelector("#btnCaseNext").onclick = async () => {
+        if (state.caseIndex + 1 < state.caseDrills.length) {
+          state.caseIndex++;
+          renderQuiz();
+          return;
+        }
+        const answers = state.caseDrills.map((dd, idx) => ({
+          drill_id: dd.id,
+          selected_index: state.caseAnswers[idx] ?? 0
+        }));
+        try {
+          state.caseResult = await api("/api/v1/cases/submit", { method: "POST", json: { answers } });
+          state.caseView = "result";
+          await Promise.all([loadMe(), loadCases()]);
+          renderQuiz();
+        } catch (err) {
+          showToast(err.message);
+        }
+      };
+      return;
+    }
+
+    if (state.caseView === "result" && state.caseResult) {
+      setBackAction(goMenu);
+      const r = state.caseResult;
+      el.innerHTML = switcher + `
+        <div class="card" style="text-align:center">
+          <div style="font-size:38px">🏁</div>
+          <h2 class="card-title">${esc(state.caseTitle)} yakunlandi!</h2>
+          <p style="font-size:18px;font-weight:700;margin:6px 0">${r.score} / ${r.total} to‘g‘ri · +${r.xp_awarded} XP ⭐</p>
+          ${r.xp_note ? `<p class="muted" style="margin:0 0 6px">${esc(r.xp_note)}</p>` : ""}
+          <button class="btn btn-primary btn-block" id="btnCasesHome" style="margin-top:10px">Kelishiklarga qaytish</button>
+        </div>
+        ${(r.results || []).map((item, idx) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div>
+                <div style="font-weight:700">${idx + 1}. ${item.correct ? "✅ To‘g‘ri" : "❌ Noto‘g‘ri"}</div>
+                <div style="font-weight:700;margin:4px 0">${esc(item.filled_ru)}</div>
+                <div class="muted">${esc(item.uz)}</div>
+              </div>
+              <button class="btn btn-sm" data-say="${esc(item.filled_ru)}">🔊</button>
+            </div>
+            <div class="muted" style="margin-top:6px">💡 ${esc(item.explanation_uz)}</div>
+          </div>
+        `).join("")}
+      `;
+      bindSwitcher();
+      el.querySelector("#btnCasesHome").onclick = goMenu;
+      el.querySelectorAll("[data-say]").forEach((b) => { b.onclick = () => speakText(b.dataset.say); });
+      return;
+    }
+
+    setBackAction(null);
+    const data = state.casesData;
+    if (!data) {
+      el.innerHTML = switcher + `<div class="card"><div class="muted">Yuklanmoqda...</div></div>`;
+      bindSwitcher();
+      loadCases().then(() => renderQuiz()).catch((err) => showToast(err.message));
+      return;
+    }
+    const list = data.cases || [];
+    el.innerHTML = switcher + `
+      <div class="card">
+        <h2 class="card-title">🧩 Kelishik trenajyori</h2>
+        <p class="muted">6 ta rus tili kelishigi bo‘yicha qisqa qoida va interaktiv mashqlar. Bugungi XP mashqlari: <b>${data.sessions_today}/${data.max_rewarded_sessions}</b></p>
+        <div class="grid-2" style="margin-top:10px">
+          <button class="btn btn-primary" id="btnCaseMix">🔀 Aralash mashq</button>
+          <button class="btn ${data.review_count > 0 ? "btn-warn" : ""}" id="btnCaseReview" ${data.review_count > 0 ? "" : "disabled"}>🔁 Xatolarim (${data.review_count || 0})</button>
+        </div>
+      </div>
+      ${list.map((gc) => `
+        <div class="card lesson-item" data-open-case="${esc(gc.id)}">
+          <div style="flex:1">
+            <span class="badge">${gc.total > 0 ? `${gc.accuracy_pct}% (${gc.correct}/${gc.total})` : "Yangi"}</span>
+            <h3 class="card-title" style="margin-top:6px">${esc(gc.emoji)} ${esc(gc.name_uz)}</h3>
+            <div class="muted">${esc(gc.name_ru)} · ${esc(gc.questions_ru)}</div>
+            ${gc.total > 0 ? `<div class="progress-track" style="height:6px;margin-top:6px"><div class="progress-fill" style="width:${gc.accuracy_pct}%"></div></div>` : ""}
+          </div>
+          <span style="font-size:20px">➡️</span>
+        </div>
+      `).join("")}
+    `;
+    bindSwitcher();
+    el.querySelector("#btnCaseMix").onclick = () => startCaseSession("mix");
+    const revBtn = el.querySelector("#btnCaseReview");
+    if (revBtn && data.review_count > 0) revBtn.onclick = () => startCaseSession("review");
+    el.querySelectorAll("[data-open-case]").forEach((card) => {
+      card.onclick = () => {
+        const gc = list.find((x) => x.id === card.dataset.openCase);
+        if (!gc) return;
+        state.activeCase = gc;
+        state.caseView = "rule";
+        renderQuiz();
+      };
+    });
+  }
+
   // ---- AI & PRONUNCIATION TAB ----
   async function renderAI() {
     const el = document.getElementById("tab-ai");
     const aiEnabled = state.me?.ai_enabled;
 
     let bodyHtml = "";
-    if (state.aiMode === "pronounce") {
+    if (state.aiMode === "roleplay") {
+      bodyHtml = await buildRolePlayHtml(aiEnabled);
+    } else if (state.aiMode === "pronounce") {
+      setBackAction(null);
       if (state.drills.length === 0) {
         const res = await api(`/api/v1/pronunciation/drills?level=${encodeURIComponent(state.me?.user?.level || "A1")}`);
         state.drills = res.drills || [];
@@ -657,6 +991,7 @@
         ${state.pronEval ? `<div class="card"><h3 class="card-title">AI tahlili</h3><div style="white-space:pre-wrap;font-size:14px">${esc(state.pronEval)}</div></div>` : ""}
       `;
     } else {
+      setBackAction(null);
       const hist = await api(`/api/v1/ai/history?mode=${encodeURIComponent(state.aiMode)}`);
       state.aiHistory = hist.messages || [];
       bodyHtml = `
@@ -684,6 +1019,7 @@
     el.innerHTML = `
       <div class="seg-tabs">
         <button class="seg-btn ${state.aiMode === "chat" ? "active" : ""}" data-ai-mode="chat">💬 Suhbat</button>
+        <button class="seg-btn ${state.aiMode === "roleplay" ? "active" : ""}" data-ai-mode="roleplay">🎭 Rol</button>
         <button class="seg-btn ${state.aiMode === "fix" ? "active" : ""}" data-ai-mode="fix">✍️ Xato</button>
         <button class="seg-btn ${state.aiMode === "translate" ? "active" : ""}" data-ai-mode="translate">🌐 Tarjima</button>
         <button class="seg-btn ${state.aiMode === "pronounce" ? "active" : ""}" data-ai-mode="pronounce">🎙 Talaffuz</button>
@@ -694,11 +1030,14 @@
     el.querySelectorAll("[data-ai-mode]").forEach((b) => {
       b.onclick = () => {
         state.aiMode = b.dataset.aiMode;
+        if (state.aiMode !== "roleplay") setBackAction(null);
         renderAI();
       };
     });
 
-    if (state.aiMode === "pronounce") {
+    if (state.aiMode === "roleplay") {
+      bindRolePlayEvents(el);
+    } else if (state.aiMode === "pronounce") {
       const d = state.drills[state.drillIndex % Math.max(1, state.drills.length)];
       el.querySelector("#btnDrillAudio").onclick = () => d && speakText(d.ru);
       el.querySelector("#btnNextDrill").onclick = () => {
@@ -733,6 +1072,220 @@
           state.me.ai_remaining = res.ai_remaining;
           updateHeader();
           await renderAI();
+        } catch (err) {
+          showToast(err.message);
+          input.disabled = false;
+        }
+      };
+    }
+  }
+
+  // ---- ROLE-PLAY IN AI TAB ----
+  async function buildRolePlayHtml(aiEnabled) {
+    if (state.rpReview) {
+      const rev = state.rpReview;
+      setBackAction(() => {
+        state.rpReview = null;
+        state.rpActive = null;
+        renderAI();
+      });
+      return `
+        <div class="card">
+          <h2 class="card-title">🏁 Tahlil: ${esc(rev.title)}</h2>
+          <div class="muted" style="margin-bottom:8px">Javoblaringiz: <b>${rev.turns}</b> · +${rev.xp_awarded} XP ⭐</div>
+          <div class="review-box">${esc(rev.review || "Hali birorta javob yozmagan edingiz.")}</div>
+          <div class="grid-2" style="margin-top:12px">
+            <button class="btn btn-primary" id="btnRpAgain">🔁 Qaytadan</button>
+            <button class="btn" id="btnRpList">🎭 Boshqa vaziyat</button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (state.rpActive) {
+      const sc = state.rpActive;
+      setBackAction(() => {
+        state.rpActive = null;
+        state.rpMessages = [];
+        renderAI();
+      });
+      return `
+        <div class="card">
+          <div class="rp-meta">
+            <button class="btn btn-sm" id="btnRpBack">⬅️ Vaziyatlar</button>
+            <span class="badge">${esc(sc.level)} · Javob: ${state.rpTurnsUsed}/${state.rpMaxTurns}</span>
+          </div>
+          <h3 class="card-title" style="margin-top:8px">${esc(sc.emoji)} ${esc(sc.title_uz)}</h3>
+          <div class="muted">${esc(sc.setting_uz)}</div>
+          <details class="rp-details">
+            <summary>🎯 Vazifa va yordamchi iboralar</summary>
+            <ul class="rule-list">${(sc.goals_uz || []).map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
+            ${(sc.phrases || []).map((p) => `
+              <div class="example-box">
+                <div>
+                  <div style="font-weight:700">${esc(p.stress || p.ru)}</div>
+                  <div class="muted">${esc(p.uz)}</div>
+                </div>
+                <button class="btn btn-sm" data-say="${esc(p.ru)}">🔊</button>
+              </div>
+            `).join("")}
+            ${sc.note_uz ? `<div class="muted" style="margin-top:6px">⚠️ ${esc(sc.note_uz)}</div>` : ""}
+          </details>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="muted">AI limit: <b>${aiEnabled ? state.me.ai_remaining : "o‘chiq"}</b></span>
+            <button class="btn btn-sm btn-ok" id="btnRpFinish" ${!aiEnabled ? "disabled" : ""}>🏁 Yakunlash va tahlil</button>
+          </div>
+          <div class="chat-box" id="rpChatBox">
+            ${state.rpMessages.map((m) => `
+              <div class="bubble ${m.role === "user" ? "bubble-user" : "bubble-model"}">
+                ${esc(m.content)}
+                ${m.role === "model" ? `<div style="margin-top:6px"><button class="btn btn-sm" data-say="${esc(m.content)}">🔊 Tinglash</button></div>` : ""}
+              </div>
+            `).join("")}
+          </div>
+          <form class="chat-input-row" id="rpChatForm">
+            <input class="text-input" id="rpInput" placeholder="${state.rpTurnsUsed >= state.rpMaxTurns ? "Suhbat yakuniga yetdi — Yakunlash ni bosing" : "Ruscha javob yozing..."}" ${!aiEnabled || state.rpTurnsUsed >= state.rpMaxTurns ? "disabled" : ""} />
+            <button class="btn btn-primary" type="submit" ${!aiEnabled || state.rpTurnsUsed >= state.rpMaxTurns ? "disabled" : ""}>Yuborish</button>
+          </form>
+        </div>
+      `;
+    }
+
+    setBackAction(null);
+    const data = await api("/api/v1/roleplay");
+    state.rpScenarios = data.scenarios || [];
+    state.rpMaxTurns = data.max_turns || 8;
+    if (!aiEnabled) {
+      return `<div class="card"><h3 class="card-title">🎭 Rol o‘yinlari</h3><p class="muted">Serverda GEMINI_API_KEY sozlanmagan.</p></div>`;
+    }
+    return `
+      <div class="card">
+        <h3 class="card-title">🎭 Hayotiy rol o‘yinlari</h3>
+        <p class="muted" style="margin:0">Vaziyatni tanlang va AI suhbatdosh bilan ruscha muloqot qiling. Oxirida 10 ballik tahlil beriladi.</p>
+      </div>
+      ${state.rpScenarios.map((sc) => `
+        <div class="card lesson-item" data-open-rp="${esc(sc.id)}">
+          <div>
+            <span class="badge ${sc.active ? "badge-done" : ""}">${esc(sc.level)}${sc.active ? ` · Davom (${sc.turns_used}/${state.rpMaxTurns})` : ""}</span>
+            <h3 class="card-title" style="margin-top:6px">${esc(sc.emoji)} ${esc(sc.title_uz)}</h3>
+            <div class="muted">${esc(sc.role_uz)} · ${esc(sc.setting_uz)}</div>
+          </div>
+          <span style="font-size:20px">➡️</span>
+        </div>
+      `).join("")}
+    `;
+  }
+
+  function bindRolePlayEvents(el) {
+    el.querySelectorAll("[data-say]").forEach((b) => {
+      b.onclick = () => speakText(b.dataset.say);
+    });
+    const listBtn = el.querySelector("#btnRpList");
+    if (listBtn) {
+      listBtn.onclick = () => {
+        state.rpReview = null;
+        state.rpActive = null;
+        setBackAction(null);
+        renderAI();
+      };
+    }
+    const againBtn = el.querySelector("#btnRpAgain");
+    if (againBtn && state.rpReview) {
+      againBtn.onclick = async () => {
+        const id = state.rpReview.id;
+        state.rpReview = null;
+        const res = await api(`/api/v1/roleplay/${encodeURIComponent(id)}/start`, { method: "POST" });
+        state.rpActive = res.scenario;
+        state.rpMessages = res.messages || [];
+        state.rpTurnsUsed = res.turns_used || 0;
+        renderAI();
+      };
+    }
+    const backBtn = el.querySelector("#btnRpBack");
+    if (backBtn) {
+      backBtn.onclick = () => {
+        state.rpActive = null;
+        state.rpMessages = [];
+        setBackAction(null);
+        renderAI();
+      };
+    }
+    const box = el.querySelector("#rpChatBox");
+    if (box) box.scrollTop = box.scrollHeight;
+
+    el.querySelectorAll("[data-open-rp]").forEach((card) => {
+      card.onclick = async () => {
+        const id = card.dataset.openRp;
+        const sc = state.rpScenarios.find((x) => x.id === id);
+        try {
+          const res = sc && sc.active
+            ? await api(`/api/v1/roleplay/${encodeURIComponent(id)}/history`)
+            : await api(`/api/v1/roleplay/${encodeURIComponent(id)}/start`, { method: "POST" });
+          state.rpActive = res.scenario;
+          state.rpMessages = res.messages || [];
+          state.rpTurnsUsed = res.turns_used || 0;
+          state.rpMaxTurns = res.max_turns || 8;
+          renderAI();
+        } catch (err) {
+          showToast(err.message);
+        }
+      };
+    });
+
+    const finBtn = el.querySelector("#btnRpFinish");
+    if (finBtn && state.rpActive) {
+      finBtn.onclick = async () => {
+        finBtn.disabled = true;
+        finBtn.textContent = "Tahlil qilinmoqda...";
+        try {
+          const sc = state.rpActive;
+          const res = await api(`/api/v1/roleplay/${encodeURIComponent(sc.id)}/finish`, { method: "POST" });
+          state.me.user = res.user;
+          if (res.ai_remaining !== undefined) state.me.ai_remaining = res.ai_remaining;
+          updateHeader();
+          state.rpReview = {
+            id: sc.id,
+            title: `${sc.emoji} ${sc.title_uz}`,
+            review: res.review,
+            turns: res.turns || 0,
+            xp_awarded: res.xp_awarded || 0
+          };
+          state.rpActive = null;
+          state.rpMessages = [];
+          renderAI();
+        } catch (err) {
+          showToast(err.message);
+          finBtn.disabled = false;
+          finBtn.textContent = "🏁 Yakunlash va tahlil";
+        }
+      };
+    }
+
+    const form = el.querySelector("#rpChatForm");
+    if (form && state.rpActive) {
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const input = el.querySelector("#rpInput");
+        const msg = input.value.trim();
+        if (!msg) return;
+        input.value = "";
+        input.disabled = true;
+        try {
+          const sc = state.rpActive;
+          const res = await api(`/api/v1/roleplay/${encodeURIComponent(sc.id)}/message`, {
+            method: "POST",
+            json: { message: msg }
+          });
+          state.rpMessages.push({ role: "user", content: msg });
+          state.rpMessages.push({ role: "model", content: res.reply });
+          state.rpTurnsUsed = res.turns_used;
+          state.me.user = res.user;
+          state.me.ai_remaining = res.ai_remaining;
+          updateHeader();
+          showToast(`+${res.xp_awarded} XP ⭐`);
+          renderAI();
         } catch (err) {
           showToast(err.message);
           input.disabled = false;

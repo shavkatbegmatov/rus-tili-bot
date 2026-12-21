@@ -172,11 +172,11 @@ func TestRolePlayConversationAndReview(t *testing.T) {
 	}
 
 	gem.set("Конечно.\n🇺🇿 Albatta.", 0)
-	for i := 0; i < rolePlayMaxTurns-1; i++ {
+	for i := 0; i < RolePlayMaxTurns-1; i++ {
 		router.HandleUpdate(ctx, message(uid, "private", fmt.Sprintf("Ответ %d", i)))
 	}
-	if n := len(gem.take()); n != rolePlayMaxTurns-1 {
-		t.Fatalf("want %d AI calls, got %d", rolePlayMaxTurns-1, n)
+	if n := len(gem.take()); n != RolePlayMaxTurns-1 {
+		t.Fatalf("want %d AI calls, got %d", RolePlayMaxTurns-1, n)
 	}
 	if last := lastSent(t, tg.take()); !strings.Contains(last, "Suhbat yakuniga yetdi") {
 		t.Fatalf("last turn should say the conversation is over: %q", last)
@@ -190,8 +190,8 @@ func TestRolePlayConversationAndReview(t *testing.T) {
 	}
 
 	before, _ := store.GetUser(ctx, uid)
-	if before.XP != rolePlayMaxTurns*rolePlayTurnXP {
-		t.Fatalf("XP after %d turns = %d", rolePlayMaxTurns, before.XP)
+	if before.XP != RolePlayMaxTurns*RolePlayTurnXP {
+		t.Fatalf("XP after %d turns = %d", RolePlayMaxTurns, before.XP)
 	}
 	gem.set("**Natija:** 8/10 — yaxshi.", 0)
 	router.HandleUpdate(ctx, callback(uid, "rp:finish"))
@@ -215,14 +215,14 @@ func TestRolePlayConversationAndReview(t *testing.T) {
 		t.Fatalf("review message: %q", review)
 	}
 	after, _ := store.GetUser(ctx, uid)
-	if after.XP != before.XP+rolePlayFinishXP || after.AIMode != "" {
+	if after.XP != before.XP+RolePlayFinishXP || after.AIMode != "" {
 		t.Fatalf("after review: XP %d (was %d), mode %q", after.XP, before.XP, after.AIMode)
 	}
 	if left, _ := store.ListAIMessages(ctx, uid, "rp_cafe", 20); len(left) != 0 {
 		t.Fatalf("history kept after review: %d messages", len(left))
 	}
-	if act, _ := store.GetTodayActivity(ctx, uid, time.Now()); act.AIRequests != rolePlayMaxTurns+1 {
-		t.Fatalf("AI requests charged: %d, want %d", act.AIRequests, rolePlayMaxTurns+1)
+	if act, _ := store.GetTodayActivity(ctx, uid, time.Now()); act.AIRequests != RolePlayMaxTurns+1 {
+		t.Fatalf("AI requests charged: %d, want %d", act.AIRequests, RolePlayMaxTurns+1)
 	}
 
 	// A second tap on the old button neither calls the AI nor pays again.
@@ -265,7 +265,7 @@ func TestRolePlayGuards(t *testing.T) {
 	}
 
 	// An over-long answer is refused before the quota is charged.
-	router.HandleUpdate(ctx, message(uid, "private", strings.Repeat("а", rolePlayMaxInputRunes+1)))
+	router.HandleUpdate(ctx, message(uid, "private", strings.Repeat("а", RolePlayMaxInputRunes+1)))
 	if txt := lastSent(t, tg.take()); !strings.Contains(txt, "juda uzun") {
 		t.Fatalf("long answer: %q", txt)
 	}
@@ -306,8 +306,8 @@ func TestRolePlayGuards(t *testing.T) {
 	if txt := lastSent(t, tg.take()); !strings.Contains(txt, "kamida 3 ta javobdan keyin") {
 		t.Fatalf("short review footer: %q", txt)
 	}
-	if u, _ := store.GetUser(ctx, uid); u.XP != rolePlayTurnXP {
-		t.Fatalf("XP after a 1-answer role-play: %d, want %d", u.XP, rolePlayTurnXP)
+	if u, _ := store.GetUser(ctx, uid); u.XP != RolePlayTurnXP {
+		t.Fatalf("XP after a 1-answer role-play: %d, want %d", u.XP, RolePlayTurnXP)
 	}
 
 	// An unknown scenario falls back to the list.
@@ -327,7 +327,7 @@ func TestRolePlayNeedsGemini(t *testing.T) {
 }
 
 func TestExtractRussianForTTSSkipsCorrections(t *testing.T) {
-	got := extractRussianForTTS("Хорошо, плов и чай.\n🇺🇿 Yaxshi, palov va choy.\n💡 To‘g‘ri: «Я буду плов и чай».")
+	got := ai.ExtractRussianForTTS("Хорошо, плов и чай.\n🇺🇿 Yaxshi, palov va choy.\n💡 To‘g‘ri: «Я буду плов и чай».")
 	if got != "Хорошо, плов и чай." {
 		t.Fatalf("got %q", got)
 	}

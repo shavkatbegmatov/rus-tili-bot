@@ -132,6 +132,7 @@ func (s *Server) buildMux() http.Handler {
 	// Authenticated Mini App API endpoints.
 	mux.Handle("GET /api/v1/me", s.withAuth(s.handleGetMe))
 	mux.Handle("POST /api/v1/me/level", s.withAuth(s.handleSetLevel))
+	mux.Handle("POST /api/v1/me/settings", s.withAuth(s.handleUpdateSettings))
 	mux.Handle("GET /api/v1/lessons", s.withAuth(s.handleListLessons))
 	mux.Handle("GET /api/v1/lessons/{id}", s.withAuth(s.handleGetLesson))
 	mux.Handle("POST /api/v1/lessons/{id}/complete", s.withAuth(s.handleCompleteLesson))
@@ -145,11 +146,21 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("GET /api/v1/quiz/daily", s.withAuth(s.handleGetDailyQuiz))
 	mux.Handle("POST /api/v1/quiz/daily/submit", s.withAuth(s.handleSubmitDailyQuiz))
 
+	mux.Handle("GET /api/v1/cases", s.withAuth(s.handleListCases))
+	mux.Handle("POST /api/v1/cases/start", s.withAuth(s.handleStartCases))
+	mux.Handle("POST /api/v1/cases/submit", s.withAuth(s.handleSubmitCases))
+
 	mux.Handle("GET /api/v1/leaderboard", s.withAuth(s.handleLeaderboard))
 	mux.Handle("POST /api/v1/streak/freeze", s.withAuth(s.handleBuyStreakFreeze))
 	mux.Handle("GET /api/v1/ai/history", s.withAuth(s.handleGetAIHistory))
 	mux.Handle("POST /api/v1/ai/chat", s.withAuth(s.handleAIChat))
 	mux.Handle("DELETE /api/v1/ai/history", s.withAuth(s.handleClearAIHistory))
+
+	mux.Handle("GET /api/v1/roleplay", s.withAuth(s.handleListRolePlays))
+	mux.Handle("POST /api/v1/roleplay/{id}/start", s.withAuth(s.handleStartRolePlay))
+	mux.Handle("GET /api/v1/roleplay/{id}/history", s.withAuth(s.handleGetRolePlayHistory))
+	mux.Handle("POST /api/v1/roleplay/{id}/message", s.withAuth(s.handleRolePlayMessage))
+	mux.Handle("POST /api/v1/roleplay/{id}/finish", s.withAuth(s.handleFinishRolePlay))
 
 	mux.Handle("GET /api/v1/pronunciation/drills", s.withAuth(s.handleGetDrills))
 	mux.Handle("POST /api/v1/pronunciation/evaluate", s.withAuth(s.handleEvaluatePronunciation))
