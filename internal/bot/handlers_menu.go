@@ -48,7 +48,11 @@ func (r *Router) mainMenuMarkup() *telegram.InlineKeyboardMarkup {
 		},
 		[]telegram.InlineKeyboardButton{
 			{Text: "🧩 Kelishiklar", CallbackData: "menu:cases"},
+			{Text: "📖 Fe’llar", CallbackData: "menu:verbs"},
+		},
+		[]telegram.InlineKeyboardButton{
 			{Text: "🎭 Rol o‘yinlari", CallbackData: "menu:roleplay"},
+			{Text: "🎧 Tinglash", CallbackData: "menu:listen"},
 		},
 		[]telegram.InlineKeyboardButton{
 			{Text: "📊 Profil", CallbackData: "menu:profile"},
@@ -137,6 +141,7 @@ func (r *Router) sendHelp(ctx context.Context, chatID, messageID int64) {
 		"🎧 <b>/listen</b> — Tinglab tushunish mashqi (audio → o‘zbekcha ma’no).\n" +
 		"🧭 <b>/placement</b> — 12 savolli daraja aniqlash testi (A1 / A2 / B1).\n" +
 		"🧩 <b>/cases</b> — Kelishik trenajyori: 6 kelishik qoidasi va mashqlari, xato qilingan gaplar keyinroq yana so‘raladi.\n" +
+		"📖 <b>/verbs</b> — Fe’l trenajyori: I/II-tuslanish, noto‘g‘ri fe’llar, НСВ/СВ va harakat fe’llari.\n" +
 		"🤖 <b>/tutor</b> — Gemini AI repetitor: ruscha suhbat, xato tuzatish va tarjima.\n" +
 		"🎭 <b>/roleplay</b> — Rol o‘yinlari: kafe, shifokor, ish suhbati, bank kabi vaziyatlarda AI bilan suhbat, oxirida baho va xatolar tahlili.\n" +
 		"🎙 <b>/pronounce</b> — Ruscha gaplarni ovozli xabar qilib yuboring — AI talaffuzingizni baholab beradi!\n" +

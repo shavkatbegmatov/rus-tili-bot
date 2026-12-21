@@ -32,6 +32,11 @@ type Catalog struct {
 	CaseDrills          []CaseDrill
 	CaseDrillByID       map[string]CaseDrill
 	CaseDrillsByCase    map[string][]CaseDrill
+	Verbs               []VerbTopic
+	VerbByID            map[string]VerbTopic
+	VerbDrills          []VerbDrill
+	VerbDrillByID       map[string]VerbDrill
+	VerbDrillsByTopic   map[string][]VerbDrill
 
 	// ttsPhrases is the finite set of curriculum Russian texts the Mini App may synthesize.
 	ttsPhrases map[string]struct{}
@@ -87,6 +92,14 @@ func (c *Catalog) buildTTSPhrases() {
 	for _, d := range c.CaseDrills {
 		c.addTTSPhrases(d.Filled(d.Answer()))
 	}
+	for _, vt := range c.Verbs {
+		for _, ex := range vt.Examples {
+			c.addTTSPhrases(ex.Ru, ex.Stress)
+		}
+	}
+	for _, d := range c.VerbDrills {
+		c.addTTSPhrases(d.Filled(d.Answer()))
+	}
 }
 
 // Load parses all embedded curriculum JSON files and builds lookup indexes.
@@ -103,6 +116,9 @@ func Load() (*Catalog, error) {
 		CaseByID:         make(map[string]GrammarCase),
 		CaseDrillByID:    make(map[string]CaseDrill),
 		CaseDrillsByCase: make(map[string][]CaseDrill),
+		VerbByID:         make(map[string]VerbTopic),
+		VerbDrillByID:    make(map[string]VerbDrill),
+		VerbDrillsByTopic: make(map[string][]VerbDrill),
 	}
 
 	lessonFiles := []string{"data/lessons_a1.json", "data/lessons_a2.json", "data/lessons_b1.json"}
@@ -194,6 +210,29 @@ func Load() (*Catalog, error) {
 		cat.CaseDrillByID[d.ID] = d
 		cat.CaseDrillsByCase[d.Case] = append(cat.CaseDrillsByCase[d.Case], d)
 		cat.CaseDrills = append(cat.CaseDrills, d)
+	}
+
+	var vf verbsFile
+	if err := readEmbeddedJSON("data/verbs.json", &vf); err != nil {
+		return nil, fmt.Errorf("load verbs: %w", err)
+	}
+	cat.Verbs = vf.Topics
+	for _, vt := range vf.Topics {
+		if _, dup := cat.VerbByID[vt.ID]; dup {
+			return nil, fmt.Errorf("duplicate verb topic id %s", vt.ID)
+		}
+		cat.VerbByID[vt.ID] = vt
+	}
+	for _, d := range vf.Drills {
+		if _, dup := cat.VerbDrillByID[d.ID]; dup {
+			return nil, fmt.Errorf("duplicate verb drill id %s", d.ID)
+		}
+		if _, ok := cat.VerbByID[d.Topic]; !ok {
+			return nil, fmt.Errorf("verb drill %s: unknown topic %q", d.ID, d.Topic)
+		}
+		cat.VerbDrillByID[d.ID] = d
+		cat.VerbDrillsByTopic[d.Topic] = append(cat.VerbDrillsByTopic[d.Topic], d)
+		cat.VerbDrills = append(cat.VerbDrills, d)
 	}
 
 	cat.buildTTSPhrases()

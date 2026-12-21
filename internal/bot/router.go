@@ -146,6 +146,7 @@ func (r *Router) SetupCommands(ctx context.Context) {
 		{Command: "quiz", Description: "Kunlik 5 savolli test"},
 		{Command: "listen", Description: "Tinglab tushunish mashqi"},
 		{Command: "cases", Description: "Kelishik trenajyori: 6 kelishik bo‘yicha mashq"},
+		{Command: "verbs", Description: "Fe’l trenajyori: tuslanish va НСВ/СВ"},
 		{Command: "placement", Description: "Darajani aniqlash testi"},
 		{Command: "tutor", Description: "AI Repetitor (suhbat / xato tekshirish)"},
 		{Command: "roleplay", Description: "Rol o‘yinlari: hayotiy vaziyatlarda AI bilan suhbat"},
@@ -248,6 +249,9 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 		case "/cases":
 			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
 			r.sendCaseMenu(ctx, msg.Chat.ID, 0, user)
+		case "/verbs":
+			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
+			r.sendVerbMenu(ctx, msg.Chat.ID, 0, user)
 		case "/tutor":
 			r.enterTutorMode(ctx, msg.Chat.ID, 0, user, "chat")
 		case "/roleplay":
@@ -337,6 +341,9 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 		case "cases":
 			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
 			r.sendCaseMenu(ctx, chatID, messageID, user)
+		case "verbs":
+			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
+			r.sendVerbMenu(ctx, chatID, messageID, user)
 		case "listen":
 			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
 			r.startListeningQuiz(ctx, chatID, messageID, user)
@@ -371,6 +378,9 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 
 	case "case":
 		r.handleCaseCallback(ctx, cb, chatID, messageID, user, parts)
+
+	case "verb":
+		r.handleVerbCallback(ctx, cb, chatID, messageID, user, parts)
 
 	case "listen":
 		r.handleListenCallback(ctx, cb, chatID, messageID, user, parts)

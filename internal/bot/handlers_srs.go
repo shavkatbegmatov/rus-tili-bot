@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"rus_tili_bot/internal/ai"
@@ -13,6 +14,30 @@ import (
 	"rus_tili_bot/internal/srs"
 	"rus_tili_bot/internal/telegram"
 )
+
+func (r *Router) resolveWord(ctx context.Context, telegramID int64, wordID string) (curriculum.VocabWord, bool) {
+	if w, ok := r.catalog.VocabByID[wordID]; ok {
+		return w, true
+	}
+	if strings.HasPrefix(wordID, "cw_") {
+		cw, err := r.store.GetCustomWord(ctx, telegramID, wordID)
+		if err == nil {
+			return curriculum.VocabWord{
+				ID:        cw.WordID,
+				Level:     "Shaxsiy",
+				Topic:     "Mening so‘zlarim",
+				Ru:        cw.Ru,
+				Stress:    cw.Ru,
+				Phonetic:  "shaxsiy",
+				Uz:        cw.Uz,
+				POS:       "so‘z",
+				ExampleRu: cw.ExampleRu,
+				ExampleUz: cw.ExampleUz,
+			}, true
+		}
+	}
+	return curriculum.VocabWord{}, false
+}
 
 func (r *Router) sendSRSCard(ctx context.Context, chatID, messageID int64, user db.User, reveal bool) {
 	now := time.Now()
@@ -48,7 +73,7 @@ func (r *Router) sendSRSCard(ctx context.Context, chatID, messageID int64, user 
 	}
 
 	card := due[0]
-	word, ok := r.catalog.VocabByID[card.WordID]
+	word, ok := r.resolveWord(ctx, user.TelegramID, card.WordID)
 	if !ok {
 		r.editOrSend(ctx, chatID, messageID, "So‘z topilmadi.", r.backHomeMarkup())
 		return
@@ -158,7 +183,7 @@ func (r *Router) handleSRSCallback(ctx context.Context, cb *telegram.CallbackQue
 			return
 		}
 		wordID := parts[2]
-		word, ok := r.catalog.VocabByID[wordID]
+		word, ok := r.resolveWord(ctx, user.TelegramID, wordID)
 		if !ok {
 			return
 		}
@@ -227,7 +252,7 @@ func (r *Router) handleSRSCallback(ctx context.Context, cb *telegram.CallbackQue
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Audio uchun GEMINI_API_KEY kiritilmagan")
 			return
 		}
-		word, ok := r.catalog.VocabByID[parts[2]]
+		word, ok := r.resolveWord(ctx, user.TelegramID, parts[2])
 		if !ok {
 			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "So‘z topilmadi")
 			return

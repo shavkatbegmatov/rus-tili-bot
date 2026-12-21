@@ -359,3 +359,72 @@ func TestCaseTrainerContent(t *testing.T) {
 		}
 	}
 }
+
+var verbTopicOrder = []string{"conj1", "conj2", "irreg", "aspect", "motion"}
+
+func TestVerbTrainerContent(t *testing.T) {
+	cat := mustLoad(t)
+	if len(cat.Verbs) != len(verbTopicOrder) {
+		t.Fatalf("want %d verb topics, got %d", len(verbTopicOrder), len(cat.Verbs))
+	}
+	for i, vt := range cat.Verbs {
+		if vt.ID != verbTopicOrder[i] {
+			t.Errorf("verb topic %d: want id %s, got %s", i+1, verbTopicOrder[i], vt.ID)
+		}
+		nonEmpty(t, vt.ID, map[string]string{
+			"emoji": vt.Emoji, "name_ru": vt.NameRu, "name_uz": vt.NameUz, "short_uz": vt.ShortUz, "summary_uz": vt.SummaryUz,
+		})
+		if len(vt.UsesUz) < 3 || len(vt.PatternsUz) < 4 || len(vt.Examples) < 2 {
+			t.Errorf("%s: want >= 3 uses, >= 4 patterns and >= 2 examples", vt.ID)
+		}
+		for j, ex := range vt.Examples {
+			where := fmt.Sprintf("verb %s example %d", vt.ID, j+1)
+			nonEmpty(t, where, map[string]string{"uz": ex.Uz})
+			checkStress(t, where, ex.Ru, ex.Stress)
+		}
+	}
+
+	positions := map[int]int{}
+	for _, id := range verbTopicOrder {
+		drills := cat.VerbDrillsByTopic[id]
+		if len(drills) < 10 {
+			t.Errorf("verb topic %s: want >= 10 drills, got %d", id, len(drills))
+		}
+		perLevel := map[string]int{}
+		for i, d := range drills {
+			if want := fmt.Sprintf("vb_%s_%02d", id, i+1); d.ID != want {
+				t.Errorf("verb drill %s: want id %s", d.ID, want)
+			}
+			if _, ok := levelPrefixMap[d.Level]; !ok {
+				t.Errorf("%s: unknown level %q", d.ID, d.Level)
+			}
+			perLevel[d.Level]++
+			nonEmpty(t, d.ID, map[string]string{"base": d.Base, "uz": d.Uz, "explanation_uz": d.ExplanationUz})
+			if n := strings.Count(d.SentenceRu, CaseDrillGap); n != 1 {
+				t.Errorf("%s: sentence %q must have exactly one gap", d.ID, d.SentenceRu)
+			}
+			if len(d.Options) != 4 {
+				t.Errorf("%s: want 4 options, got %d", d.ID, len(d.Options))
+			}
+			seen := map[string]bool{}
+			for _, o := range d.Options {
+				if strings.TrimSpace(o) == "" || seen[o] || !ruWordRe.MatchString(o) {
+					t.Errorf("%s: empty, repeated or non-Russian option %q", d.ID, o)
+				}
+				seen[o] = true
+			}
+			if d.Answer() == "" {
+				t.Errorf("%s: correct_index %d out of range", d.ID, d.CorrectIndex)
+			}
+			positions[d.CorrectIndex]++
+		}
+		if perLevel["A1"] == 0 {
+			t.Errorf("verb topic %s has no A1 drill", id)
+		}
+	}
+	for pos := 0; pos < 4; pos++ {
+		if share := float64(positions[pos]) / float64(len(cat.VerbDrills)); share < 0.15 || share > 0.35 {
+			t.Errorf("verb correct answer at button %d in %.0f%% of drills", pos+1, share*100)
+		}
+	}
+}

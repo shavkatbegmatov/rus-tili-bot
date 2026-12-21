@@ -1,0 +1,180 @@
+{
+  "topics": [
+    {
+      "id": "conj1",
+      "emoji": "1️⃣",
+      "name_ru": "I спряжение",
+      "name_uz": "I-tuslanish (-ать / -ять / -еть)",
+      "short_uz": "I-tuslanish",
+      "summary_uz": "Ko‘pchilik -ать, -ять, -овать bilan tugaydigan fe’llar I-tuslanishga kiradi. Ularning shaxs qo‘shimchalari -е- unlisi bilan yasaladi.",
+      "uses_uz": [
+        "Kundalik takrorlanadigan harakat: Я работаю каждый день.",
+        "Hozir bo‘layotgan ish: Мы сейчас читаем книгу.",
+        "Fakt va odatlar: Они хорошо знают русский язык."
+      ],
+      "patterns_uz": [
+        "я → -ю / -у (читаю, пишу)",
+        "ты → -ешь / -ёшь (читаешь, живёшь)",
+        "он/она → -ет / -ёт (читает, живёт)",
+        "мы → -ем / -ём (читаем, живём)",
+        "вы → -ете / -ёте (читаете, живёте)",
+        "они → -ют / -ут (читают, живут)"
+      ],
+      "examples": [
+        { "ru": "Я каждый день читаю новости.", "stress": "Я ка́ждый день чита́ю но́вости.", "uz": "Men har kuni yangiliklar o‘qiyman." },
+        { "ru": "Они работают в центре города.", "stress": "Они́ рабо́тают в це́нтре го́рода.", "uz": "Ular shahar markazida ishlaydi." }
+      ]
+    },
+    {
+      "id": "conj2",
+      "emoji": "2️⃣",
+      "name_ru": "II спряжение",
+      "name_uz": "II-tuslanish (-ить)",
+      "short_uz": "II-tuslanish",
+      "summary_uz": "Asosan -ить bilan tugaydigan fe’llar (va bir nechta istisno: смотреть, видеть, слышать) II-tuslanishga kiradi. Shaxs qo‘shimchalarida -и- ishlatiladi.",
+      "uses_uz": [
+        "Hozirgi zamon harakatlari: Вы хорошо говорите по-русски.",
+        "«Смотреть, видеть, слышать, любить» — muhim II-tuslanish fe’llari.",
+        "«я» shaxsida undosh almashishi uchraydi: любить → люблю, готовить → готовлю, просить → прошу."
+      ],
+      "patterns_uz": [
+        "я → -ю / -у (говорю, учу)",
+        "ты → -ишь (говоришь, учишь)",
+        "он/она → -ит (говорит, учит)",
+        "мы → -им (говорим, учим)",
+        "вы → -ите (говорите, учите)",
+        "они → -ят / -ат (говорят, учат)"
+      ],
+      "examples": [
+        { "ru": "Мы учим новые слова.", "stress": "Мы у́чим но́вые слова́.", "uz": "Biz yangi so‘zlarni o‘rganamiz." },
+        { "ru": "Ты любишь зелёный чай?", "stress": "Ты лю́бишь зелёный чай?", "uz": "Sen ko‘k choyni yaxshi ko‘rasanmi?" }
+      ]
+    },
+    {
+      "id": "irreg",
+      "emoji": "⚡",
+      "name_ru": "Неправильные глаголы",
+      "name_uz": "Noto‘g‘ri fe’llar (хотеть, мочь, есть, дать)",
+      "short_uz": "Noto‘g‘ri",
+      "summary_uz": "Rus tilida eng ko‘p ishlatiladigan ba’zi fe’llar qoidadan tashqari tuslanadi: хотеть (xohlamoq), мочь (qila olmoq), есть (yemoq), дать (bermoq).",
+      "uses_uz": [
+        "Istak bildirish: Я хочу пить. Мы хотим отдохнуть.",
+        "Imkoniyat/ruxsat: Вы можете помочь? Они не могут прийти.",
+        "Yemoq va bermoq: Что ты ешь? Я дам тебе книгу."
+      ],
+      "patterns_uz": [
+        "хотеть: хочу, хочешь, хочет, хотим, хотите, хотят",
+        "мочь: могу, можешь, может, можем, можете, могут",
+        "есть: ем, ешь, ест, едим, едите, едят",
+        "дать (kelasi): дам, дашь, даст, дадим, дадите, дадут"
+      ],
+      "examples": [
+        { "ru": "Мы хотим поехать в Самарканд.", "stress": "Мы хоти́м пое́хать в Самарка́нд.", "uz": "Biz Samarqandga borishni xohlaymiz." },
+        { "ru": "Ты можешь позвонить мне вечером?", "stress": "Ты мо́жешь позвони́ть мне ве́чером?", "uz": "Kechqurun menga qo‘ng‘iroq qila olasanmi?" }
+      ]
+    },
+    {
+      "id": "aspect",
+      "emoji": "🔄",
+      "name_ru": "НСВ и СВ",
+      "name_uz": "Fe’l turi (НСВ va СВ)",
+      "short_uz": "НСВ / СВ",
+      "summary_uz": "НСВ (несовершенный вид) — jarayon, takrorlanish, odat. СВ (совершенный вид) — natija, bir martalik tugallangan harakat. O‘zbekcha «-ib qo‘ydim / -ib bo‘ldim» ko‘pincha СВ bo‘ladi.",
+      "uses_uz": [
+        "Jarayon/takror (НСВ): каждый день, долго, часто, обычно, сейчас.",
+        "Natija/bir marta (СВ): наконец, сразу, завтра (aniq natija), уже.",
+        "Hozirgi zamonda faqat НСВ ishlatiladi!"
+      ],
+      "patterns_uz": [
+        "делать → сделать (qilmoq)",
+        "читать → прочитать (o‘qimoq)",
+        "писать → написать (yozmoq)",
+        "покупать → купить (sotib olmoq)",
+        "отвечать → ответить (javob bermoq)"
+      ],
+      "examples": [
+        { "ru": "Я каждый день читаю по вечерам.", "stress": "Я ка́ждый день чита́ю по вечера́м.", "uz": "Men har kuni kechqurun o‘qiyman." },
+        { "ru": "Я уже прочитал эту книгу.", "stress": "Я уже́ прочита́л э́ту кни́гу.", "uz": "Men bu kitobni allaqachon o‘qib bo‘ldim." }
+      ]
+    },
+    {
+      "id": "motion",
+      "emoji": "🚶",
+      "name_ru": "Глаголы движения",
+      "name_uz": "Harakat fe’llari (идти/ходить, ехать/ездить)",
+      "short_uz": "Harakat",
+      "summary_uz": "Rus tilida piyoda yurish (идти/ходить) va transportda borish (ехать/ездить) alohida aytiladi. Bir yo‘nalish — идти/ехать; ko‘p marta yoki borib-kelish — ходить/ездить.",
+      "uses_uz": [
+        "Hozir bir tomonga piyoda: Я сейчас иду в магазин.",
+        "Har kuni / muntazam piyoda: Я каждое утро хожу в спортзал.",
+        "Transportda bir tomonga: Мы едем на поезде в Бухару."
+      ],
+      "patterns_uz": [
+        "идти (hozir, 1 yo‘nalish): иду, идёшь, идёт, идём, идёте, идут",
+        "ходить (muntazam): хожу, ходишь, ходит, ходим, ходите, ходят",
+        "ехать (transport, 1 yo‘nalish): еду, едешь, едет, едем, едете, едут",
+        "ездить (transport, muntazam): езжу, ездишь, ездит, ездим, ездите, ездят"
+      ],
+      "examples": [
+        { "ru": "Сейчас мы едем в аэропорт.", "stress": "Сейча́с мы е́дем в аэропо́рт.", "uz": "Hozir biz aeroportga ketyapmiz." },
+        { "ru": "Летом они часто ездят в горы.", "stress": "Ле́том они́ ча́сто е́здят в го́ры.", "uz": "Yozda ular tez-tez tog‘ga borishadi." }
+      ]
+    }
+  ],
+  "drills": [
+    { "id": "vb_conj1_01", "topic": "conj1", "level": "A1", "sentence_ru": "Я ___ в банке.", "base": "работать", "options": ["работаю", "работаешь", "работает", "работают"], "correct_index": 0, "uz": "Men bankda ishlayman.", "explanation_uz": "«я» shaxsida I-tuslanish fe’li -ю qo‘shimchasini oladi." },
+    { "id": "vb_conj1_02", "topic": "conj1", "level": "A1", "sentence_ru": "Ты ___ русский язык?", "base": "знать", "options": ["знаю", "знаешь", "знает", "знаем"], "correct_index": 1, "uz": "Sen rus tilini bilasanmi?", "explanation_uz": "«ты» bilan -ешь qo‘shimchasi ishlatiladi." },
+    { "id": "vb_conj1_03", "topic": "conj1", "level": "A1", "sentence_ru": "Она сейчас ___ книгу.", "base": "читать", "options": ["читают", "читаете", "читает", "читаем"], "correct_index": 2, "uz": "U hozir kitob o‘qiyapti.", "explanation_uz": "«он/она» shaxsida I-tuslanish: -ет." },
+    { "id": "vb_conj1_04", "topic": "conj1", "level": "A1", "sentence_ru": "Мы ___ в Ташкенте.", "base": "жить", "options": ["живу", "живёшь", "живут", "живём"], "correct_index": 3, "uz": "Biz Toshkentda yashaymiz.", "explanation_uz": "«мы» shaxsida urg‘uli shaklda -ём qo‘yiladi." },
+    { "id": "vb_conj1_05", "topic": "conj1", "level": "A1", "sentence_ru": "Вы ___ музыку?", "base": "слушать", "options": ["слушаете", "слушаешь", "слушает", "слушаем"], "correct_index": 0, "uz": "Siz musiqa tinglaysizmi?", "explanation_uz": "«вы» shaxsida I-tuslanish: -ете." },
+    { "id": "vb_conj1_06", "topic": "conj1", "level": "A1", "sentence_ru": "Они ___ утром дома.", "base": "завтракать", "options": ["завтракает", "завтракают", "завтракаем", "завтракаю"], "correct_index": 1, "uz": "Ular ertalab uyda nonushta qiladi.", "explanation_uz": "«они» shaxsida I-tuslanish: -ют." },
+    { "id": "vb_conj1_07", "topic": "conj1", "level": "A2", "sentence_ru": "Я ___ письмо другу.", "base": "писать", "options": ["писаю", "пишет", "пишу", "пишут"], "correct_index": 2, "uz": "Men do‘stimga xat yozyapman.", "explanation_uz": "«писать» fe’lida с → ш almashishi bor: пишу, пишешь, пишет." },
+    { "id": "vb_conj1_08", "topic": "conj1", "level": "A2", "sentence_ru": "Брат ___ кофе по утрам.", "base": "пить", "options": ["пью", "пьёшь", "пьют", "пьёт"], "correct_index": 3, "uz": "Akam ertalab qahva ichadi.", "explanation_uz": "«пить» → пью, пьёшь, пьёт (ь yumshoqlik belgisi saqlanadi)." },
+    { "id": "vb_conj1_09", "topic": "conj1", "level": "A2", "sentence_ru": "Мы ___ новые фильмы.", "base": "обсуждать", "options": ["обсуждаем", "обсуждаете", "обсуждает", "обсуждают"], "correct_index": 0, "uz": "Biz yangi filmlarni muhokama qilamiz.", "explanation_uz": "«мы» shaxsida -ем qo‘shimchasi ishlatiladi." },
+    { "id": "vb_conj1_10", "topic": "conj1", "level": "B1", "sentence_ru": "Клиенты часто ___ этот вопрос.", "base": "задавать", "options": ["задаёт", "задают", "задаём", "задаёте"], "correct_index": 1, "uz": "Mijozlar ko‘pincha bu savolni berishadi.", "explanation_uz": "«-давать» fe’llarida -ва- tushib qoladi: задаю, задаёшь, задают." },
+
+    { "id": "vb_conj2_01", "topic": "conj2", "level": "A1", "sentence_ru": "Вы ___ по-русски?", "base": "говорить", "options": ["говорим", "говорит", "говорите", "говорят"], "correct_index": 2, "uz": "Siz ruscha gapirasizmi?", "explanation_uz": "«вы» shaxsida II-tuslanish: -ите." },
+    { "id": "vb_conj2_02", "topic": "conj2", "level": "A1", "sentence_ru": "Они ___ новые слова.", "base": "учить", "options": ["учим", "учит", "учите", "учат"], "correct_index": 3, "uz": "Ular yangi so‘zlarni o‘rganishadi.", "explanation_uz": "ч/ш/ж/щ dan keyin -ят emas, -ат yoziladi: учат." },
+    { "id": "vb_conj2_03", "topic": "conj2", "level": "A1", "sentence_ru": "Я очень ___ свою семью.", "base": "любить", "options": ["люблю", "любишь", "любит", "любят"], "correct_index": 0, "uz": "Men oilamni juda yaxshi ko‘raman.", "explanation_uz": "«я» shaxsida б → бл qo‘shiladi: люблю." },
+    { "id": "vb_conj2_04", "topic": "conj2", "level": "A1", "sentence_ru": "Он ___ телевизор вечером.", "base": "смотреть", "options": ["смотришь", "смотрит", "смотрим", "смотрят"], "correct_index": 1, "uz": "U kechqurun televizor ko‘radi.", "explanation_uz": "«смотреть» istisno ravishda II-tuslanish: смотрит." },
+    { "id": "vb_conj2_05", "topic": "conj2", "level": "A1", "sentence_ru": "Мы ___ ужин вместе.", "base": "готовить", "options": ["готовлю", "готовит", "готовим", "готовят"], "correct_index": 2, "uz": "Biz birga kechki ovqat tayyorlaymiz.", "explanation_uz": "«мы» shaxsida II-tuslanish: -им." },
+    { "id": "vb_conj2_06", "topic": "conj2", "level": "A1", "sentence_ru": "Ты ___ меня хорошо?", "base": "слышать", "options": ["слышу", "слышит", "слышим", "слышишь"], "correct_index": 3, "uz": "Meni yaxshi eshityapsanmi?", "explanation_uz": "«слышать» istisno ravishda II-tuslanish: слышишь." },
+    { "id": "vb_conj2_07", "topic": "conj2", "level": "A2", "sentence_ru": "Я ___ тебя о помощи.", "base": "просить", "options": ["прошу", "просишь", "просит", "просят"], "correct_index": 0, "uz": "Sendan yordam so‘rayapman.", "explanation_uz": "«я» shaxsida с → ш almashishi bor: прошу." },
+    { "id": "vb_conj2_08", "topic": "conj2", "level": "A2", "sentence_ru": "Поезд ___ ровно в семь.", "base": "приходить", "options": ["приходят", "приходит", "приходишь", "приходим"], "correct_index": 1, "uz": "Poyezd roppa-rosa yettida keladi.", "explanation_uz": "«он» shaxsida II-tuslanish: приходит." },
+    { "id": "vb_conj2_09", "topic": "conj2", "level": "A2", "sentence_ru": "Вы ___ мой адрес?", "base": "помнить", "options": ["помним", "помнит", "помните", "помнят"], "correct_index": 2, "uz": "Siz mening manzilimni eslaysizmi?", "explanation_uz": "«помнить» II-tuslanish fe’li — «вы» shaxsida: помните." },
+    { "id": "vb_conj2_10", "topic": "conj2", "level": "B1", "sentence_ru": "Друзья всегда ___ мои шутки.", "base": "ценить", "options": ["ценим", "ценит", "ценишь", "ценят"], "correct_index": 3, "uz": "Do‘stlarim doimo hazillarimni qadrlashadi.", "explanation_uz": "«они» shaxsida II-tuslanish: -ят." },
+
+    { "id": "vb_irreg_01", "topic": "irreg", "level": "A1", "sentence_ru": "Я ___ выпить чашку чая.", "base": "хотеть", "options": ["хочу", "хочешь", "хотим", "хотят"], "correct_index": 0, "uz": "Men bir finjon choy ichmoqchiman.", "explanation_uz": "«хотеть» birlikda: хочу, хочешь, хочет." },
+    { "id": "vb_irreg_02", "topic": "irreg", "level": "A1", "sentence_ru": "Мы ___ поехать домой.", "base": "хотеть", "options": ["хочет", "хотим", "хотите", "хотят"], "correct_index": 1, "uz": "Biz uyga bormoqchimiz.", "explanation_uz": "«хотеть» ko‘plikda II-tuslanishga o‘tadi: хотим, хотите, хотят." },
+    { "id": "vb_irreg_03", "topic": "irreg", "level": "A1", "sentence_ru": "Ты ___ помочь мне?", "base": "мочь", "options": ["могу", "может", "можешь", "могут"], "correct_index": 2, "uz": "Menga yordam bera olasanmi?", "explanation_uz": "«мочь» fe’lida г → ж almashishi bor: могу, можешь, может." },
+    { "id": "vb_irreg_04", "topic": "irreg", "level": "A1", "sentence_ru": "Они не ___ прийти сегодня.", "base": "мочь", "options": ["можем", "можете", "может", "могут"], "correct_index": 3, "uz": "Ular bugun kela olmaydi.", "explanation_uz": "«они» shaxsida: могут." },
+    { "id": "vb_irreg_05", "topic": "irreg", "level": "A1", "sentence_ru": "Что ты ___ на обед?", "base": "есть", "options": ["ешь", "ем", "ест", "едят"], "correct_index": 0, "uz": "Tushlikda nima yeysan?", "explanation_uz": "«есть» (yemoq) tuslanishi: ем, ешь, ест, едим, едите, едят." },
+    { "id": "vb_irreg_06", "topic": "irreg", "level": "A1", "sentence_ru": "Дети с удовольствием ___ плов.", "base": "есть", "options": ["едим", "едят", "ест", "ешь"], "correct_index": 1, "uz": "Bolalar palovni mamnuniyat bilan yeyishadi.", "explanation_uz": "«они» shaxsida «есть»: едят." },
+    { "id": "vb_irreg_07", "topic": "irreg", "level": "A2", "sentence_ru": "Я ___ тебе ответ завтра.", "base": "дать", "options": ["дашь", "даст", "дам", "дадут"], "correct_index": 2, "uz": "Senga ertaga javob beraman.", "explanation_uz": "«дать» fe’lida «я» shakli: дам." },
+    { "id": "vb_irreg_08", "topic": "irreg", "level": "A2", "sentence_ru": "Вы ___ мне свой номер?", "base": "дать", "options": ["дадим", "даст", "дам", "дадите"], "correct_index": 3, "uz": "Menga raqamingizni berasizmi?", "explanation_uz": "«вы» shaxsida «дать»: дадите." },
+    { "id": "vb_irreg_09", "topic": "irreg", "level": "A2", "sentence_ru": "Я ___ всё объяснить.", "base": "мочь", "options": ["могу", "можешь", "можем", "могут"], "correct_index": 0, "uz": "Men hammasini tushuntira olaman.", "explanation_uz": "«я» shaxsida «мочь»: могу." },
+    { "id": "vb_irreg_10", "topic": "irreg", "level": "B1", "sentence_ru": "Он ___ стать врачом.", "base": "хотеть", "options": ["хотят", "хочет", "хотим", "хочешь"], "correct_index": 1, "uz": "U shifokor bo‘lishni xohlaydi.", "explanation_uz": "«он/она» shaxsida «хотеть»: хочет." },
+
+    { "id": "vb_aspect_01", "topic": "aspect", "level": "A1", "sentence_ru": "Я каждый день ___ зарядку.", "base": "делать/сделать", "options": ["сделаю", "сделал", "делаю", "сделаем"], "correct_index": 2, "uz": "Men har kuni badantarbiya qilaman.", "explanation_uz": "«каждый день» (har kuni) — takrorlanish, shuning uchun НСВ: делаю." },
+    { "id": "vb_aspect_02", "topic": "aspect", "level": "A1", "sentence_ru": "Я уже ___ домашнее задание.", "base": "делать/сделать", "options": ["делаю", "делал", "буду делать", "сделал"], "correct_index": 3, "uz": "Men uy vazifasini allaqachon qilib bo‘ldim.", "explanation_uz": "«уже» + tugallangan natija → СВ: сделал." },
+    { "id": "vb_aspect_03", "topic": "aspect", "level": "A2", "sentence_ru": "Вчера я ___ новый телефон.", "base": "покупать/купить", "options": ["купил", "покупаю", "купила", "покуплю"], "correct_index": 0, "uz": "Kecha men yangi telefon sotib oldim.", "explanation_uz": "Bir martalik natija (kecha, erkak jinsi) → СВ: купил." },
+    { "id": "vb_aspect_04", "topic": "aspect", "level": "A2", "sentence_ru": "Я сейчас ___ письмо маме.", "base": "писать/написать", "options": ["напишу", "пишу", "написал", "писал"], "correct_index": 1, "uz": "Men hozir onamga xat yozyapman.", "explanation_uz": "Hozirgi zamonda jarayon — faqat НСВ: пишу." },
+    { "id": "vb_aspect_05", "topic": "aspect", "level": "A2", "sentence_ru": "Он обещал, что ___ завтра.", "base": "звонить/позвонить", "options": ["звонит", "звонил", "позвонит", "звонить"], "correct_index": 2, "uz": "U ertaga qo‘ng‘iroq qilaman deb va’da berdi.", "explanation_uz": "Bir martalik kelajak harakat → СВ: позвонит." },
+    { "id": "vb_aspect_06", "topic": "aspect", "level": "A2", "sentence_ru": "Мы обычно ___ хлеб в пекарне.", "base": "покупать/купить", "options": ["купим", "купили", "купить", "покупаем"], "correct_index": 3, "uz": "Biz odatda nonni novvoyxonadan olamiz.", "explanation_uz": "«обычно» (odatda) — takrorlanish → НСВ: покупаем." },
+    { "id": "vb_aspect_07", "topic": "aspect", "level": "B1", "sentence_ru": "Я наконец ___ эту сложную книгу.", "base": "читать/прочитать", "options": ["прочитал", "читал", "читаю", "прочитают"], "correct_index": 0, "uz": "Nihoyat bu murakkab kitobni o‘qib tugatdim.", "explanation_uz": "«наконец» (nihoyat) tugallangan natijani bildiradi → СВ: прочитал." },
+    { "id": "vb_aspect_08", "topic": "aspect", "level": "B1", "sentence_ru": "Весь вечер я ___ к экзамену.", "base": "готовиться/подготовиться", "options": ["подготовлюсь", "готовился", "подготовился", "готовлюсь"], "correct_index": 1, "uz": "Butun oqshom imtihonga tayyorlandim.", "explanation_uz": "«весь вечер» — davom etgan jarayon → НСВ: готовился." },
+    { "id": "vb_aspect_09", "topic": "aspect", "level": "B1", "sentence_ru": "Она сразу ___ на мой вопрос.", "base": "отвечать/ответить", "options": ["отвечала", "отвечает", "ответила", "ответить"], "correct_index": 2, "uz": "U savolimga darhol javob berdi.", "explanation_uz": "«сразу» (darhol) bir martalik harakat → СВ: ответила." },
+    { "id": "vb_aspect_10", "topic": "aspect", "level": "B1", "sentence_ru": "Мне нужно ___ билеты сегодня.", "base": "покупать/купить", "options": ["покупать", "покупаю", "купил", "купить"], "correct_index": 3, "uz": "Bugun chipta sotib olishim kerak.", "explanation_uz": "Bir martalik aniq vazifa (нужно + infinitiv) → СВ: купить." },
+
+    { "id": "vb_motion_01", "topic": "motion", "level": "A1", "sentence_ru": "Сейчас я ___ на работу.", "base": "идти/ходить", "options": ["иду", "хожу", "идёшь", "ходим"], "correct_index": 0, "uz": "Hozir men ishga ketyapman.", "explanation_uz": "«сейчас» — hozir bir yo‘nalishda piyoda → идти: иду." },
+    { "id": "vb_motion_02", "topic": "motion", "level": "A1", "sentence_ru": "Каждый день я ___ в офис.", "base": "идти/ходить", "options": ["иду", "хожу", "идёт", "идём"], "correct_index": 1, "uz": "Men har kuni ofisga boraman.", "explanation_uz": "«каждый день» — takroriy yurish → ходить: хожу." },
+    { "id": "vb_motion_03", "topic": "motion", "level": "A1", "sentence_ru": "Мы сейчас ___ на метро.", "base": "ехать/ездить", "options": ["ездим", "едете", "едем", "едут"], "correct_index": 2, "uz": "Biz hozir metroda ketyapmiz.", "explanation_uz": "Transportda hozir bir yo‘nalishda → ехать: едем." },
+    { "id": "vb_motion_04", "topic": "motion", "level": "A1", "sentence_ru": "Летом они ___ на море.", "base": "ехать/ездить", "options": ["едет", "едут", "ездит", "ездят"], "correct_index": 3, "uz": "Yozda ular dengizga borishadi.", "explanation_uz": "Har yoz / muntazam transportda → ездить: ездят." },
+    { "id": "vb_motion_05", "topic": "motion", "level": "A2", "sentence_ru": "Куда ты ___ сейчас?", "base": "идти/ходить", "options": ["идёшь", "ходишь", "идёт", "ходят"], "correct_index": 0, "uz": "Hozir qayerga ketyapsan?", "explanation_uz": "Hozirgi bitta harakat → идти: идёшь." },
+    { "id": "vb_motion_06", "topic": "motion", "level": "A2", "sentence_ru": "Он часто ___ в командировки.", "base": "ехать/ездить", "options": ["едет", "ездит", "едешь", "едем"], "correct_index": 1, "uz": "U tez-tez xizmat safarlariga boradi.", "explanation_uz": "«часто» — takroriy safar → ездить: ездит." },
+    { "id": "vb_motion_07", "topic": "motion", "level": "A2", "sentence_ru": "Завтра я ___ в Самарканд на поезде.", "base": "ехать/ездить", "options": ["езжу", "ездил", "еду", "едет"], "correct_index": 2, "uz": "Ertaga men poyezdda Samarqandga boraman.", "explanation_uz": "Aniq bitta safar (transportda) → еду." },
+    { "id": "vb_motion_08", "topic": "motion", "level": "A2", "sentence_ru": "Вы ___ в спортзал по вторникам?", "base": "идти/ходить", "options": ["идёте", "идёт", "ходим", "ходите"], "correct_index": 3, "uz": "Seshanba kunlari sportzalga borasizmi?", "explanation_uz": "Muntazam jadval → ходить: ходите." },
+    { "id": "vb_motion_09", "topic": "motion", "level": "B1", "sentence_ru": "Я не люблю ___ в автобусе в час пик.", "base": "ехать/ездить", "options": ["ездить", "ехать", "иду", "ходить"], "correct_index": 0, "uz": "Tig‘iz vaqtda avtobusda yurishni yoqtirmayman.", "explanation_uz": "«не люблю» dan keyin umumiy/muntazam harakat → ездить." },
+    { "id": "vb_motion_10", "topic": "motion", "level": "B1", "sentence_ru": "Сегодня мы ___ в театр пешком.", "base": "идти/ходить", "options": ["ходим", "идём", "ездим", "едем"], "correct_index": 1, "uz": "Bugun biz teatrga piyoda boramiz.", "explanation_uz": "«пешком» + aniq bugungi safar → идти: идём." }
+  ]
+}

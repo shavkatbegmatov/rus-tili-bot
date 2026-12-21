@@ -157,3 +157,47 @@ type casesFile struct {
 	Cases  []GrammarCase `json:"cases"`
 	Drills []CaseDrill   `json:"drills"`
 }
+
+// VerbTopic is one verb-trainer category (conjugation, irregular verbs, aspect, motion).
+type VerbTopic struct {
+	ID         string           `json:"id"`
+	Emoji      string           `json:"emoji"`
+	NameRu     string           `json:"name_ru"`
+	NameUz     string           `json:"name_uz"`
+	ShortUz    string           `json:"short_uz"`
+	SummaryUz  string           `json:"summary_uz"`
+	UsesUz     []string         `json:"uses_uz"`
+	PatternsUz []string         `json:"patterns_uz"`
+	Examples   []PracticePhrase `json:"examples"`
+}
+
+// VerbDrill asks the learner to put Base into the right verb form for the gap ("___") in SentenceRu.
+type VerbDrill struct {
+	ID            string   `json:"id"`
+	Topic         string   `json:"topic"`
+	Level         string   `json:"level"`
+	SentenceRu    string   `json:"sentence_ru"`
+	Base          string   `json:"base"`
+	Options       []string `json:"options"`
+	CorrectIndex  int      `json:"correct_index"`
+	Uz            string   `json:"uz"`
+	ExplanationUz string   `json:"explanation_uz"`
+}
+
+// Answer returns the correct verb form, or "" when CorrectIndex is out of range.
+func (d VerbDrill) Answer() string {
+	if d.CorrectIndex < 0 || d.CorrectIndex >= len(d.Options) {
+		return ""
+	}
+	return d.Options[d.CorrectIndex]
+}
+
+// Filled returns the sentence with form written into the gap.
+func (d VerbDrill) Filled(form string) string {
+	return strings.Replace(d.SentenceRu, CaseDrillGap, form, 1)
+}
+
+type verbsFile struct {
+	Topics []VerbTopic `json:"topics"`
+	Drills []VerbDrill `json:"drills"`
+}

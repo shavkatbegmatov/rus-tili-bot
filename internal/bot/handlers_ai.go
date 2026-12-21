@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"rus_tili_bot/internal/ai"
 	"rus_tili_bot/internal/curriculum"
@@ -178,7 +180,47 @@ func (r *Router) handleAICallback(ctx context.Context, cb *telegram.CallbackQuer
 			return
 		}
 		_ = r.tg.SendAudio(ctx, chatID, "tutor_reply.wav", wav, "AI Repetitor", "")
+	case "save_word":
+		msgs, err := r.store.ListAIMessages(ctx, user.TelegramID, "translate", 2)
+		if err != nil || len(msgs) < 2 {
+			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Saqlash uchun tarjima topilmadi")
+			return
+		}
+		userTxt := strings.TrimSpace(msgs[0].Content)
+		modelRu := strings.TrimSpace(ai.ExtractRussianForTTS(msgs[1].Content))
+		ru, uz := userTxt, modelRu
+		if hasCyrillic(userTxt) {
+			ru = userTxt
+			uz = strings.TrimSpace(msgs[1].Content)
+		} else if modelRu != "" {
+			ru = modelRu
+			uz = userTxt
+		}
+		ru = truncateRunes(ru, 120)
+		uz = truncateRunes(uz, 200)
+		if _, err := r.store.CreateCustomWord(ctx, user.TelegramID, ru, uz, "", "", time.Now()); err != nil {
+			_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "Saqlab bo‘lmadi")
+			return
+		}
+		_ = r.tg.AnswerCallbackQuery(ctx, cb.ID, "✅ Shaxsiy lug‘atga (SRS) qo‘shildi!")
 	}
+}
+
+func hasCyrillic(s string) bool {
+	for _, r := range s {
+		if r >= 0x0400 && r <= 0x04FF {
+			return true
+		}
+	}
+	return false
+}
+
+func truncateRunes(s string, max int) string {
+	if utf8.RuneCountInString(s) <= max {
+		return s
+	}
+	r := []rune(s)
+	return string(r[:max])
 }
 
 func (r *Router) handleAITextMessage(ctx context.Context, user db.User, chatID int64, text string) {
@@ -220,6 +262,11 @@ func (r *Router) handleAITextMessage(ctx context.Context, user db.User, chatID i
 
 	formatted := telegram.FormatAITextHTML(reply) + fmt.Sprintf("\n\n<i>+5 XP · Bugungi AI limit: %d qoldi</i>", remaining)
 	var rows [][]telegram.InlineKeyboardButton
+	if user.AIMode == "translate" {
+		rows = append(rows, []telegram.InlineKeyboardButton{
+			{Text: "➕ Lug‘atga qo‘shish", CallbackData: "ai:save_word"},
+		})
+	}
 	if r.tts.IsEnabled() {
 		rows = append(rows, []telegram.InlineKeyboardButton{
 			{Text: "🔊 Javobni tinglash", CallbackData: "ai:speak_last"},

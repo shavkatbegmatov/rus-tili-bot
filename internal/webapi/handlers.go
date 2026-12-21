@@ -279,11 +279,11 @@ func (s *Server) handleSRSDue(w http.ResponseWriter, r *http.Request, user db.Us
 	}
 	cards := make([]dueCardDTO, 0, len(due))
 	for _, c := range due {
-		word, ok := s.catalog.VocabByID[c.WordID]
+		word, isCustom, ok := s.resolveVocabWord(r.Context(), user.TelegramID, c.WordID)
 		if !ok {
 			continue
 		}
-		if r.URL.Query().Get("level") != "" && word.Level != level {
+		if !isCustom && r.URL.Query().Get("level") != "" && word.Level != level {
 			continue
 		}
 		state := srs.CardState{
@@ -348,7 +348,7 @@ func (s *Server) handleSRSReview(w http.ResponseWriter, r *http.Request, user db
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "rating must be 1..4"})
 		return
 	}
-	if _, ok := s.catalog.VocabByID[body.WordID]; !ok {
+	if _, _, ok := s.resolveVocabWord(r.Context(), user.TelegramID, body.WordID); !ok {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "word not found"})
 		return
 	}
@@ -907,8 +907,35 @@ func (s *Server) handleEvaluatePronunciation(w http.ResponseWriter, r *http.Requ
 
 // ttsAllowed limits synthesis to curriculum phrases and the user's own AI tutor replies: both are
 // bounded (the replies by the AI daily quota), so arbitrary text cannot run up TTS cost or disk use.
+func (s *Server) resolveVocabWord(ctx context.Context, telegramID int64, wordID string) (curriculum.VocabWord, bool, bool) {
+	if w, ok := s.catalog.VocabByID[wordID]; ok {
+		return w, false, true
+	}
+	if strings.HasPrefix(wordID, "cw_") {
+		cw, err := s.store.GetCustomWord(ctx, telegramID, wordID)
+		if err == nil {
+			return curriculum.VocabWord{
+				ID:        cw.WordID,
+				Level:     "Shaxsiy",
+				Topic:     "Mening so‘zlarim",
+				Ru:        cw.Ru,
+				Stress:    cw.Ru,
+				Phonetic:  "shaxsiy",
+				Uz:        cw.Uz,
+				POS:       "so‘z",
+				ExampleRu: cw.ExampleRu,
+				ExampleUz: cw.ExampleUz,
+			}, true, true
+		}
+	}
+	return curriculum.VocabWord{}, false, false
+}
+
 func (s *Server) ttsAllowed(ctx context.Context, telegramID int64, text string) bool {
 	if s.catalog.IsTTSPhrase(text) {
+		return true
+	}
+	if ok, err := s.store.HasCustomWordText(ctx, telegramID, text); err == nil && ok {
 		return true
 	}
 	ok, err := s.store.HasAIModelReply(ctx, telegramID, text)

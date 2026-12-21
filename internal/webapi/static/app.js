@@ -12,11 +12,26 @@
     lessons: [],
     allLessonsMeta: null,
     activeLesson: null,
+    srsSection: "cards", // cards | browse | custom
     srsLevel: "A1",
     srsCards: [],
     srsStats: null,
     srsRevealed: false,
-    quizSection: "quiz", // quiz | cases | listen | builder
+    vocabQuery: "",
+    vocabLevel: "ALL",
+    vocabTopic: "ALL",
+    vocabList: [],
+    vocabTopics: [],
+    customWords: [],
+    quizSection: "quiz", // quiz | cases | verbs | listen | builder
+    verbsData: null,
+    verbView: "menu", // menu | rule | running | result
+    activeVerb: null,
+    verbTitle: "",
+    verbDrills: [],
+    verbIndex: 0,
+    verbAnswers: [],
+    verbResult: null,
     quizMode: "menu", // menu | running | result
     listenView: "menu", // menu | running | result
     listenItems: [],
@@ -443,6 +458,18 @@
       el.querySelectorAll("[data-say]").forEach((b) => {
         b.onclick = () => speakText(b.dataset.say);
       });
+      el.querySelectorAll("[data-save-cw]").forEach((b) => {
+        b.onclick = async () => {
+          const text = b.dataset.saveCw || "";
+          const ru = (text.split("\n").find((ln) => /[А-Яа-яЁё]/.test(ln)) || text).replace(/[*_`]/g, "").trim().slice(0, 120);
+          const uz = text.replace(/[*_`]/g, "").trim().slice(0, 200);
+          if (!ru || !uz) return;
+          try {
+            await api("/api/v1/vocab/custom", { method: "POST", json: { ru, uz } });
+            showToast("✅ Shaxsiy lug‘atga (SRS) qo‘shildi!");
+          } catch (err) { showToast(err.message); }
+        };
+      });
       el.querySelector("#btnCompleteLesson").onclick = async () => {
         const res = await api(`/api/v1/lessons/${lesson.id}/complete`, { method: "POST" });
         state.activeLesson.completed = true;
@@ -511,6 +538,28 @@
 
   async function renderSRS() {
     const el = document.getElementById("tab-srs");
+    const switcher = `
+      <div class="seg-tabs">
+        <button class="seg-btn ${state.srsSection === "cards" ? "active" : ""}" data-ssec="cards">🃏 Kartochka</button>
+        <button class="seg-btn ${state.srsSection === "browse" ? "active" : ""}" data-ssec="browse">🔎 Qidiruv</button>
+        <button class="seg-btn ${state.srsSection === "custom" ? "active" : ""}" data-ssec="custom">⭐ Mening</button>
+      </div>
+    `;
+    const bindSwitcher = () => {
+      el.querySelectorAll("[data-ssec]").forEach((b) => {
+        b.onclick = () => { state.srsSection = b.dataset.ssec; renderSRS(); };
+      });
+    };
+
+    if (state.srsSection === "browse") {
+      await renderVocabBrowse(el, switcher, bindSwitcher);
+      return;
+    }
+    if (state.srsSection === "custom") {
+      await renderCustomWords(el, switcher, bindSwitcher);
+      return;
+    }
+
     if (!state.srsStats) {
       await loadSRS();
     }
@@ -555,7 +604,7 @@
       `;
     }
 
-    el.innerHTML = `
+    el.innerHTML = switcher + `
       <div class="seg-tabs">
         ${["A1", "A2", "B1"].map((lvl) => `<button class="seg-btn ${state.srsLevel === lvl ? "active" : ""}" data-srs-lvl="${lvl}">${lvl}</button>`).join("")}
       </div>
@@ -565,6 +614,7 @@
       </div>
       ${bodyHtml}
     `;
+    bindSwitcher();
 
     el.querySelectorAll("[data-srs-lvl]").forEach((b) => {
       b.onclick = async () => {
@@ -665,6 +715,7 @@
       <div class="seg-tabs">
         <button class="seg-btn ${state.quizSection === "quiz" ? "active" : ""}" data-qsec="quiz">🎯 Test</button>
         <button class="seg-btn ${state.quizSection === "cases" ? "active" : ""}" data-qsec="cases">🧩 Kelishik</button>
+        <button class="seg-btn ${state.quizSection === "verbs" ? "active" : ""}" data-qsec="verbs">📖 Fe’llar</button>
         <button class="seg-btn ${state.quizSection === "listen" ? "active" : ""}" data-qsec="listen">🎧 Tinglash</button>
         <button class="seg-btn ${state.quizSection === "builder" ? "active" : ""}" data-qsec="builder">🔤 Gap</button>
       </div>
@@ -675,11 +726,15 @@
           state.quizSection = b.dataset.qsec;
           state.caseView = "menu";
           state.activeCase = null;
+          state.verbView = "menu";
+          state.activeVerb = null;
           state.listenView = "menu";
           state.builderView = "menu";
           setBackAction(null);
           if (state.quizSection === "cases") {
             await loadCases().catch((err) => showToast(err.message));
+          } else if (state.quizSection === "verbs") {
+            await loadVerbs().catch((err) => showToast(err.message));
           }
           renderQuiz();
         };
@@ -688,6 +743,10 @@
 
     if (state.quizSection === "cases") {
       renderCasesSection(el, switcher, bindSwitcher);
+      return;
+    }
+    if (state.quizSection === "verbs") {
+      renderVerbsSection(el, switcher, bindSwitcher);
       return;
     }
     if (state.quizSection === "listen") {
@@ -1044,7 +1103,7 @@
             ${state.aiHistory.length === 0 ? `<div class="muted">Ruscha salom yozing yoki savol bering — Anna javob beradi!</div>` : state.aiHistory.map((m) => `
               <div class="bubble ${m.role === "user" ? "bubble-user" : "bubble-model"}">
                 ${esc(m.content)}
-                ${m.role === "model" ? `<div style="margin-top:6px"><button class="btn btn-sm" data-say="${esc(m.content)}">🔊 Tinglash</button></div>` : ""}
+                ${m.role === "model" ? `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-say="${esc(m.content)}">🔊 Tinglash</button>${state.aiMode === "translate" ? `<button class="btn btn-sm" data-save-cw="${esc(m.content)}">➕ Lug‘atga</button>` : ""}</div>` : ""}
               </div>
             `).join("")}
           </div>
@@ -1092,6 +1151,18 @@
       if (box) box.scrollTop = box.scrollHeight;
       el.querySelectorAll("[data-say]").forEach((b) => {
         b.onclick = () => speakText(b.dataset.say);
+      });
+      el.querySelectorAll("[data-save-cw]").forEach((b) => {
+        b.onclick = async () => {
+          const text = b.dataset.saveCw || "";
+          const ru = (text.split("\n").find((ln) => /[А-Яа-яЁё]/.test(ln)) || text).replace(/[*_`]/g, "").trim().slice(0, 120);
+          const uz = text.replace(/[*_`]/g, "").trim().slice(0, 200);
+          if (!ru || !uz) return;
+          try {
+            await api("/api/v1/vocab/custom", { method: "POST", json: { ru, uz } });
+            showToast("✅ Shaxsiy lug‘atga (SRS) qo‘shildi!");
+          } catch (err) { showToast(err.message); }
+        };
       });
       el.querySelector("#btnClearAI").onclick = async () => {
         await api(`/api/v1/ai/history?mode=${encodeURIComponent(state.aiMode)}`, { method: "DELETE" });
@@ -1186,7 +1257,7 @@
             ${state.rpMessages.map((m) => `
               <div class="bubble ${m.role === "user" ? "bubble-user" : "bubble-model"}">
                 ${esc(m.content)}
-                ${m.role === "model" ? `<div style="margin-top:6px"><button class="btn btn-sm" data-say="${esc(m.content)}">🔊 Tinglash</button></div>` : ""}
+                ${m.role === "model" ? `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-say="${esc(m.content)}">🔊 Tinglash</button>${state.aiMode === "translate" ? `<button class="btn btn-sm" data-save-cw="${esc(m.content)}">➕ Lug‘atga</button>` : ""}</div>` : ""}
               </div>
             `).join("")}
           </div>
@@ -1343,6 +1414,291 @@
         }
       };
     }
+  }
+
+  // ---- VOCAB BROWSER & CUSTOM WORDS ----
+  async function renderVocabBrowse(el, switcher, bindSwitcher) {
+    setBackAction(null);
+    const params = new URLSearchParams();
+    if (state.vocabLevel && state.vocabLevel !== "ALL") params.set("level", state.vocabLevel);
+    if (state.vocabTopic && state.vocabTopic !== "ALL") params.set("topic", state.vocabTopic);
+    if (state.vocabQuery.trim()) params.set("q", state.vocabQuery.trim());
+    const data = await api(`/api/v1/vocab?${params.toString()}`);
+    state.vocabList = data.words || [];
+    state.vocabTopics = data.topics || [];
+    const shown = state.vocabList.slice(0, 60);
+    el.innerHTML = switcher + `
+      <div class="card">
+        <form class="chat-input-row" id="vocabSearchForm">
+          <input class="text-input" id="vocabSearchInput" placeholder="Ruscha yoki o‘zbekcha qidirish..." value="${esc(state.vocabQuery)}" />
+          <button class="btn btn-primary" type="submit">Qidirish</button>
+        </form>
+        <div class="chip-row">
+          ${["ALL", "A1", "A2", "B1"].map((lvl) => `<button class="chip ${state.vocabLevel === lvl ? "active" : ""}" data-vlvl="${lvl}">${lvl === "ALL" ? "Hammasi" : lvl}</button>`).join("")}
+        </div>
+        ${state.vocabTopics.length > 0 ? `
+          <div class="chip-row">
+            <button class="chip ${state.vocabTopic === "ALL" ? "active" : ""}" data-vtopic="ALL">Barcha mavzular</button>
+            ${state.vocabTopics.slice(0, 12).map((t) => `<button class="chip ${state.vocabTopic === t ? "active" : ""}" data-vtopic="${esc(t)}">${esc(t)}</button>`).join("")}
+          </div>
+        ` : ""}
+        <div class="muted" style="margin-top:8px">Topildi: <b>${state.vocabList.length}</b> ta so‘z</div>
+      </div>
+      ${shown.map((w) => `
+        <div class="card example-box" style="margin-top:0;margin-bottom:8px">
+          <div style="flex:1">
+            <div style="font-weight:700">${esc(w.stress)} <span class="badge">${esc(w.level)}</span></div>
+            <div class="muted">${esc(w.uz)} · ${esc(w.topic)}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" data-say="${esc(w.ru)}">🔊</button>
+            ${w.enrolled ? `<span class="badge badge-done">${w.mastered ? "✅" : "SRS"}</span>` : `<button class="btn btn-sm btn-primary" data-enroll-w="${esc(w.id)}">➕</button>`}
+          </div>
+        </div>
+      `).join("")}
+    `;
+    bindSwitcher();
+    el.querySelector("#vocabSearchForm").onsubmit = (e) => {
+      e.preventDefault();
+      state.vocabQuery = el.querySelector("#vocabSearchInput").value;
+      renderSRS();
+    };
+    el.querySelectorAll("[data-vlvl]").forEach((b) => {
+      b.onclick = () => { state.vocabLevel = b.dataset.vlvl; state.vocabTopic = "ALL"; renderSRS(); };
+    });
+    el.querySelectorAll("[data-vtopic]").forEach((b) => {
+      b.onclick = () => { state.vocabTopic = b.dataset.vtopic; renderSRS(); };
+    });
+    el.querySelectorAll("[data-say]").forEach((b) => { b.onclick = () => speakText(b.dataset.say); });
+    el.querySelectorAll("[data-enroll-w]").forEach((b) => {
+      b.onclick = async () => {
+        await api("/api/v1/srs/enroll-word", { method: "POST", json: { word_id: b.dataset.enrollW } });
+        showToast("✅ SRS kartochkalariga qo‘shildi!");
+        renderSRS();
+      };
+    });
+  }
+
+  async function renderCustomWords(el, switcher, bindSwitcher) {
+    setBackAction(null);
+    const data = await api("/api/v1/vocab/custom");
+    state.customWords = data.words || [];
+    el.innerHTML = switcher + `
+      <div class="card">
+        <h3 class="card-title">⭐ Shaxsiy so‘z qo‘shish</h3>
+        <div class="muted" style="margin-bottom:8px">Qo‘shilgan so‘z avtomatik SRS kartochkalarga tushadi (${state.customWords.length} / ${data.max || 200}).</div>
+        <form id="customWordForm" style="display:flex;flex-direction:column;gap:8px">
+          <input class="text-input" id="cwRu" placeholder="Ruscha so‘z yoki ibora (majburiy)" required />
+          <input class="text-input" id="cwUz" placeholder="O‘zbekcha tarjimasi (majburiy)" required />
+          <input class="text-input" id="cwExRu" placeholder="Misol gap — ruscha (ixtiyoriy)" />
+          <button class="btn btn-primary" type="submit">➕ Lug‘atga qo‘shish</button>
+        </form>
+      </div>
+      ${state.customWords.length === 0 ? `<div class="card"><div class="muted">Hali shaxsiy so‘zlar yo‘q.</div></div>` : state.customWords.map((w) => `
+        <div class="card example-box" style="margin-top:0;margin-bottom:8px">
+          <div style="flex:1">
+            <div style="font-weight:700">${esc(w.ru)}</div>
+            <div class="muted">${esc(w.uz)}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" data-say="${esc(w.ru)}">🔊</button>
+            <button class="btn btn-sm btn-danger" data-del-cw="${esc(w.word_id)}">🗑</button>
+          </div>
+        </div>
+      `).join("")}
+    `;
+    bindSwitcher();
+    el.querySelector("#customWordForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const ru = el.querySelector("#cwRu").value.trim();
+      const uz = el.querySelector("#cwUz").value.trim();
+      const example_ru = el.querySelector("#cwExRu").value.trim();
+      if (!ru || !uz) return;
+      try {
+        await api("/api/v1/vocab/custom", { method: "POST", json: { ru, uz, example_ru } });
+        showToast("✅ Qo‘shildi!");
+        state.srsStats = null;
+        renderSRS();
+      } catch (err) { showToast(err.message); }
+    };
+    el.querySelectorAll("[data-say]").forEach((b) => { b.onclick = () => speakText(b.dataset.say); });
+    el.querySelectorAll("[data-del-cw]").forEach((b) => {
+      b.onclick = async () => {
+        await api(`/api/v1/vocab/custom/${encodeURIComponent(b.dataset.delCw)}`, { method: "DELETE" });
+        showToast("O‘chirildi");
+        state.srsStats = null;
+        renderSRS();
+      };
+    });
+  }
+
+  // ---- VERB TRAINER SECTION ----
+  async function loadVerbs() {
+    state.verbsData = await api("/api/v1/verbs");
+  }
+
+  async function startVerbSession(mode) {
+    try {
+      const data = await api("/api/v1/verbs/start", { method: "POST", json: { mode } });
+      state.verbTitle = data.title_uz || "Fe’l mashqi";
+      state.verbDrills = data.drills || [];
+      state.verbIndex = 0;
+      state.verbAnswers = [];
+      state.verbResult = null;
+      state.verbView = "running";
+      renderQuiz();
+    } catch (err) { showToast(err.message); }
+  }
+
+  function renderVerbsSection(el, switcher, bindSwitcher) {
+    const goMenu = () => { state.verbView = "menu"; state.activeVerb = null; setBackAction(null); renderQuiz(); };
+    if (state.verbView === "rule" && state.activeVerb) {
+      const vt = state.activeVerb;
+      setBackAction(goMenu);
+      el.innerHTML = switcher + `
+        <button class="btn btn-sm" id="btnVerbBack" style="margin-bottom:10px">⬅️ Fe’llar ro‘yxati</button>
+        <div class="card">
+          <h2 class="card-title">${esc(vt.emoji)} ${esc(vt.name_uz)}</h2>
+          <div class="muted">${esc(vt.name_ru)}</div>
+          <p style="margin:8px 0 0;font-size:14px">${esc(vt.summary_uz)}</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Qachon ishlatiladi</h3>
+          <ul class="rule-list">${(vt.uses_uz || []).map((u) => `<li>${esc(u)}</li>`).join("")}</ul>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Asosiy shakllar</h3>
+          <ul class="rule-list">${(vt.patterns_uz || []).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Misollar</h3>
+          ${(vt.examples || []).map((ex) => `
+            <div class="example-box">
+              <div><div style="font-weight:700">${esc(ex.stress || ex.ru)}</div><div class="muted">${esc(ex.uz)}</div></div>
+              <button class="btn btn-sm" data-say="${esc(ex.ru)}">🔊</button>
+            </div>
+          `).join("")}
+        </div>
+        <button class="btn btn-primary btn-block" id="btnStartThisVerb">▶️ Mashqni boshlash (${state.verbsData?.session_size || 6} ta savol)</button>
+      `;
+      bindSwitcher();
+      el.querySelector("#btnVerbBack").onclick = goMenu;
+      el.querySelectorAll("[data-say]").forEach((b) => { b.onclick = () => speakText(b.dataset.say); });
+      el.querySelector("#btnStartThisVerb").onclick = () => startVerbSession(vt.id);
+      return;
+    }
+
+    if (state.verbView === "running") {
+      const d = state.verbDrills[state.verbIndex];
+      if (!d) { goMenu(); return; }
+      setBackAction(goMenu);
+      const pct = Math.round(((state.verbIndex + 1) / state.verbDrills.length) * 100);
+      const cur = state.verbAnswers[state.verbIndex];
+      const gapHtml = esc(d.sentence_ru).replace("___", `<span class="gap-blank">${cur !== undefined ? esc(d.options[cur]) : "____"}</span>`);
+      el.innerHTML = switcher + `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="badge">${esc(state.verbTitle)} · ${esc(d.level)}</span>
+            <span class="muted">${state.verbIndex + 1} / ${state.verbDrills.length}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="sentence-gap">${gapHtml}</div>
+          <div class="muted">🔤 Fe’l: <b>${esc(d.base)}</b> · 🇺🇿 ${esc(d.uz)}</div>
+          <div style="margin-top:12px">
+            ${(d.options || []).map((opt, idx) => `<button class="btn option-btn ${cur === idx ? "selected" : ""}" data-vopt="${idx}">${esc(opt)}</button>`).join("")}
+          </div>
+          <div class="grid-2" style="margin-top:8px">
+            <button class="btn" id="btnVerbCancel">Bekor qilish</button>
+            <button class="btn btn-primary" id="btnVerbNext" ${cur === undefined ? "disabled" : ""}>${state.verbIndex + 1 === state.verbDrills.length ? "Yakunlash 🏁" : "Keyingi ➡️"}</button>
+          </div>
+        </div>
+      `;
+      bindSwitcher();
+      el.querySelectorAll("[data-vopt]").forEach((b) => { b.onclick = () => { state.verbAnswers[state.verbIndex] = Number(b.dataset.vopt); renderQuiz(); }; });
+      el.querySelector("#btnVerbCancel").onclick = goMenu;
+      el.querySelector("#btnVerbNext").onclick = async () => {
+        if (state.verbIndex + 1 < state.verbDrills.length) { state.verbIndex++; renderQuiz(); return; }
+        const answers = state.verbDrills.map((dd, idx) => ({ drill_id: dd.id, selected_index: state.verbAnswers[idx] ?? 0 }));
+        try {
+          state.verbResult = await api("/api/v1/verbs/submit", { method: "POST", json: { answers } });
+          state.verbView = "result";
+          await Promise.all([loadMe(), loadVerbs()]);
+          renderQuiz();
+        } catch (err) { showToast(err.message); }
+      };
+      return;
+    }
+
+    if (state.verbView === "result" && state.verbResult) {
+      setBackAction(goMenu);
+      const r = state.verbResult;
+      el.innerHTML = switcher + `
+        <div class="card" style="text-align:center">
+          <div style="font-size:38px">📖</div>
+          <h2 class="card-title">${esc(state.verbTitle)} yakunlandi!</h2>
+          <p style="font-size:18px;font-weight:700;margin:6px 0">${r.score} / ${r.total} to‘g‘ri · +${r.xp_awarded} XP ⭐</p>
+          ${r.xp_note ? `<p class="muted">${esc(r.xp_note)}</p>` : ""}
+          <button class="btn btn-primary btn-block" id="btnVerbsHome">Fe’llarga qaytish</button>
+        </div>
+        ${(r.results || []).map((item, idx) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div><div style="font-weight:700">${idx + 1}. ${item.correct ? "✅ To‘g‘ri" : "❌ Noto‘g‘ri"}</div><div style="font-weight:700;margin:4px 0">${esc(item.filled_ru)}</div><div class="muted">${esc(item.uz)}</div></div>
+              <button class="btn btn-sm" data-say="${esc(item.filled_ru)}">🔊</button>
+            </div>
+            <div class="muted" style="margin-top:6px">💡 ${esc(item.explanation_uz)}</div>
+          </div>
+        `).join("")}
+      `;
+      bindSwitcher();
+      el.querySelector("#btnVerbsHome").onclick = goMenu;
+      el.querySelectorAll("[data-say]").forEach((b) => { b.onclick = () => speakText(b.dataset.say); });
+      return;
+    }
+
+    setBackAction(null);
+    const data = state.verbsData;
+    if (!data) {
+      el.innerHTML = switcher + `<div class="card"><div class="muted">Yuklanmoqda...</div></div>`;
+      bindSwitcher();
+      loadVerbs().then(() => renderQuiz()).catch((err) => showToast(err.message));
+      return;
+    }
+    const list = data.topics || [];
+    el.innerHTML = switcher + `
+      <div class="card">
+        <h2 class="card-title">📖 Fe’l trenajyori</h2>
+        <p class="muted">Tuslanish, noto‘g‘ri fe’llar, НСВ/СВ va harakat fe’llari. Bugungi XP mashqlari: <b>${data.sessions_today}/${data.max_rewarded_sessions}</b></p>
+        <div class="grid-2" style="margin-top:10px">
+          <button class="btn btn-primary" id="btnVerbMix">🔀 Aralash mashq</button>
+          <button class="btn ${data.review_count > 0 ? "btn-warn" : ""}" id="btnVerbReview" ${data.review_count > 0 ? "" : "disabled"}>🔁 Xatolarim (${data.review_count || 0})</button>
+        </div>
+      </div>
+      ${list.map((vt) => `
+        <div class="card lesson-item" data-open-verb="${esc(vt.id)}">
+          <div style="flex:1">
+            <span class="badge">${vt.total > 0 ? `${vt.accuracy_pct}% (${vt.correct}/${vt.total})` : "Yangi"}</span>
+            <h3 class="card-title" style="margin-top:6px">${esc(vt.emoji)} ${esc(vt.name_uz)}</h3>
+            <div class="muted">${esc(vt.name_ru)}</div>
+            ${vt.total > 0 ? `<div class="progress-track" style="height:6px;margin-top:6px"><div class="progress-fill" style="width:${vt.accuracy_pct}%"></div></div>` : ""}
+          </div>
+          <span style="font-size:20px">➡️</span>
+        </div>
+      `).join("")}
+    `;
+    bindSwitcher();
+    el.querySelector("#btnVerbMix").onclick = () => startVerbSession("mix");
+    const revBtn = el.querySelector("#btnVerbReview");
+    if (revBtn && data.review_count > 0) revBtn.onclick = () => startVerbSession("review");
+    el.querySelectorAll("[data-open-verb]").forEach((card) => {
+      card.onclick = () => {
+        const vt = list.find((x) => x.id === card.dataset.openVerb);
+        if (!vt) return;
+        state.activeVerb = vt;
+        state.verbView = "rule";
+        renderQuiz();
+      };
+    });
   }
 
   // ---- LISTENING & SENTENCE BUILDER ----

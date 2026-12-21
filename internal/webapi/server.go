@@ -139,7 +139,12 @@ func (s *Server) buildMux() http.Handler {
 
 	mux.Handle("GET /api/v1/srs/due", s.withAuth(s.handleSRSDue))
 	mux.Handle("POST /api/v1/srs/enroll", s.withAuth(s.handleSRSEnroll))
+	mux.Handle("POST /api/v1/srs/enroll-word", s.withAuth(s.handleSRSEnrollWord))
 	mux.Handle("POST /api/v1/srs/review", s.withAuth(s.handleSRSReview))
+	mux.Handle("GET /api/v1/vocab", s.withAuth(s.handleBrowseVocab))
+	mux.Handle("GET /api/v1/vocab/custom", s.withAuth(s.handleListCustomWords))
+	mux.Handle("POST /api/v1/vocab/custom", s.withAuth(s.handleCreateCustomWord))
+	mux.Handle("DELETE /api/v1/vocab/custom/{word_id}", s.withAuth(s.handleDeleteCustomWord))
 
 	mux.Handle("GET /api/v1/quiz/placement", s.withAuth(s.handleGetPlacement))
 	mux.Handle("POST /api/v1/quiz/placement/submit", s.withAuth(s.handleSubmitPlacement))
@@ -156,6 +161,9 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("GET /api/v1/cases", s.withAuth(s.handleListCases))
 	mux.Handle("POST /api/v1/cases/start", s.withAuth(s.handleStartCases))
 	mux.Handle("POST /api/v1/cases/submit", s.withAuth(s.handleSubmitCases))
+	mux.Handle("GET /api/v1/verbs", s.withAuth(s.handleListVerbs))
+	mux.Handle("POST /api/v1/verbs/start", s.withAuth(s.handleStartVerbs))
+	mux.Handle("POST /api/v1/verbs/submit", s.withAuth(s.handleSubmitVerbs))
 
 	mux.Handle("GET /api/v1/leaderboard", s.withAuth(s.handleLeaderboard))
 	mux.Handle("POST /api/v1/streak/freeze", s.withAuth(s.handleBuyStreakFreeze))
