@@ -1,1862 +1,2072 @@
 {
-    "placement":  [
-                      {
-                          "id":  "pl_01",
-                          "level":  "A1",
-                          "prompt_uz":  "To‘g‘ri egalik olmoshini tanlang: «Bu mening oilam»",
-                          "prompt_ru":  "Это ___ семья.",
-                          "options":  [
-                                          "мой",
-                                          "моя",
-                                          "моё",
-                                          "мои"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Семья» -я bilan tugaydigan ayol jinsi (женский род), shuning uchun «моя» ishlatiladi."
-                      },
-                      {
-                          "id":  "pl_02",
-                          "level":  "A1",
-                          "prompt_uz":  "Bo‘sh joyni to‘ldiring: «Men ruscha gapiraman»",
-                          "prompt_ru":  "Я ___ по-русски.",
-                          "options":  [
-                                          "говоришь",
-                                          "говорит",
-                                          "говорю",
-                                          "говорят"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Я» (1-shaxs birlik) bilan «говорить» fe’li «говорю» shaklida tuslanadi."
-                      },
-                      {
-                          "id":  "pl_03",
-                          "level":  "A1",
-                          "prompt_uz":  "«Окно» (deraza) so‘zining ko‘plik shaklini toping:",
-                          "prompt_ru":  "Одно окно — два ___",
-                          "options":  [
-                                          "окны",
-                                          "окни",
-                                          "окна",
-                                          "окну"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "O‘rta jinsdagi «-о» qo‘shimchali otlar ko‘plikda «-а» oladi: окно -\u003e окна."
-                      },
-                      {
-                          "id":  "pl_04",
-                          "level":  "A1",
-                          "prompt_uz":  "To‘g‘ri javobni tanlang: «Hozir soat to‘rt»",
-                          "prompt_ru":  "Сейчас четыре ___.",
-                          "options":  [
-                                          "час",
-                                          "часа",
-                                          "часов",
-                                          "часы"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "2, 3, 4 raqamlaridan keyin «часа» shakli ishlatiladi."
-                      },
-                      {
-                          "id":  "pl_05",
-                          "level":  "A2",
-                          "prompt_uz":  "O‘rin-payt kelishigini tanlang: «Men Toshkentda yashayman»",
-                          "prompt_ru":  "Я живу в ___.",
-                          "options":  [
-                                          "Ташкент",
-                                          "Ташкента",
-                                          "Ташкенте",
-                                          "Ташкенту"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "Qayerda? savoliga «в + -е» (Предложный падеж) ishlatiladi: в Ташкенте."
-                      },
-                      {
-                          "id":  "pl_06",
-                          "level":  "A2",
-                          "prompt_uz":  "Qaratqich kelishigini tanlang: «Mening bo‘sh vaqtim yo‘q»",
-                          "prompt_ru":  "У меня нет свободного ___.",
-                          "options":  [
-                                          "время",
-                                          "времени",
-                                          "временем",
-                                          "времена"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Нет» so‘zidan keyin Родительный падеж keladi; «время» so‘zining shakli — «времени»."
-                      },
-                      {
-                          "id":  "pl_07",
-                          "level":  "A2",
-                          "prompt_uz":  "To‘g‘ri harakat fe’lini tanlang: «Biz har yili Samarqandga boramiz»",
-                          "prompt_ru":  "Каждый год мы ___ в Самарканд на поезде.",
-                          "options":  [
-                                          "едем",
-                                          "ездим",
-                                          "идём",
-                                          "ходим"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Transportda muntazam borib-kelish («каждый год») uchun «ездить» (мы ездим) ishlatiladi."
-                      },
-                      {
-                          "id":  "pl_08",
-                          "level":  "A2",
-                          "prompt_uz":  "Jo‘nalish kelishigini tanlang: «Ukamga bu kitob yoqadi»",
-                          "prompt_ru":  "Моему ___ нравится эта книга.",
-                          "options":  [
-                                          "брат",
-                                          "брата",
-                                          "брату",
-                                          "братом"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Нравится» kimga? savoliga Дательный падеж (-у/-ю) bilan javob beradi: брату."
-                      },
-                      {
-                          "id":  "pl_09",
-                          "level":  "B1",
-                          "prompt_uz":  "Natijani bildiruvchi tugallangan (СВ) fe’lni tanlang:",
-                          "prompt_ru":  "Наконец я ___ этот сложный отчёт!",
-                          "options":  [
-                                          "писал",
-                                          "пишу",
-                                          "написал",
-                                          "буду писать"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Наконец» (nihoyat) aniq tugallangan natijani bildiradi, shuning uchun СВ fe’l — «написал» kerak."
-                      },
-                      {
-                          "id":  "pl_10",
-                          "level":  "B1",
-                          "prompt_uz":  "Cholg‘u kelishigini (Творительный) tanlang: «U dasturchi bo‘lib ishlaydi»",
-                          "prompt_ru":  "Он работает ___ в крупной компании.",
-                          "options":  [
-                                          "программист",
-                                          "программиста",
-                                          "программисту",
-                                          "программистом"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "«Работать кем?» kasb aytishda Творительный падеж (-ом) ishlatiladi."
-                      },
-                      {
-                          "id":  "pl_11",
-                          "level":  "B1",
-                          "prompt_uz":  "To‘g‘ri bog‘lovchini tanlang: «Sening tushunishingni xohlayman»",
-                          "prompt_ru":  "Я хочу, ___ ты всё правильно понял.",
-                          "options":  [
-                                          "потому что",
-                                          "чтобы",
-                                          "поэтому",
-                                          "хотя"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Istak va maqsad («...ishingni xohlayman») ergash gapida «чтобы» + o‘tgan zamon ishlatiladi."
-                      },
-                      {
-                          "id":  "pl_12",
-                          "level":  "B1",
-                          "prompt_uz":  "Nisbiy olmoshni moslang: «Biz ko‘rgan loyiha...»",
-                          "prompt_ru":  "Проект, над ___ мы работали, уже запущен.",
-                          "options":  [
-                                          "который",
-                                          "которого",
-                                          "которым",
-                                          "которому"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Над чем?» — Творительный падеж talab qiladi: над которым."
-                      }
-                  ],
-    "questions":  [
-                      {
-                          "id":  "q_a1_01",
-                          "level":  "A1",
-                          "prompt_uz":  "«Здравствуйте» so‘zi qachon ishlatiladi?",
-                          "prompt_ru":  "Выберите верный вариант:",
-                          "options":  [
-                                          "Faqat yaqin do‘stlarga",
-                                          "Kattalar va rasmiy vaziyatlarda",
-                                          "Faqat xayrlashganda",
-                                          "Faqat kechqurun"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Здравствуйте» — hurmatli va rasmiy salomlashish shakli."
-                      },
-                      {
-                          "id":  "q_a1_02",
-                          "level":  "A1",
-                          "prompt_uz":  "Qaysi so‘z ayol jinsida (женский род)?",
-                          "prompt_ru":  "Найдите слово женского рода:",
-                          "options":  [
-                                          "стол",
-                                          "окно",
-                                          "книга",
-                                          "чай"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Книга» «-а» bilan tugaydi va ayol jinsiga kiradi."
-                      },
-                      {
-                          "id":  "q_a1_03",
-                          "level":  "A1",
-                          "prompt_uz":  "«Мой» olmoshi qaysi so‘z bilan mos keladi?",
-                          "prompt_ru":  "Мой ___",
-                          "options":  [
-                                          "машина",
-                                          "молоко",
-                                          "паспорт",
-                                          "друзья"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Паспорт» undosh bilan tugagan erkak jinsi oti, shuning uchun «мой»."
-                      },
-                      {
-                          "id":  "q_a1_04",
-                          "level":  "A1",
-                          "prompt_uz":  "To‘g‘ri tarjimani toping: «Mening ismim Timur»",
-                          "prompt_ru":  "Выберите точный перевод:",
-                          "options":  [
-                                          "Я зовут Тимур",
-                                          "Меня зовут Тимур",
-                                          "Мне зовут Тимур",
-                                          "Мой зовут Тимур"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Ism aytishda doim «Меня зовут ...» ishlatiladi."
-                      },
-                      {
-                          "id":  "q_a1_05",
-                          "level":  "A1",
-                          "prompt_uz":  "Fe’lni to‘g‘ri tuslang: «Ular ofisda ishlashadi»",
-                          "prompt_ru":  "Они ___ в офисе.",
-                          "options":  [
-                                          "работаю",
-                                          "работает",
-                                          "работаем",
-                                          "работают"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "«Они» uchun I tuslanishda «-ют» qo‘shimchasi qo‘shiladi: работают."
-                      },
-                      {
-                          "id":  "q_a1_06",
-                          "level":  "A1",
-                          "prompt_uz":  "«Молоко» so‘zida urg‘u qaysi bo‘g‘inga tushadi?",
-                          "prompt_ru":  "Где ударение в слове «молоко»?",
-                          "options":  [
-                                          "мо́локо",
-                                          "моло́ко",
-                                          "молоко́",
-                                          "urg‘usiz"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "Urg‘u oxirgi «о» ga tushadi: молоко́ (malako)."
-                      },
-                      {
-                          "id":  "q_a1_07",
-                          "level":  "A1",
-                          "prompt_uz":  "«Стол» so‘zining ko‘plik shaklini tanlang:",
-                          "prompt_ru":  "Один стол — три ___",
-                          "options":  [
-                                          "столы",
-                                          "столи",
-                                          "стола (ko‘plik)",
-                                          "столыи"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Ko‘plik (множественное число) — столы."
-                      },
-                      {
-                          "id":  "q_a1_08",
-                          "level":  "A1",
-                          "prompt_uz":  "O‘rta jins (средний род) so‘zini toping:",
-                          "prompt_ru":  "Найдите слово среднего рода:",
-                          "options":  [
-                                          "комната",
-                                          "город",
-                                          "море",
-                                          "брат"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«-е» va «-о» bilan tugaydigan otlar o‘rta jinsda bo‘ladi: море."
-                      },
-                      {
-                          "id":  "q_a1_09",
-                          "level":  "A1",
-                          "prompt_uz":  "«Siz tushunyapsizmi?» qanday aytiladi?",
-                          "prompt_ru":  "Выберите правильную форму глагола:",
-                          "options":  [
-                                          "Вы понимаешь?",
-                                          "Вы понимаете?",
-                                          "Вы понимаю?",
-                                          "Вы понимаем?"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Вы» uchun fe’l oxiri «-ете» bo‘ladi: понимаете."
-                      },
-                      {
-                          "id":  "q_a1_10",
-                          "level":  "A1",
-                          "prompt_uz":  "«Xayrli tong» ruscha qanday bo‘ladi?",
-                          "prompt_ru":  "Как сказать по-русски «Xayrli tong»?",
-                          "options":  [
-                                          "Добрый утро",
-                                          "Добрая утро",
-                                          "Доброе утро",
-                                          "Добрые утро"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Утро» o‘rta jins, shuning uchun sifat «Доброе» bo‘ladi."
-                      },
-                      {
-                          "id":  "q_a1_11",
-                          "level":  "A1",
-                          "prompt_uz":  "«Я из Узбекистана» nimani bildiradi?",
-                          "prompt_ru":  "Переведите фразу:",
-                          "options":  [
-                                          "Men O‘zbekistonga ketyapman",
-                                          "Men O‘zbekistondanman",
-                                          "Men O‘zbekistonni yaxshi ko‘raman",
-                                          "Men O‘zbekistonda ishlayman"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Из + mamlakat» qayerdan kelganligini bildiradi."
-                      },
-                      {
-                          "id":  "q_a1_12",
-                          "level":  "A1",
-                          "prompt_uz":  "«Моё» qaysi so‘zga mos keladi?",
-                          "prompt_ru":  "Моё ___",
-                          "options":  [
-                                          "имя",
-                                          "сестра",
-                                          "дом",
-                                          "книги"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«Имя» (-мя bilan tugaydigan 10 ta o‘rta jins otidan biri) uchun «моё»."
-                      },
-                      {
-                          "id":  "q_a1_13",
-                          "level":  "A1",
-                          "prompt_uz":  "«Soat besh» ruscha qanday aytiladi?",
-                          "prompt_ru":  "Сейчас пять ___.",
-                          "options":  [
-                                          "час",
-                                          "часа",
-                                          "часов",
-                                          "времени"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "5 dan 20 gacha raqamlar bilan «часов» ishlatiladi."
-                      },
-                      {
-                          "id":  "q_a1_14",
-                          "level":  "A1",
-                          "prompt_uz":  "«Папа» so‘zi qaysi jinsga kiradi?",
-                          "prompt_ru":  "Какого рода слово «папа»?",
-                          "options":  [
-                                          "Ayol jinsi",
-                                          "Erkak jinsi",
-                                          "O‘rta jins",
-                                          "Ko‘plik"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Папа, дядя, дедушка» -а bilan tugasa ham ma’nosiga ko‘ra erkak jinsidir."
-                      },
-                      {
-                          "id":  "q_a1_15",
-                          "level":  "A1",
-                          "prompt_uz":  "«Нам» yoki «Наш» — qaysi biri «bizning shahar»?",
-                          "prompt_ru":  "___ город очень красивый.",
-                          "options":  [
-                                          "наш",
-                                          "наша",
-                                          "наше",
-                                          "наши"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«Город» erkak jinsi, shuning uchun «наш город»."
-                      },
-                      {
-                          "id":  "q_a1_16",
-                          "level":  "A1",
-                          "prompt_uz":  "«Mening akam bor» jumlasini to‘g‘ri to‘ldiring:",
-                          "prompt_ru":  "___ есть брат.",
-                          "options":  [
-                                          "Я",
-                                          "У меня",
-                                          "Мне",
-                                          "Меня"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Egalik «у + меня + есть» bilan aytiladi: «У меня есть брат»."
-                      },
-                      {
-                          "id":  "q_a1_17",
-                          "level":  "A1",
-                          "prompt_uz":  "«Vaqtim yo‘q» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "У меня нет ___.",
-                          "options":  [
-                                          "времени",
-                                          "время",
-                                          "временем",
-                                          "времена"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«Нет» dan keyin ot Qaratqich kelishigida keladi: время → времени."
-                      },
-                      {
-                          "id":  "q_a1_18",
-                          "level":  "A1",
-                          "prompt_uz":  "«Bu besh rubl turadi» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "Это стоит пять ___.",
-                          "options":  [
-                                          "рубль",
-                                          "рубля",
-                                          "рублей",
-                                          "рублём"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "1 — рубль, 2–4 — рубля, 5 va undan ko‘p — рублей."
-                      },
-                      {
-                          "id":  "q_a1_19",
-                          "level":  "A1",
-                          "prompt_uz":  "Sifatni otga moslang:",
-                          "prompt_ru":  "Это ___ машина.",
-                          "options":  [
-                                          "новая",
-                                          "новый",
-                                          "новое",
-                                          "новые"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«Машина» ayol jinsida, shuning uchun sifat «-ая» oladi: новая."
-                      },
-                      {
-                          "id":  "q_a1_20",
-                          "level":  "A1",
-                          "prompt_uz":  "«Окно» (o‘rta jins) bilan qaysi sifat mos keladi?",
-                          "prompt_ru":  "___ окно",
-                          "options":  [
-                                          "большой",
-                                          "большая",
-                                          "большое",
-                                          "большие"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "O‘rta jinsdagi otlar bilan sifat «-ое / -ее» oladi: большое окно."
-                      },
-                      {
-                          "id":  "q_a1_21",
-                          "level":  "A1",
-                          "prompt_uz":  "«Qizil» so‘zining ruschasini toping:",
-                          "prompt_ru":  "Выберите перевод:",
-                          "options":  [
-                                          "белый",
-                                          "жёлтый",
-                                          "синий",
-                                          "красный"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "красный — qizil, белый — oq, жёлтый — sariq, синий — ko‘k."
-                      },
-                      {
-                          "id":  "q_a1_22",
-                          "level":  "A1",
-                          "prompt_uz":  "«Qayerda yashaysan?» — savol so‘zini tanlang:",
-                          "prompt_ru":  "___ ты живёшь?",
-                          "options":  [
-                                          "Где",
-                                          "Куда",
-                                          "Когда",
-                                          "Кто"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Joyni so‘rash uchun «где?» (qayerda?) ishlatiladi, «куда?» esa yo‘nalishni so‘raydi (qayerga?)."
-                      },
-                      {
-                          "id":  "q_a1_23",
-                          "level":  "A1",
-                          "prompt_uz":  "«Qayerga borasan?» — savol so‘zini tanlang:",
-                          "prompt_ru":  "___ ты идёшь?",
-                          "options":  [
-                                          "Где",
-                                          "Почему",
-                                          "Сколько",
-                                          "Куда"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "Harakat yo‘nalishini so‘rashda «куда?» (qayerga?) ishlatiladi."
-                      },
-                      {
-                          "id":  "q_a1_24",
-                          "level":  "A1",
-                          "prompt_uz":  "«Nega?» so‘zining ruschasini toping:",
-                          "prompt_ru":  "Выберите перевод:",
-                          "options":  [
-                                          "Как",
-                                          "Когда",
-                                          "Почему",
-                                          "Что"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "почему — nega, как — qanday, когда — qachon, что — nima."
-                      },
-                      {
-                          "id":  "q_a1_25",
-                          "level":  "A1",
-                          "prompt_uz":  "«Хотеть» fe’lini «мы» bilan tuslang:",
-                          "prompt_ru":  "Мы ___ пойти в кино.",
-                          "options":  [
-                                          "хочу",
-                                          "хочет",
-                                          "хотим",
-                                          "хотят"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "хотеть: я хочу, он хочет, мы хотим, они хотят."
-                      },
-                      {
-                          "id":  "q_a1_26",
-                          "level":  "A1",
-                          "prompt_uz":  "«Menga yordam bera olasizmi?» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "Вы ___ мне помочь?",
-                          "options":  [
-                                          "можешь",
-                                          "могу",
-                                          "может",
-                                          "можете"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "«Вы» bilan «мочь» fe’li «можете» bo‘ladi."
-                      },
-                      {
-                          "id":  "q_a1_27",
-                          "level":  "A1",
-                          "prompt_uz":  "«Bu yerda chekish mumkin emas» — bo‘sh joyni to‘ldiring:",
-                          "prompt_ru":  "Здесь ___ курить.",
-                          "options":  [
-                                          "нельзя",
-                                          "нужно",
-                                          "можно",
-                                          "хочу"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«Нельзя» — mumkin emas (taqiq), «можно» — mumkin, «нужно» — kerak."
-                      },
-                      {
-                          "id":  "q_a1_28",
-                          "level":  "A1",
-                          "prompt_uz":  "«Men non sotib olishim kerak» — olmoshni tanlang:",
-                          "prompt_ru":  "___ нужно купить хлеб.",
-                          "options":  [
-                                          "Я",
-                                          "Меня",
-                                          "Мне",
-                                          "Мой"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Нужно» bilan kim uchunligi Jo‘nalish kelishigida aytiladi: мне нужно."
-                      },
-                      {
-                          "id":  "q_a1_29",
-                          "level":  "A1",
-                          "prompt_uz":  "«Seshanba kuni» qanday aytiladi?",
-                          "prompt_ru":  "___ у нас урок.",
-                          "options":  [
-                                          "В вторник",
-                                          "Во вторник",
-                                          "На вторник",
-                                          "Вторником"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Вторник» «вт» bilan boshlangani uchun «в» o‘rniga «во» aytiladi: во вторник."
-                      },
-                      {
-                          "id":  "q_a1_30",
-                          "level":  "A1",
-                          "prompt_uz":  "«Men soat yettida uyg‘onaman» — fe’lni tanlang:",
-                          "prompt_ru":  "Я ___ в семь часов.",
-                          "options":  [
-                                          "просыпаюсь",
-                                          "просыпается",
-                                          "просыпаемся",
-                                          "просыпаешься"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«Я» bilan -ся fe’li unlidan keyin «-сь» oladi: я просыпаюсь."
-                      },
-                      {
-                          "id":  "q_a2_01",
-                          "level":  "A2",
-                          "prompt_uz":  "O‘tgan zamonni ayol kishi nomidan tanlang: «Men kecha uyda edim»",
-                          "prompt_ru":  "Вчера я ___ дома. (женщина)",
-                          "options":  [
-                                          "был",
-                                          "была",
-                                          "было",
-                                          "были"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Ayol jinsi uchun o‘tgan zamonda «-ла» qo‘shiladi: была."
-                      },
-                      {
-                          "id":  "q_a2_02",
-                          "level":  "A2",
-                          "prompt_uz":  "Kelasi zamonni to‘g‘ri tuzing: «Ertaga biz dam olamiz»",
-                          "prompt_ru":  "Завтра мы ___ отдыхать.",
-                          "options":  [
-                                          "буду",
-                                          "будешь",
-                                          "будем",
-                                          "будут"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Мы» bilan «быть» fe’li «будем» bo‘ladi."
-                      },
-                      {
-                          "id":  "q_a2_03",
-                          "level":  "A2",
-                          "prompt_uz":  "Tushum kelishigini tanlang: «Men yangi kitob o‘qiyapman»",
-                          "prompt_ru":  "Я читаю новую ___.",
-                          "options":  [
-                                          "книга",
-                                          "книгу",
-                                          "книге",
-                                          "книги"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Читать что?» (Винительный падеж): книга -\u003e книгу."
-                      },
-                      {
-                          "id":  "q_a2_04",
-                          "level":  "A2",
-                          "prompt_uz":  "Qaratqich kelishigini tanlang: «Shakarsiz choy»",
-                          "prompt_ru":  "Чай без ___.",
-                          "options":  [
-                                          "сахар",
-                                          "сахара",
-                                          "сахару",
-                                          "сахаром"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Без» predlogi doim Родительный падеж (-а/-я) talab qiladi."
-                      },
-                      {
-                          "id":  "q_a2_05",
-                          "level":  "A2",
-                          "prompt_uz":  "O‘rin-payt kelishigi: «Hujjatlar stol ustida»",
-                          "prompt_ru":  "Документы лежат на ___.",
-                          "options":  [
-                                          "стол",
-                                          "стола",
-                                          "столу",
-                                          "столе"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "«На чём? / Где?» savoliga Предложный падеж: на столе."
-                      },
-                      {
-                          "id":  "q_a2_06",
-                          "level":  "A2",
-                          "prompt_uz":  "Jo‘nalish kelishigi: «Shifokorga qo‘ng‘iroq qilish»",
-                          "prompt_ru":  "Позвонить ___.",
-                          "options":  [
-                                          "врач",
-                                          "врача",
-                                          "врачу",
-                                          "врачом"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Позвонить кому?» (Дательный падеж): врач -\u003e врачу."
-                      },
-                      {
-                          "id":  "q_a2_07",
-                          "level":  "A2",
-                          "prompt_uz":  "Hozirgi yo‘nalishni tanlang: «Qayerga ketyapsan (piyoda, hozir)?»",
-                          "prompt_ru":  "Куда ты сейчас ___?",
-                          "options":  [
-                                          "идёшь",
-                                          "ходишь",
-                                          "едешь",
-                                          "ездишь"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Ayni damda bir tomonga piyoda ketish uchun «идти» (идёшь) ishlatiladi."
-                      },
-                      {
-                          "id":  "q_a2_08",
-                          "level":  "A2",
-                          "prompt_uz":  "«Menga bu shahar yoqadi» qanday tarjima qilinadi?",
-                          "prompt_ru":  "___ нравится этот город.",
-                          "options":  [
-                                          "Я",
-                                          "Меня",
-                                          "Мне",
-                                          "Мной"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Нравиться» kimga? — «Мне нравится»."
-                      },
-                      {
-                          "id":  "q_a2_09",
-                          "level":  "A2",
-                          "prompt_uz":  "Jonli erkak jinsi Tushum kelishigida: «Biz do‘stimizni kutyapmiz»",
-                          "prompt_ru":  "Мы ждём нашего ___.",
-                          "options":  [
-                                          "друг",
-                                          "друга",
-                                          "другу",
-                                          "другом"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Jonli erkak jinsi otlari Винительный падежда «-а/-я» oladi: ждём друга."
-                      },
-                      {
-                          "id":  "q_a2_10",
-                          "level":  "A2",
-                          "prompt_uz":  "«Yangi loyiha haqida» to‘g‘ri shaklini toping:",
-                          "prompt_ru":  "Мы говорим о новом ___.",
-                          "options":  [
-                                          "проект",
-                                          "проекта",
-                                          "проекте",
-                                          "проекту"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«О ком? О чём?» — Предложный падеж: о проекте."
-                      },
-                      {
-                          "id":  "q_a2_11",
-                          "level":  "A2",
-                          "prompt_uz":  "«Karta bilan to‘lash» qanday aytiladi?",
-                          "prompt_ru":  "Можно оплатить ___?",
-                          "options":  [
-                                          "карта",
-                                          "карту",
-                                          "картой",
-                                          "карте"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "To‘lov vositasi Творительный падежда: оплатить картой."
-                      },
-                      {
-                          "id":  "q_a2_12",
-                          "level":  "A2",
-                          "prompt_uz":  "«Boshim og‘riyapti» iborasini to‘ldiring:",
-                          "prompt_ru":  "У меня ___ голова.",
-                          "options":  [
-                                          "болит",
-                                          "болят",
-                                          "болеть",
-                                          "болел"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«Голова» birlikda bo‘lgani uchun fe’l «болит» bo‘ladi."
-                      },
-                      {
-                          "id":  "q_a2_13",
-                          "level":  "A2",
-                          "prompt_uz":  "«Maktab yonida» predlogini moslang:",
-                          "prompt_ru":  "Около ___ есть остановка.",
-                          "options":  [
-                                          "школа",
-                                          "школы",
-                                          "школе",
-                                          "школу"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Около» predlogi Родительный падеж (-ы/-и) talab qiladi: около школы."
-                      },
-                      {
-                          "id":  "q_a2_14",
-                          "level":  "A2",
-                          "prompt_uz":  "«Menga yordam kerak» qanday yoziladi?",
-                          "prompt_ru":  "___ нужна помощь.",
-                          "options":  [
-                                          "Я",
-                                          "Меня",
-                                          "Мне",
-                                          "У меня"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Мне нужна помощь» — Datelnyy padej bilan."
-                      },
-                      {
-                          "id":  "q_a2_15",
-                          "level":  "A2",
-                          "prompt_uz":  "«Qaysi bekatda tushishim kerak?»",
-                          "prompt_ru":  "На какой ___ мне выходить?",
-                          "options":  [
-                                          "остановка",
-                                          "остановку",
-                                          "остановке",
-                                          "остановки"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«На какой остановке» — Предложный падеж."
-                      },
-                      {
-                          "id":  "q_a2_16",
-                          "level":  "A2",
-                          "prompt_uz":  "«Poyezd avtobusdan tezroq» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "Поезд ___, чем автобус.",
-                          "options":  [
-                                          "быстрый",
-                                          "быстрее",
-                                          "самый быстрый",
-                                          "быстро"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Taqqoslashda qiyosiy daraja (-ее) va «чем» ishlatiladi: быстрее, чем."
-                      },
-                      {
-                          "id":  "q_a2_17",
-                          "level":  "A2",
-                          "prompt_uz":  "«Хороший» so‘zining qiyosiy darajasini toping:",
-                          "prompt_ru":  "Этот вариант ___.",
-                          "options":  [
-                                          "хуже",
-                                          "больше",
-                                          "хорошее",
-                                          "лучше"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "хороший → лучше (yaxshiroq), плохой → хуже, большой → больше."
-                      },
-                      {
-                          "id":  "q_a2_18",
-                          "level":  "A2",
-                          "prompt_uz":  "«Bu eng chiroyli ko‘cha» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "Это ___ красивая улица.",
-                          "options":  [
-                                          "самый",
-                                          "самая",
-                                          "самое",
-                                          "самые"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Самый» ham otga moslashadi: улица (ж) → самая."
-                      },
-                      {
-                          "id":  "q_a2_19",
-                          "level":  "A2",
-                          "prompt_uz":  "«Ayting-chi, iltimos» — hurmatli buyruq shaklini tanlang:",
-                          "prompt_ru":  "___, пожалуйста, где вокзал?",
-                          "options":  [
-                                          "Скажите",
-                                          "Сказать",
-                                          "Скажу",
-                                          "Сказал"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Hurmat bilan murojaatda buyruq «-те» bilan tugaydi: скажите."
-                      },
-                      {
-                          "id":  "q_a2_20",
-                          "level":  "A2",
-                          "prompt_uz":  "«Kechikma!» qanday aytiladi?",
-                          "prompt_ru":  "Выберите вариант:",
-                          "options":  [
-                                          "Не опаздывай!",
-                                          "Не опаздываю!",
-                                          "Не опаздывать!",
-                                          "Не опоздал!"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Inkor buyruq: «не» + buyruq shakli: не опаздывай."
-                      },
-                      {
-                          "id":  "q_a2_21",
-                          "level":  "A2",
-                          "prompt_uz":  "«Keling, darsni boshlaymiz» — bo‘sh joyni to‘ldiring:",
-                          "prompt_ru":  "___ начнём урок.",
-                          "options":  [
-                                          "Давайте",
-                                          "Дайте",
-                                          "Дать",
-                                          "Даёте"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Birgalikda qilishni taklif «давай / давайте» bilan aytiladi: Давайте начнём."
-                      },
-                      {
-                          "id":  "q_a2_22",
-                          "level":  "A2",
-                          "prompt_uz":  "«Mayda» qanday aytiladi?",
-                          "prompt_ru":  "Мой отпуск ___.",
-                          "options":  [
-                                          "в май",
-                                          "на мае",
-                                          "май",
-                                          "в мае"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "«Qaysi oyda?» savoliga «в» + O‘rin-payt kelishigi: в мае, в январе."
-                      },
-                      {
-                          "id":  "q_a2_23",
-                          "level":  "A2",
-                          "prompt_uz":  "«Bir soatdan keyin» — to‘g‘ri variantni tanlang:",
-                          "prompt_ru":  "Я позвоню ___.",
-                          "options":  [
-                                          "час назад",
-                                          "через час",
-                                          "до часа",
-                                          "после час"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Через» + vaqt kelajakni bildiradi: через час — bir soatdan keyin."
-                      },
-                      {
-                          "id":  "q_a2_24",
-                          "level":  "A2",
-                          "prompt_uz":  "«Ikki yil oldin» — to‘g‘ri variantni tanlang:",
-                          "prompt_ru":  "Я приехал сюда ___.",
-                          "options":  [
-                                          "через два года",
-                                          "на два года",
-                                          "два года после",
-                                          "два года назад"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "Vaqt + «назад» o‘tmishni bildiradi: два года назад — ikki yil oldin."
-                      },
-                      {
-                          "id":  "q_a2_25",
-                          "level":  "A2",
-                          "prompt_uz":  "«To‘qqizdan oltigacha» — to‘g‘ri variantni tanlang:",
-                          "prompt_ru":  "Офис работает ___.",
-                          "options":  [
-                                          "с девяти до шести",
-                                          "от девять до шесть",
-                                          "в девять до шесть",
-                                          "с девять до шести"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«С» va «до» dan keyin son Qaratqich kelishigida keladi: с девяти до шести."
-                      },
-                      {
-                          "id":  "q_a2_26",
-                          "level":  "A2",
-                          "prompt_uz":  "«Beshta stol» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "В комнате пять ___.",
-                          "options":  [
-                                          "стол",
-                                          "стола",
-                                          "столов",
-                                          "столы"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "5 va undan katta sondan keyin ko‘plikdagi Qaratqich keladi: пять столов."
-                      },
-                      {
-                          "id":  "q_a2_27",
-                          "level":  "A2",
-                          "prompt_uz":  "«Bozorda odam ko‘p» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "На рынке много ___.",
-                          "options":  [
-                                          "человек",
-                                          "люди",
-                                          "людей",
-                                          "человека"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Много» dan keyin ko‘plikdagi Qaratqich keladi: люди → людей."
-                      },
-                      {
-                          "id":  "q_a2_28",
-                          "level":  "A2",
-                          "prompt_uz":  "Telefonda «Sizni yaxshi eshitmayapman» qanday aytiladi?",
-                          "prompt_ru":  "Выберите фразу:",
-                          "options":  [
-                                          "Вас плохо слышно",
-                                          "Вы плохо говорите",
-                                          "Я вас не вижу",
-                                          "Вам плохо"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«Вас плохо слышно» aloqa yomon bo‘lganda aytiladi."
-                      },
-                      {
-                          "id":  "q_a2_29",
-                          "level":  "A2",
-                          "prompt_uz":  "«Kelishdik!» ruschada qanday bo‘ladi?",
-                          "prompt_ru":  "Выберите перевод:",
-                          "options":  [
-                                          "Поговорили!",
-                                          "Заговорили!",
-                                          "Договорились!",
-                                          "Разговор!"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Договорились!» kelishuvga erishilganda aytiladi."
-                      },
-                      {
-                          "id":  "q_a2_30",
-                          "level":  "A2",
-                          "prompt_uz":  "«Uchinchi qavatda» qanday aytiladi?",
-                          "prompt_ru":  "Квартира ___.",
-                          "options":  [
-                                          "на третьем этаже",
-                                          "в третий этаж",
-                                          "на три этаж",
-                                          "в третьем этаже"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Qavat «на» + O‘rin-payt kelishigi bilan aytiladi: на третьем этаже."
-                      },
-                      {
-                          "id":  "q_b1_01",
-                          "level":  "B1",
-                          "prompt_uz":  "Kelasi zamonda natija (СВ) shaklini tanlang: «Ertaga xatni yuboraman»",
-                          "prompt_ru":  "Завтра я обязательно ___ это письмо.",
-                          "options":  [
-                                          "буду отправить",
-                                          "отправлю",
-                                          "отправлял",
-                                          "отправляю"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "СВ fe’l (отправить) tuslanganda o‘zi kelasi zamonni beradi: отправлю («буду» qo‘yilmaydi!)."
-                      },
-                      {
-                          "id":  "q_b1_02",
-                          "level":  "B1",
-                          "prompt_uz":  "Davomiy jarayon (НСВ) ni tanlang: «Men ikki soat hisobot yozdim»",
-                          "prompt_ru":  "Я два часа ___ этот отчёт.",
-                          "options":  [
-                                          "написал",
-                                          "писал",
-                                          "напишу",
-                                          "списал"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Два часа» jarayon davomiyligini ko‘rsatadi, shuning uchun НСВ — «писал»."
-                      },
-                      {
-                          "id":  "q_b1_03",
-                          "level":  "B1",
-                          "prompt_uz":  "Cholg‘u kelishigi: «Men sizning fikringizga qo‘shilaman»",
-                          "prompt_ru":  "Я согласен с вашим ___.",
-                          "options":  [
-                                          "мнение",
-                                          "мнения",
-                                          "мнением",
-                                          "мнению"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Согласен с кем/чем?» — Творительный падеж: мнением."
-                      },
-                      {
-                          "id":  "q_b1_04",
-                          "level":  "B1",
-                          "prompt_uz":  "Maqsad bog‘lovchisini tanlang: «Erkin gapirish uchun mashq qilaman»",
-                          "prompt_ru":  "Я практикуюсь каждый день, ___ говорить свободно.",
-                          "options":  [
-                                          "потому что",
-                                          "чтобы",
-                                          "поэтому",
-                                          "если"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Uchun» maqsad ma’nosida «чтобы» + infinitiv ishlatiladi."
-                      },
-                      {
-                          "id":  "q_b1_05",
-                          "level":  "B1",
-                          "prompt_uz":  "«Natija» ma’nosidagi bog‘lovchini tanlang: «Vaqt kam edi, shuning uchun taksi oldik»",
-                          "prompt_ru":  "Времени было мало, ___ мы взяли такси.",
-                          "options":  [
-                                          "потому что",
-                                          "хотя",
-                                          "поэтому",
-                                          "чтобы"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "Sababdan chiqadigan natija uchun «поэтому» (shuning uchun) qo‘llanadi."
-                      },
-                      {
-                          "id":  "q_b1_06",
-                          "level":  "B1",
-                          "prompt_uz":  "«Который» olmoshini moslang: «Men o‘qigan kitob»",
-                          "prompt_ru":  "Книга, ___ я прочитал вчера, очень полезная.",
-                          "options":  [
-                                          "которая",
-                                          "которую",
-                                          "которой",
-                                          "который"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Прочитал (что?) книгу» — Tushum kelishigi ayol jinsi: которую."
-                      },
-                      {
-                          "id":  "q_b1_07",
-                          "level":  "B1",
-                          "prompt_uz":  "Kasbni to‘g‘ri qo‘ying: «U tarjimon bo‘lmoqchi»",
-                          "prompt_ru":  "Она хочет стать ___.",
-                          "options":  [
-                                          "переводчица",
-                                          "переводчицу",
-                                          "переводчицей",
-                                          "переводчице"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Стать кем?» — Творительный падеж: переводчицей."
-                      },
-                      {
-                          "id":  "q_b1_08",
-                          "level":  "B1",
-                          "prompt_uz":  "«Charchoqqa qaramay» iborasini to‘ldiring:",
-                          "prompt_ru":  "___ усталость, он закончил работу.",
-                          "options":  [
-                                          "Потому что",
-                                          "Несмотря на",
-                                          "Поэтому",
-                                          "Чтобы"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Несмотря на + Винительный падеж» — «...ga qaramay»."
-                      },
-                      {
-                          "id":  "q_b1_09",
-                          "level":  "B1",
-                          "prompt_uz":  "To‘g‘ri predlogni tanlang: «Dasturlashda uch yillik tajriba»",
-                          "prompt_ru":  "У меня три года опыта ___ разработке.",
-                          "options":  [
-                                          "на",
-                                          "в",
-                                          "о",
-                                          "с"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Soha ichidagi tajriba uchun «опыт в + Предложный падеж» ishlatiladi: в разработке."
-                      },
-                      {
-                          "id":  "q_b1_10",
-                          "level":  "B1",
-                          "prompt_uz":  "Juftlikdan СВ (tugallangan) fe’lni toping:",
-                          "prompt_ru":  "Какой глагол совершенного вида (СВ)?",
-                          "options":  [
-                                          "решать",
-                                          "решить",
-                                          "обсуждать",
-                                          "уточнять"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Решить» (Что сделать?) — tugallangan tur (СВ), qolganlari jarayon (НСВ)."
-                      },
-                      {
-                          "id":  "q_b1_11",
-                          "level":  "B1",
-                          "prompt_uz":  "Rasmiy iborani to‘ldiring: «Mening fikrimcha...»",
-                          "prompt_ru":  "___ мнению, этот вариант лучше.",
-                          "options":  [
-                                          "По моему",
-                                          "На моему",
-                                          "В моём",
-                                          "С моим"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "To‘g‘ri turg‘un ibora — «По моему мнению»."
-                      },
-                      {
-                          "id":  "q_b1_12",
-                          "level":  "B1",
-                          "prompt_uz":  "«U o‘z natijalari bilan faxrlanadi»",
-                          "prompt_ru":  "Он гордится своими ___.",
-                          "options":  [
-                                          "результаты",
-                                          "результатов",
-                                          "результатами",
-                                          "результатам"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Гордиться чем?» ko‘plik Творительный падеж: результатами."
-                      },
-                      {
-                          "id":  "q_b1_13",
-                          "level":  "B1",
-                          "prompt_uz":  "Ikki shaxsli «чтобы» konstruksiyasi: «Hamkasbim kelishini xohlayman»",
-                          "prompt_ru":  "Я хочу, чтобы коллега ___ на встречу.",
-                          "options":  [
-                                          "приходит",
-                                          "придёт",
-                                          "пришёл",
-                                          "приходить"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Чтобы» dan keyin boshqa ega bo‘lsa, fe’l o‘tgan zamon shaklida (пришёл) qo‘yiladi."
-                      },
-                      {
-                          "id":  "q_b1_14",
-                          "level":  "B1",
-                          "prompt_uz":  "«Hujjatlarni olishni unutmang» (bir martalik harakat):",
-                          "prompt_ru":  "Не забудьте ___ паспорт с собой.",
-                          "options":  [
-                                          "брать",
-                                          "взять",
-                                          "брали",
-                                          "взял"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Bir martalik aniq harakat uchun СВ infinitiv «взять» ishlatiladi."
-                      },
-                      {
-                          "id":  "q_b1_15",
-                          "level":  "B1",
-                          "prompt_uz":  "«Bo‘shaganingizda qo‘ng‘iroq qiling» (kelajakdagi shart):",
-                          "prompt_ru":  "Позвоните мне, когда ___.",
-                          "options":  [
-                                          "освобождаетесь",
-                                          "освободитесь",
-                                          "освободились",
-                                          "будете освободиться"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Natija ko‘zda tutilganda СВ kelasi zamon: когда освободитесь."
-                      },
-                      {
-                          "id":  "q_b1_16",
-                          "level":  "B1",
-                          "prompt_uz":  "«Akam ishdan oltida keldi» — to‘g‘ri fe’lni tanlang:",
-                          "prompt_ru":  "Брат ___ с работы в шесть.",
-                          "options":  [
-                                          "пришёл",
-                                          "ушёл",
-                                          "вышел",
-                                          "перешёл"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«При-» kelishni bildiradi: прийти → пришёл. «Ушёл» — ketdi, «вышел» — chiqdi."
-                      },
-                      {
-                          "id":  "q_b1_17",
-                          "level":  "B1",
-                          "prompt_uz":  "«Ko‘chani ehtiyot bo‘lib kesib o‘ting!» — bo‘sh joyni to‘ldiring:",
-                          "prompt_ru":  "Осторожно ___ улицу!",
-                          "options":  [
-                                          "заходите",
-                                          "переходите",
-                                          "подходите",
-                                          "выходите"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Пере-» biror narsani kesib o‘tishni bildiradi: переходить улицу."
-                      },
-                      {
-                          "id":  "q_b1_18",
-                          "level":  "B1",
-                          "prompt_uz":  "«Mashinadan tushing» — to‘g‘ri predlogni tanlang:",
-                          "prompt_ru":  "Выйдите ___ машины.",
-                          "options":  [
-                                          "из",
-                                          "с",
-                                          "от",
-                                          "в"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«В» bilan kiriladigan joydan «из» bilan chiqiladi: сесть в машину — выйти из машины."
-                      },
-                      {
-                          "id":  "q_b1_19",
-                          "level":  "B1",
-                          "prompt_uz":  "«Uyga qaytayotib dorixonaga kirib o‘tdim» — to‘g‘ri fe’lni tanlang:",
-                          "prompt_ru":  "По дороге домой я ___ в аптеку.",
-                          "options":  [
-                                          "зашёл",
-                                          "отошёл",
-                                          "ушёл",
-                                          "перешёл"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«За-» yo‘l-yo‘lakay qisqa vaqtga kirib o‘tishni bildiradi: зайти в аптеку."
-                      },
-                      {
-                          "id":  "q_b1_20",
-                          "level":  "B1",
-                          "prompt_uz":  "«Vaqtim bo‘lganida, dengizga borardim» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "Если бы у меня было время, я ___ на море.",
-                          "options":  [
-                                          "поеду",
-                                          "бы поехал",
-                                          "поехал",
-                                          "еду"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Real bo‘lmagan shartda ikkala qismda ham «бы» + o‘tgan zamon: я бы поехал."
-                      },
-                      {
-                          "id":  "q_b1_21",
-                          "level":  "B1",
-                          "prompt_uz":  "«Sekinroq gapira olmaysizmi?» — muloyim iltimosni to‘ldiring:",
-                          "prompt_ru":  "Не ___ бы вы говорить медленнее?",
-                          "options":  [
-                                          "можете",
-                                          "могли",
-                                          "может",
-                                          "смогу"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Muloyim iltimos: «Не могли бы вы…?» — «бы» doim o‘tgan zamon shakli bilan keladi."
-                      },
-                      {
-                          "id":  "q_b1_22",
-                          "level":  "B1",
-                          "prompt_uz":  "«Vaqtim bo‘lsa, qo‘ng‘iroq qilaman» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "Если ___ время, я позвоню.",
-                          "options":  [
-                                          "было бы",
-                                          "будет",
-                                          "бы было",
-                                          "был"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Real (bo‘lishi mumkin) shartda «бы» ishlatilmaydi: Если будет время, я позвоню."
-                      },
-                      {
-                          "id":  "q_b1_23",
-                          "level":  "B1",
-                          "prompt_uz":  "«U kech kelishini aytdi» — bo‘sh joyni to‘ldiring:",
-                          "prompt_ru":  "Он сказал, ___ придёт поздно.",
-                          "options":  [
-                                          "что",
-                                          "чтобы",
-                                          "ли",
-                                          "если"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Darak gap «что» bilan yetkaziladi: Он сказал, что придёт поздно."
-                      },
-                      {
-                          "id":  "q_b1_24",
-                          "level":  "B1",
-                          "prompt_uz":  "«U mendan rus tilini bilamanmi, deb so‘radi» — to‘g‘ri tartibni tanlang:",
-                          "prompt_ru":  "Она спросила, ___ я русский.",
-                          "options":  [
-                                          "знаю ли",
-                                          "ли знаю",
-                                          "если знаю",
-                                          "что ли знаю"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Savol so‘zi yo‘q so‘roq «ли» bilan yetkaziladi, «ли» so‘ralayotgan so‘zdan keyin turadi: знаю ли я."
-                      },
-                      {
-                          "id":  "q_b1_25",
-                          "level":  "B1",
-                          "prompt_uz":  "«Unga aytib qo‘ying, menga qayta qo‘ng‘iroq qilsin» — bo‘sh joyni to‘ldiring:",
-                          "prompt_ru":  "Передайте ему, ___ он мне перезвонил.",
-                          "options":  [
-                                          "что",
-                                          "чтобы",
-                                          "ли",
-                                          "как"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Iltimos va buyruq «чтобы» + o‘tgan zamon bilan yetkaziladi."
-                      },
-                      {
-                          "id":  "q_b1_26",
-                          "level":  "B1",
-                          "prompt_uz":  "«Anvar o‘z mashinasini sotdi» — to‘g‘ri olmoshni tanlang:",
-                          "prompt_ru":  "Анвар продал ___ машину.",
-                          "options":  [
-                                          "его",
-                                          "свою",
-                                          "её",
-                                          "свой"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Narsa gap egasiniki bo‘lsa — «свой»: машина (ж) → свою. «Его машину» — boshqa birovning mashinasi."
-                      },
-                      {
-                          "id":  "q_b1_27",
-                          "level":  "B1",
-                          "prompt_uz":  "«O‘zingiz haqingizda gapirib bering» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "Расскажите, пожалуйста, о ___.",
-                          "options":  [
-                                          "себя",
-                                          "себе",
-                                          "собой",
-                                          "свой"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«О» predlogidan keyin O‘rin-payt kelishigi keladi: о себе — o‘zi haqida."
-                      },
-                      {
-                          "id":  "q_b1_28",
-                          "level":  "B1",
-                          "prompt_uz":  "«Iltimos, bu arizani to‘ldiring» — to‘g‘ri fe’lni tanlang:",
-                          "prompt_ru":  "___, пожалуйста, это заявление.",
-                          "options":  [
-                                          "Заполните",
-                                          "Наполните",
-                                          "Выполните",
-                                          "Исполните"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Hujjat yoki anketani to‘ldirish — «заполнить»: заполнить заявление, анкету. «Наполнить» — idishni to‘ldirmoq."
-                      },
-                      {
-                          "id":  "q_b1_29",
-                          "level":  "B1",
-                          "prompt_uz":  "Navbatga turayotganda «Navbatda oxirgi kim?» qanday so‘raladi?",
-                          "prompt_ru":  "Кто ___ в очереди?",
-                          "options":  [
-                                          "последний",
-                                          "конечный",
-                                          "задний",
-                                          "поздний"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Navbatga qo‘shilishda «Кто последний?» deb so‘raladi."
-                      },
-                      {
-                          "id":  "q_b1_30",
-                          "level":  "B1",
-                          "prompt_uz":  "«Pulimni qaytarishingizni so‘rayman» — to‘g‘ri shaklni tanlang:",
-                          "prompt_ru":  "Прошу ___ мне деньги.",
-                          "options":  [
-                                          "вернуть",
-                                          "вернуться",
-                                          "возвращаться",
-                                          "вернул"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«Прошу» dan keyin infinitiv keladi. «Вернуть» — narsani qaytarmoq, «вернуться» — o‘zi qaytib kelmoq."
-                      },
-                      {
-                          "id":  "q_b2_01",
-                          "level":  "B2",
-                          "prompt_uz":  "Qaysi variant «shartnoma shartlariga muvofiq» degani?",
-                          "prompt_ru":  "___ условиями контракта",
-                          "options":  [
-                                          "В соответствии с",
-                                          "Несмотря на",
-                                          "Из-за",
-                                          "Вопреки"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«В соответствии с» — rasmiy hujjatlarda «...ga muvofiq» degani."
-                      },
-                      {
-                          "id":  "q_b2_02",
-                          "level":  "B2",
-                          "prompt_uz":  "«Xatni o‘qib bo‘lgach» — to‘g‘ri ravishdosh:",
-                          "prompt_ru":  "___ письмо, он позвонил.",
-                          "options":  [
-                                          "Читая",
-                                          "Прочитав",
-                                          "Читавший",
-                                          "Прочитанный"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Avval tugallangan harakat — СВ ravishdosh: Прочитав."
-                      },
-                      {
-                          "id":  "q_b2_03",
-                          "level":  "B2",
-                          "prompt_uz":  "«Charchoqqa qaramay» qanday aytiladi?",
-                          "prompt_ru":  "___ усталость, мы закончили.",
-                          "options":  [
-                                          "Благодаря",
-                                          "Из-за",
-                                          "Несмотря на",
-                                          "Поэтому"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "Qarama-qarshilik bog‘lovchisi: несмотря на + Tushum kelishigi."
-                      },
-                      {
-                          "id":  "q_b2_04",
-                          "level":  "B2",
-                          "prompt_uz":  "«Murosa topish» iborasi:",
-                          "prompt_ru":  "Найти ___ в переговорах",
-                          "options":  [
-                                          "дедлайн",
-                                          "отчёт",
-                                          "договор",
-                                          "компромисс"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "«Найти компромисс» — muzokarada murosa topish."
-                      },
-                      {
-                          "id":  "q_b2_05",
-                          "level":  "B2",
-                          "prompt_uz":  "«Muallif yozgan kitob» — majhul sifatdosh:",
-                          "prompt_ru":  "Книга, ___ автором",
-                          "options":  [
-                                          "написанная",
-                                          "написав",
-                                          "пишущая",
-                                          "писавшая"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Majhul sifatdosh (ayol jinsi): написанная."
-                      },
-                      {
-                          "id":  "q_b2_06",
-                          "level":  "B2",
-                          "prompt_uz":  "«Boshim aylanyapti» ruscha qanday?",
-                          "prompt_ru":  "У меня ___ голова",
-                          "options":  [
-                                          "болеет",
-                                          "кружится",
-                                          "устаёт",
-                                          "поднимается"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«Кружится голова» — bosh aylanyapti."
-                      },
-                      {
-                          "id":  "q_b2_07",
-                          "level":  "B2",
-                          "prompt_uz":  "«Nojo‘ya ta’sirlar» iborasi:",
-                          "prompt_ru":  "___ эффекты лекарства",
-                          "options":  [
-                                          "повторные",
-                                          "рискованные",
-                                          "побочные",
-                                          "личные"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "Tibbiyotda «побочные эффекты» — nojo‘ya ta’sirlar."
-                      },
-                      {
-                          "id":  "q_b2_08",
-                          "level":  "B2",
-                          "prompt_uz":  "«Umumiy til topmoq» ruscha idiomasi:",
-                          "prompt_ru":  "Найти ___ с коллегами",
-                          "options":  [
-                                          "общий план",
-                                          "общую цель",
-                                          "общее слово",
-                                          "общий язык"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "«Найти общий язык» — til topishmoq / chiqishib ketmoq."
-                      },
-                      {
-                          "id":  "q_b2_09",
-                          "level":  "B2",
-                          "prompt_uz":  "«Ma’lumotnomaning nusxasini taqdim eting»:",
-                          "prompt_ru":  "Прошу ___ копию справки",
-                          "options":  [
-                                          "предоставить",
-                                          "сократить",
-                                          "отменить",
-                                          "перенести"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "Rasmiy uslubda «предоставить копию» — nusxasini taqdim etish."
-                      },
-                      {
-                          "id":  "q_b2_10",
-                          "level":  "B2",
-                          "prompt_uz":  "Ijobiy sabab («...tufayli») qaysi so‘z?",
-                          "prompt_ru":  "___ вашей помощи всё удалось",
-                          "options":  [
-                                          "Из-за",
-                                          "Благодаря",
-                                          "Несмотря",
-                                          "Помимо"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "Ijobiy sabab uchun «благодаря» ishlatiladi."
-                      },
-                      {
-                          "id":  "q_b2_11",
-                          "level":  "B2",
-                          "prompt_uz":  "«Jamoani boshqarganman» fe’li:",
-                          "prompt_ru":  "Я ___ командой из пяти человек",
-                          "options":  [
-                                          "реализовывал",
-                                          "обсуждал",
-                                          "руководил",
-                                          "переживал"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Руководить кем?/чем?» + Cholg‘u kelishigi."
-                      },
-                      {
-                          "id":  "q_b2_12",
-                          "level":  "B2",
-                          "prompt_uz":  "«Hujjat kuchga kiradi» iborasi:",
-                          "prompt_ru":  "Документ вступает в ___",
-                          "options":  [
-                                          "порядок",
-                                          "план",
-                                          "срок",
-                                          "силу"
-                                      ],
-                          "correct_index":  3,
-                          "explanation_uz":  "«Вступать в силу» — kuchga kirmoq."
-                      },
-                      {
-                          "id":  "q_b2_13",
-                          "level":  "B2",
-                          "prompt_uz":  "«Nazarda tutmoq / yodda tutmoq»:",
-                          "prompt_ru":  "Иметь в ___",
-                          "options":  [
-                                          "виду",
-                                          "голове",
-                                          "плане",
-                                          "руках"
-                                      ],
-                          "correct_index":  0,
-                          "explanation_uz":  "«Иметь в виду» — nazarda tutmoq."
-                      },
-                      {
-                          "id":  "q_b2_14",
-                          "level":  "B2",
-                          "prompt_uz":  "«Qat’iy shart bilan» iborasi:",
-                          "prompt_ru":  "___, что сроки будут соблюдены",
-                          "options":  [
-                                          "Потому",
-                                          "При условии",
-                                          "Несмотря",
-                                          "Кроме того"
-                                      ],
-                          "correct_index":  1,
-                          "explanation_uz":  "«При условии, что…» — ...sharti bilan."
-                      },
-                      {
-                          "id":  "q_b2_15",
-                          "level":  "B2",
-                          "prompt_uz":  "«Shoshilinch xulosa chiqarmaslik»:",
-                          "prompt_ru":  "Не делать ___ выводов",
-                          "options":  [
-                                          "разумных",
-                                          "выгодных",
-                                          "поспешных",
-                                          "повторных"
-                                      ],
-                          "correct_index":  2,
-                          "explanation_uz":  "«Поспешные выводы» — shoshilinch xulosalar."
-                      }
-                  ],
-    "pronunciation_drills":  [
-                                 {
-                                     "id":  "pr_a1_01",
-                                     "level":  "A1",
-                                     "ru":  "Здравствуйте, очень приятно познакомиться!",
-                                     "stress":  "Здра́вствуйте, о́чень прия́тно познако́миться!",
-                                     "uz":  "Assalomu alaykum, tanishganimdan juda xursandman!",
-                                     "focus_tip_uz":  "«Здра́вствуйте» da birinchi «в» talaffuz qilinmaydi («zdrastvuyte»), «очень» da «о» cho‘ziq."
-                                 },
-                                 {
-                                     "id":  "pr_a1_02",
-                                     "level":  "A1",
-                                     "ru":  "Молоко, вода и свежий сыр на столе.",
-                                     "stress":  "Молоко́, вода́ и све́жий сыр на столе́.",
-                                     "uz":  "Stolda sut, suv va yangi pishloq bor.",
-                                     "focus_tip_uz":  "Urg‘usiz «о» larni «а» ga yaqin (малако́, вада́), «сыр» da «ы» ni chuqur talaffuz qiling."
-                                 },
-                                 {
-                                     "id":  "pr_a1_03",
-                                     "level":  "A1",
-                                     "ru":  "Сколько сейчас времени? Сейчас три часа.",
-                                     "stress":  "Ско́лько сейча́с вре́мени? Сейча́с три часа́.",
-                                     "uz":  "Hozir soat necha? Hozir soat uch.",
-                                     "focus_tip_uz":  "«Сколько» da oxirgi «о» yengil «а» ga o‘tadi, «сейчас» — «seychas»."
-                                 },
-                                 {
-                                     "id":  "pr_a1_04",
-                                     "level":  "A1",
-                                     "ru":  "Извините, пожалуйста, я ещё учу русский язык.",
-                                     "stress":  "Извини́те, пожа́луйста, я ещё учу́ ру́сский язы́к.",
-                                     "uz":  "Kechirasiz, iltimos, men hali rus tilini o‘rganyapman.",
-                                     "focus_tip_uz":  "«Пожалуйста» («pajalusta») va «язык» da urg‘uni oxirgi bo‘g‘inga bering."
-                                 },
-                                 {
-                                     "id":  "pr_a1_05",
-                                     "level":  "A1",
-                                     "ru":  "Борщ и зелёный чай — отличный обед!",
-                                     "stress":  "Борщ и зелёный чай — отли́чный обе́д!",
-                                     "uz":  "Borsh va ko‘k choy — ajoyib tushlik!",
-                                     "focus_tip_uz":  "«Щ» tovushini qattiq «shch» emas, uzun va yumshoq «sh\u0027» deb ayting."
-                                 },
-                                 {
-                                     "id":  "pr_a1_06",
-                                     "level":  "A1",
-                                     "ru":  "Мы живём на тихой улице рядом с рынком.",
-                                     "stress":  "Мы живём на ти́хой у́лице ря́дом с ры́нком.",
-                                     "uz":  "Biz bozor yonidagi tinch ko‘chada yashaymiz.",
-                                     "focus_tip_uz":  "«Мы» va «рынком» dagi «ы» ni tilni orqaga tortib, chuqur ayting; «улице» dagi «ц» qattiq."
-                                 },
-                                 {
-                                     "id":  "pr_a1_07",
-                                     "level":  "A1",
-                                     "ru":  "Сколько стоит чёрный чай и сахар?",
-                                     "stress":  "Ско́лько сто́ит чёрный чай и са́хар?",
-                                     "uz":  "Qora choy va shakar qancha turadi?",
-                                     "focus_tip_uz":  "«Сколько» oxiridagi urg‘usiz «о» «а» ga yaqin («skol\u0027ka»); «чёрный» da «ё» doim urg‘uli."
-                                 },
-                                 {
-                                     "id":  "pr_a1_08",
-                                     "level":  "A1",
-                                     "ru":  "В пятницу я просыпаюсь в шесть часов.",
-                                     "stress":  "В пя́тницу я просыпа́юсь в шесть часо́в.",
-                                     "uz":  "Juma kuni soat oltida uyg‘onaman.",
-                                     "focus_tip_uz":  "Jarangsiz undosh oldida «в» «ф» kabi eshitiladi («f pyatnitsu», «f shest\u0027»); «шесть» dagi «ш» qattiq."
-                                 },
-                                 {
-                                     "id":  "pr_a2_01",
-                                     "level":  "A2",
-                                     "ru":  "Вчера мы долго ждали поезд на станции.",
-                                     "stress":  "Вчера́ мы до́лго жда́ли по́езд на ста́нции.",
-                                     "uz":  "Kecha biz bekatda poyezdni uzoq kutdik.",
-                                     "focus_tip_uz":  "«Поезд» da urg‘u «о» da, oxirgi «д» esa «т» ga yaqin jaranglaydi (poyezd -\u003e poyest)."
-                                 },
-                                 {
-                                     "id":  "pr_a2_02",
-                                     "level":  "A2",
-                                     "ru":  "Мне нужно отправить важное сообщение врачу.",
-                                     "stress":  "Мне ну́жно отпра́вить ва́жное сообще́ние врачу́.",
-                                     "uz":  "Shifokorga muhim xabar yuborishim kerak.",
-                                     "focus_tip_uz":  "«Сообщение» da qo‘sh «оо» ni «саабшениe» kabi ravon o‘qing."
-                                 },
-                                 {
-                                     "id":  "pr_a2_03",
-                                     "level":  "A2",
-                                     "ru":  "Можно оплатить банковской картой или наличными?",
-                                     "stress":  "Мо́жно оплати́ть ба́нковской ка́ртой и́ли нали́чными?",
-                                     "uz":  "Bank kartasi yoki naqd pul bilan to‘lasa bo‘ladimi?",
-                                     "focus_tip_uz":  "«Оплатить» so‘zida oxirgi «ть» yumshoq, «наличными» da «ы» ni aniq chiqaring."
-                                 },
-                                 {
-                                     "id":  "pr_a2_04",
-                                     "level":  "A2",
-                                     "ru":  "Около аптеки есть удобная остановка автобуса.",
-                                     "stress":  "О́коло апте́ки есть удо́бная остано́вка авто́буса.",
-                                     "uz":  "Dorixona yonida qulay avtobus bekati bor.",
-                                     "focus_tip_uz":  "«Есть» da «т» harfini yumshoq («yes\u0027t\u0027») talaffuz qiling."
-                                 },
-                                 {
-                                     "id":  "pr_a2_05",
-                                     "level":  "A2",
-                                     "ru":  "По выходным мы обычно ходим гулять в парк.",
-                                     "stress":  "По выходны́м мы обы́чно хо́дим гуля́ть в парк.",
-                                     "uz":  "Dam olish kunlari odatda bog‘da sayr qilgani boramiz.",
-                                     "focus_tip_uz":  "«Выходным» da «ы» tovushini «i» bilan aralashtirmang."
-                                 },
-                                 {
-                                     "id":  "pr_a2_06",
-                                     "level":  "A2",
-                                     "ru":  "Сегодня холоднее, чем вчера, идёт снег.",
-                                     "stress":  "Сего́дня холодне́е, чем вчера́, идёт снег.",
-                                     "uz":  "Bugun kechagidan sovuqroq, qor yog‘yapti.",
-                                     "focus_tip_uz":  "«Сегодня» dagi «г» «в» deb o‘qiladi («sevodnya»); «снег» oxiridagi «г» jarangsizlanib «к» bo‘ladi («snek»)."
-                                 },
-                                 {
-                                     "id":  "pr_a2_07",
-                                     "level":  "A2",
-                                     "ru":  "Подождите, пожалуйста, я перезвоню через минуту.",
-                                     "stress":  "Подожди́те, пожа́луйста, я перезвоню́ че́рез мину́ту.",
-                                     "uz":  "Iltimos, kuting, bir daqiqadan keyin qayta qo‘ng‘iroq qilaman.",
-                                     "focus_tip_uz":  "«Подождите» dagi «жд» ni bir-biriga ulab ayting; «пожалуйста» jonli nutqda qisqa — «pajalusta»."
-                                 },
-                                 {
-                                     "id":  "pr_a2_08",
-                                     "level":  "A2",
-                                     "ru":  "Солнце светит, но на улице холодно.",
-                                     "stress":  "Со́лнце све́тит, но на у́лице хо́лодно.",
-                                     "uz":  "Quyosh charaqlayapti, lekin tashqarida sovuq.",
-                                     "focus_tip_uz":  "«Солнце» dagi «л» o‘qilmaydi («sontse»); «холодно» da faqat birinchi «о» urg‘uli, qolganlari «а» ga yaqin («xoladna»)."
-                                 },
-                                 {
-                                     "id":  "pr_b1_01",
-                                     "level":  "B1",
-                                     "ru":  "По моему мнению, это наиболее эффективное решение.",
-                                     "stress":  "По моему́ мне́нию, э́то наибо́лее эффекти́вное реше́ние.",
-                                     "uz":  "Mening fikrimcha, bu eng samarali yechim.",
-                                     "focus_tip_uz":  "«Решение» da «ш» doim qattiq («resheniye»), «эффективное» da qo‘sh «фф» ni saqlang."
-                                 },
-                                 {
-                                     "id":  "pr_b1_02",
-                                     "level":  "B1",
-                                     "ru":  "Мы обсудили условия договора и пришли к соглашению.",
-                                     "stress":  "Мы обсуди́ли усло́вия догово́ра и пришли́ к соглаше́нию.",
-                                     "uz":  "Biz shartnoma shartlarini muhokama qildik va kelishuvga erishdik.",
-                                     "focus_tip_uz":  "«Договора» so‘zida adabiy me’yor bo‘yicha urg‘u «во́» bo‘g‘inida: догово́р."
-                                 },
-                                 {
-                                     "id":  "pr_b1_03",
-                                     "level":  "B1",
-                                     "ru":  "Несмотря на сложную задачу, команда справилась вовремя.",
-                                     "stress":  "Несмотря́ на сло́жную зада́чу, кома́нда спра́вилась во́время.",
-                                     "uz":  "Murakkab vazifaga qaramay, jamoa o‘z vaqtida uddaladi.",
-                                     "focus_tip_uz":  "«Задачу» da «ч» yumshoq, «вовремя» da urg‘u birinchi bo‘g‘inda."
-                                 },
-                                 {
-                                     "id":  "pr_b1_04",
-                                     "level":  "B1",
-                                     "ru":  "Я практикуюсь каждый день, чтобы говорить свободно.",
-                                     "stress":  "Я практику́юсь ка́ждый день, что́бы говори́ть свобо́дно.",
-                                     "uz":  "Erkin gapirish uchun har kuni mashq qilaman.",
-                                     "focus_tip_uz":  "«Чтобы» so‘zida «чт» tovush birikmasi «шт» («shtobi») deb o‘qiladi!"
-                                 },
-                                 {
-                                     "id":  "pr_b1_05",
-                                     "level":  "B1",
-                                     "ru":  "Заранее благодарю вас за быструю обратную связь.",
-                                     "stress":  "Зара́нее благодарю́ вас за бы́струю обра́тную связь.",
-                                     "uz":  "Tezkor javobingiz uchun oldindan tashakkur bildiraman.",
-                                     "focus_tip_uz":  "«Связь» da oxirgi «зь» yumshoq va jarangsiz («svyas\u0027»)."
-                                 },
-                                 {
-                                     "id":  "pr_b1_06",
-                                     "level":  "B1",
-                                     "ru":  "Если бы я знал заранее, я бы обязательно пришёл.",
-                                     "stress":  "Е́сли бы я знал зара́нее, я бы обяза́тельно пришёл.",
-                                     "uz":  "Oldindan bilganimda, albatta kelardim.",
-                                     "focus_tip_uz":  "«Бы» urg‘usiz, oldingi so‘zga qo‘shilib aytiladi («yesli bi»); «обязательно» da urg‘u «за» da, birinchi «о» «а» deb o‘qiladi («abyazatel\u0027na»)."
-                                 },
-                                 {
-                                     "id":  "pr_b1_07",
-                                     "level":  "B1",
-                                     "ru":  "Он сказал, что перезвонит через пятнадцать минут.",
-                                     "stress":  "Он сказа́л, что перезвони́т че́рез пятна́дцать мину́т.",
-                                     "uz":  "U o‘n besh daqiqadan keyin qayta qo‘ng‘iroq qilishini aytdi.",
-                                     "focus_tip_uz":  "«Что» «shto» deb o‘qiladi; «пятнадцать» dagi «д» o‘qilmaydi («pitnatsat\u0027»)."
-                                 },
-                                 {
-                                     "id":  "pr_b1_08",
-                                     "level":  "B1",
-                                     "ru":  "Здравствуйте, мне нужно оформить справку о доходах.",
-                                     "stress":  "Здра́вствуйте, мне ну́жно офо́рмить спра́вку о дохо́дах.",
-                                     "uz":  "Assalomu alaykum, daromadim haqida ma’lumotnoma olishim kerak.",
-                                     "focus_tip_uz":  "«Здравствуйте» dagi birinchi «в» o‘qilmaydi («zdrastvuyte»); «оформить» dagi birinchi «о» «а» ga yaqin («aformit\u0027»)."
-                                 },
-                                 {
-                                     "id":  "pr_b2_01",
-                                     "level":  "B2",
-                                     "ru":  "В соответствии с условиями договора мы согласуем изменения.",
-                                     "stress":  "В соотве́тствии с усло́виями догово́ра мы согласу́ем измене́ния.",
-                                     "uz":  "Shartnoma shartlariga muvofiq o‘zgarishlarni kelishib olamiz.",
-                                     "focus_tip_uz":  "«догово́ра» so‘zida urg‘u -во́- bo‘g‘inida, «согласу́ем» da -су́- da."
-                                 },
-                                 {
-                                     "id":  "pr_b2_02",
-                                     "level":  "B2",
-                                     "ru":  "Несмотря на трудности, команда нашла разумный компромисс.",
-                                     "stress":  "Несмотря́ на тру́дности, кома́нда нашла́ разу́мный компроми́сс.",
-                                     "uz":  "Qiyinchiliklarga qaramay, jamoa oqilona murosa topdi.",
-                                     "focus_tip_uz":  "«Несмотря́» birgalikda aytiladi, «компроми́сс» da oxirgi «сс» aniq."
-                                 },
-                                 {
-                                     "id":  "pr_b2_03",
-                                     "level":  "B2",
-                                     "ru":  "Подскажите, пожалуйста, предусмотрены ли побочные эффекты?",
-                                     "stress":  "Подскажи́те, пожа́луйста, предусмо́трены ли побо́чные эффе́кты?",
-                                     "uz":  "Ayting-chi, nojo‘ya ta’sirlar kuzatilishi mumkinmi?",
-                                     "focus_tip_uz":  "«предусмо́трены» urg‘usi -мо́- da, «эффе́кты» da qattiqroq ohang."
-                                 }
-                             ]
+  "placement": [
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Семья» -я bilan tugaydigan ayol jinsi (женский род), shuning uchun «моя» ishlatiladi.",
+      "id": "pl_01",
+      "level": "A1",
+      "options": [
+        "мой",
+        "моя",
+        "моё",
+        "мои"
+      ],
+      "prompt_ru": "Это ___ семья.",
+      "prompt_uz": "To‘g‘ri egalik olmoshini tanlang: «Bu mening oilam»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Я» (1-shaxs birlik) bilan «говорить» fe’li «говорю» shaklida tuslanadi.",
+      "id": "pl_02",
+      "level": "A1",
+      "options": [
+        "говоришь",
+        "говорит",
+        "говорю",
+        "говорят"
+      ],
+      "prompt_ru": "Я ___ по-русски.",
+      "prompt_uz": "Bo‘sh joyni to‘ldiring: «Men ruscha gapiraman»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "O‘rta jinsdagi «-о» qo‘shimchali otlar ko‘plikda «-а» oladi: окно -\u003e окна.",
+      "id": "pl_03",
+      "level": "A1",
+      "options": [
+        "окны",
+        "окни",
+        "окна",
+        "окну"
+      ],
+      "prompt_ru": "Одно окно — два ___",
+      "prompt_uz": "«Окно» (deraza) so‘zining ko‘plik shaklini toping:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "2, 3, 4 raqamlaridan keyin «часа» shakli ishlatiladi.",
+      "id": "pl_04",
+      "level": "A1",
+      "options": [
+        "час",
+        "часа",
+        "часов",
+        "часы"
+      ],
+      "prompt_ru": "Сейчас четыре ___.",
+      "prompt_uz": "To‘g‘ri javobni tanlang: «Hozir soat to‘rt»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "Qayerda? savoliga «в + -е» (Предложный падеж) ishlatiladi: в Ташкенте.",
+      "id": "pl_05",
+      "level": "A2",
+      "options": [
+        "Ташкент",
+        "Ташкента",
+        "Ташкенте",
+        "Ташкенту"
+      ],
+      "prompt_ru": "Я живу в ___.",
+      "prompt_uz": "O‘rin-payt kelishigini tanlang: «Men Toshkentda yashayman»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Нет» so‘zidan keyin Родительный падеж keladi; «время» so‘zining shakli — «времени».",
+      "id": "pl_06",
+      "level": "A2",
+      "options": [
+        "время",
+        "времени",
+        "временем",
+        "времена"
+      ],
+      "prompt_ru": "У меня нет свободного ___.",
+      "prompt_uz": "Qaratqich kelishigini tanlang: «Mening bo‘sh vaqtim yo‘q»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Transportda muntazam borib-kelish («каждый год») uchun «ездить» (мы ездим) ishlatiladi.",
+      "id": "pl_07",
+      "level": "A2",
+      "options": [
+        "едем",
+        "ездим",
+        "идём",
+        "ходим"
+      ],
+      "prompt_ru": "Каждый год мы ___ в Самарканд на поезде.",
+      "prompt_uz": "To‘g‘ri harakat fe’lini tanlang: «Biz har yili Samarqandga boramiz»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Нравится» kimga? savoliga Дательный падеж (-у/-ю) bilan javob beradi: брату.",
+      "id": "pl_08",
+      "level": "A2",
+      "options": [
+        "брат",
+        "брата",
+        "брату",
+        "братом"
+      ],
+      "prompt_ru": "Моему ___ нравится эта книга.",
+      "prompt_uz": "Jo‘nalish kelishigini tanlang: «Ukamga bu kitob yoqadi»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Наконец» (nihoyat) aniq tugallangan natijani bildiradi, shuning uchun СВ fe’l — «написал» kerak.",
+      "id": "pl_09",
+      "level": "B1",
+      "options": [
+        "писал",
+        "пишу",
+        "написал",
+        "буду писать"
+      ],
+      "prompt_ru": "Наконец я ___ этот сложный отчёт!",
+      "prompt_uz": "Natijani bildiruvchi tugallangan (СВ) fe’lni tanlang:"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "«Работать кем?» kasb aytishda Творительный падеж (-ом) ishlatiladi.",
+      "id": "pl_10",
+      "level": "B1",
+      "options": [
+        "программист",
+        "программиста",
+        "программисту",
+        "программистом"
+      ],
+      "prompt_ru": "Он работает ___ в крупной компании.",
+      "prompt_uz": "Cholg‘u kelishigini (Творительный) tanlang: «U dasturchi bo‘lib ishlaydi»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Istak va maqsad («...ishingni xohlayman») ergash gapida «чтобы» + o‘tgan zamon ishlatiladi.",
+      "id": "pl_11",
+      "level": "B1",
+      "options": [
+        "потому что",
+        "чтобы",
+        "поэтому",
+        "хотя"
+      ],
+      "prompt_ru": "Я хочу, ___ ты всё правильно понял.",
+      "prompt_uz": "To‘g‘ri bog‘lovchini tanlang: «Sening tushunishingni xohlayman»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Над чем?» — Творительный падеж talab qiladi: над которым.",
+      "id": "pl_12",
+      "level": "B1",
+      "options": [
+        "который",
+        "которого",
+        "которым",
+        "которому"
+      ],
+      "prompt_ru": "Проект, над ___ мы работали, уже запущен.",
+      "prompt_uz": "Nisbiy olmoshni moslang: «Biz ko‘rgan loyiha...»"
+    }
+  ],
+  "pronunciation_drills": [
+    {
+      "focus_tip_uz": "«Здра́вствуйте» da birinchi «в» talaffuz qilinmaydi («zdrastvuyte»), «очень» da «о» cho‘ziq.",
+      "id": "pr_a1_01",
+      "level": "A1",
+      "ru": "Здравствуйте, очень приятно познакомиться!",
+      "stress": "Здра́вствуйте, о́чень прия́тно познако́миться!",
+      "uz": "Assalomu alaykum, tanishganimdan juda xursandman!"
+    },
+    {
+      "focus_tip_uz": "Urg‘usiz «о» larni «а» ga yaqin (малако́, вада́), «сыр» da «ы» ni chuqur talaffuz qiling.",
+      "id": "pr_a1_02",
+      "level": "A1",
+      "ru": "Молоко, вода и свежий сыр на столе.",
+      "stress": "Молоко́, вода́ и све́жий сыр на столе́.",
+      "uz": "Stolda sut, suv va yangi pishloq bor."
+    },
+    {
+      "focus_tip_uz": "«Сколько» da oxirgi «о» yengil «а» ga o‘tadi, «сейчас» — «seychas».",
+      "id": "pr_a1_03",
+      "level": "A1",
+      "ru": "Сколько сейчас времени? Сейчас три часа.",
+      "stress": "Ско́лько сейча́с вре́мени? Сейча́с три часа́.",
+      "uz": "Hozir soat necha? Hozir soat uch."
+    },
+    {
+      "focus_tip_uz": "«Пожалуйста» («pajalusta») va «язык» da urg‘uni oxirgi bo‘g‘inga bering.",
+      "id": "pr_a1_04",
+      "level": "A1",
+      "ru": "Извините, пожалуйста, я ещё учу русский язык.",
+      "stress": "Извини́те, пожа́луйста, я ещё учу́ ру́сский язы́к.",
+      "uz": "Kechirasiz, iltimos, men hali rus tilini o‘rganyapman."
+    },
+    {
+      "focus_tip_uz": "«Щ» tovushini qattiq «shch» emas, uzun va yumshoq «sh'» deb ayting.",
+      "id": "pr_a1_05",
+      "level": "A1",
+      "ru": "Борщ и зелёный чай — отличный обед!",
+      "stress": "Борщ и зелёный чай — отли́чный обе́д!",
+      "uz": "Borsh va ko‘k choy — ajoyib tushlik!"
+    },
+    {
+      "focus_tip_uz": "«Мы» va «рынком» dagi «ы» ni tilni orqaga tortib, chuqur ayting; «улице» dagi «ц» qattiq.",
+      "id": "pr_a1_06",
+      "level": "A1",
+      "ru": "Мы живём на тихой улице рядом с рынком.",
+      "stress": "Мы живём на ти́хой у́лице ря́дом с ры́нком.",
+      "uz": "Biz bozor yonidagi tinch ko‘chada yashaymiz."
+    },
+    {
+      "focus_tip_uz": "«Сколько» oxiridagi urg‘usiz «о» «а» ga yaqin («skol'ka»); «чёрный» da «ё» doim urg‘uli.",
+      "id": "pr_a1_07",
+      "level": "A1",
+      "ru": "Сколько стоит чёрный чай и сахар?",
+      "stress": "Ско́лько сто́ит чёрный чай и са́хар?",
+      "uz": "Qora choy va shakar qancha turadi?"
+    },
+    {
+      "focus_tip_uz": "Jarangsiz undosh oldida «в» «ф» kabi eshitiladi («f pyatnitsu», «f shest'»); «шесть» dagi «ш» qattiq.",
+      "id": "pr_a1_08",
+      "level": "A1",
+      "ru": "В пятницу я просыпаюсь в шесть часов.",
+      "stress": "В пя́тницу я просыпа́юсь в шесть часо́в.",
+      "uz": "Juma kuni soat oltida uyg‘onaman."
+    },
+    {
+      "focus_tip_uz": "«Поезд» da urg‘u «о» da, oxirgi «д» esa «т» ga yaqin jaranglaydi (poyezd -\u003e poyest).",
+      "id": "pr_a2_01",
+      "level": "A2",
+      "ru": "Вчера мы долго ждали поезд на станции.",
+      "stress": "Вчера́ мы до́лго жда́ли по́езд на ста́нции.",
+      "uz": "Kecha biz bekatda poyezdni uzoq kutdik."
+    },
+    {
+      "focus_tip_uz": "«Сообщение» da qo‘sh «оо» ni «саабшениe» kabi ravon o‘qing.",
+      "id": "pr_a2_02",
+      "level": "A2",
+      "ru": "Мне нужно отправить важное сообщение врачу.",
+      "stress": "Мне ну́жно отпра́вить ва́жное сообще́ние врачу́.",
+      "uz": "Shifokorga muhim xabar yuborishim kerak."
+    },
+    {
+      "focus_tip_uz": "«Оплатить» so‘zida oxirgi «ть» yumshoq, «наличными» da «ы» ni aniq chiqaring.",
+      "id": "pr_a2_03",
+      "level": "A2",
+      "ru": "Можно оплатить банковской картой или наличными?",
+      "stress": "Мо́жно оплати́ть ба́нковской ка́ртой и́ли нали́чными?",
+      "uz": "Bank kartasi yoki naqd pul bilan to‘lasa bo‘ladimi?"
+    },
+    {
+      "focus_tip_uz": "«Есть» da «т» harfini yumshoq («yes't'») talaffuz qiling.",
+      "id": "pr_a2_04",
+      "level": "A2",
+      "ru": "Около аптеки есть удобная остановка автобуса.",
+      "stress": "О́коло апте́ки есть удо́бная остано́вка авто́буса.",
+      "uz": "Dorixona yonida qulay avtobus bekati bor."
+    },
+    {
+      "focus_tip_uz": "«Выходным» da «ы» tovushini «i» bilan aralashtirmang.",
+      "id": "pr_a2_05",
+      "level": "A2",
+      "ru": "По выходным мы обычно ходим гулять в парк.",
+      "stress": "По выходны́м мы обы́чно хо́дим гуля́ть в парк.",
+      "uz": "Dam olish kunlari odatda bog‘da sayr qilgani boramiz."
+    },
+    {
+      "focus_tip_uz": "«Сегодня» dagi «г» «в» deb o‘qiladi («sevodnya»); «снег» oxiridagi «г» jarangsizlanib «к» bo‘ladi («snek»).",
+      "id": "pr_a2_06",
+      "level": "A2",
+      "ru": "Сегодня холоднее, чем вчера, идёт снег.",
+      "stress": "Сего́дня холодне́е, чем вчера́, идёт снег.",
+      "uz": "Bugun kechagidan sovuqroq, qor yog‘yapti."
+    },
+    {
+      "focus_tip_uz": "«Подождите» dagi «жд» ni bir-biriga ulab ayting; «пожалуйста» jonli nutqda qisqa — «pajalusta».",
+      "id": "pr_a2_07",
+      "level": "A2",
+      "ru": "Подождите, пожалуйста, я перезвоню через минуту.",
+      "stress": "Подожди́те, пожа́луйста, я перезвоню́ че́рез мину́ту.",
+      "uz": "Iltimos, kuting, bir daqiqadan keyin qayta qo‘ng‘iroq qilaman."
+    },
+    {
+      "focus_tip_uz": "«Солнце» dagi «л» o‘qilmaydi («sontse»); «холодно» da faqat birinchi «о» urg‘uli, qolganlari «а» ga yaqin («xoladna»).",
+      "id": "pr_a2_08",
+      "level": "A2",
+      "ru": "Солнце светит, но на улице холодно.",
+      "stress": "Со́лнце све́тит, но на у́лице хо́лодно.",
+      "uz": "Quyosh charaqlayapti, lekin tashqarida sovuq."
+    },
+    {
+      "focus_tip_uz": "«Решение» da «ш» doim qattiq («resheniye»), «эффективное» da qo‘sh «фф» ni saqlang.",
+      "id": "pr_b1_01",
+      "level": "B1",
+      "ru": "По моему мнению, это наиболее эффективное решение.",
+      "stress": "По моему́ мне́нию, э́то наибо́лее эффекти́вное реше́ние.",
+      "uz": "Mening fikrimcha, bu eng samarali yechim."
+    },
+    {
+      "focus_tip_uz": "«Договора» so‘zida adabiy me’yor bo‘yicha urg‘u «во́» bo‘g‘inida: догово́р.",
+      "id": "pr_b1_02",
+      "level": "B1",
+      "ru": "Мы обсудили условия договора и пришли к соглашению.",
+      "stress": "Мы обсуди́ли усло́вия догово́ра и пришли́ к соглаше́нию.",
+      "uz": "Biz shartnoma shartlarini muhokama qildik va kelishuvga erishdik."
+    },
+    {
+      "focus_tip_uz": "«Задачу» da «ч» yumshoq, «вовремя» da urg‘u birinchi bo‘g‘inda.",
+      "id": "pr_b1_03",
+      "level": "B1",
+      "ru": "Несмотря на сложную задачу, команда справилась вовремя.",
+      "stress": "Несмотря́ на сло́жную зада́чу, кома́нда спра́вилась во́время.",
+      "uz": "Murakkab vazifaga qaramay, jamoa o‘z vaqtida uddaladi."
+    },
+    {
+      "focus_tip_uz": "«Чтобы» so‘zida «чт» tovush birikmasi «шт» («shtobi») deb o‘qiladi!",
+      "id": "pr_b1_04",
+      "level": "B1",
+      "ru": "Я практикуюсь каждый день, чтобы говорить свободно.",
+      "stress": "Я практику́юсь ка́ждый день, что́бы говори́ть свобо́дно.",
+      "uz": "Erkin gapirish uchun har kuni mashq qilaman."
+    },
+    {
+      "focus_tip_uz": "«Связь» da oxirgi «зь» yumshoq va jarangsiz («svyas'»).",
+      "id": "pr_b1_05",
+      "level": "B1",
+      "ru": "Заранее благодарю вас за быструю обратную связь.",
+      "stress": "Зара́нее благодарю́ вас за бы́струю обра́тную связь.",
+      "uz": "Tezkor javobingiz uchun oldindan tashakkur bildiraman."
+    },
+    {
+      "focus_tip_uz": "«Бы» urg‘usiz, oldingi so‘zga qo‘shilib aytiladi («yesli bi»); «обязательно» da urg‘u «за» da, birinchi «о» «а» deb o‘qiladi («abyazatel'na»).",
+      "id": "pr_b1_06",
+      "level": "B1",
+      "ru": "Если бы я знал заранее, я бы обязательно пришёл.",
+      "stress": "Е́сли бы я знал зара́нее, я бы обяза́тельно пришёл.",
+      "uz": "Oldindan bilganimda, albatta kelardim."
+    },
+    {
+      "focus_tip_uz": "«Что» «shto» deb o‘qiladi; «пятнадцать» dagi «д» o‘qilmaydi («pitnatsat'»).",
+      "id": "pr_b1_07",
+      "level": "B1",
+      "ru": "Он сказал, что перезвонит через пятнадцать минут.",
+      "stress": "Он сказа́л, что перезвони́т че́рез пятна́дцать мину́т.",
+      "uz": "U o‘n besh daqiqadan keyin qayta qo‘ng‘iroq qilishini aytdi."
+    },
+    {
+      "focus_tip_uz": "«Здравствуйте» dagi birinchi «в» o‘qilmaydi («zdrastvuyte»); «оформить» dagi birinchi «о» «а» ga yaqin («aformit'»).",
+      "id": "pr_b1_08",
+      "level": "B1",
+      "ru": "Здравствуйте, мне нужно оформить справку о доходах.",
+      "stress": "Здра́вствуйте, мне ну́жно офо́рмить спра́вку о дохо́дах.",
+      "uz": "Assalomu alaykum, daromadim haqida ma’lumotnoma olishim kerak."
+    },
+    {
+      "focus_tip_uz": "«догово́ра» so‘zida urg‘u -во́- bo‘g‘inida, «согласу́ем» da -су́- da.",
+      "id": "pr_b2_01",
+      "level": "B2",
+      "ru": "В соответствии с условиями договора мы согласуем изменения.",
+      "stress": "В соотве́тствии с усло́виями догово́ра мы согласу́ем измене́ния.",
+      "uz": "Shartnoma shartlariga muvofiq o‘zgarishlarni kelishib olamiz."
+    },
+    {
+      "focus_tip_uz": "«Несмотря́» birgalikda aytiladi, «компроми́сс» da oxirgi «сс» aniq.",
+      "id": "pr_b2_02",
+      "level": "B2",
+      "ru": "Несмотря на трудности, команда нашла разумный компромисс.",
+      "stress": "Несмотря́ на тру́дности, кома́нда нашла́ разу́мный компроми́сс.",
+      "uz": "Qiyinchiliklarga qaramay, jamoa oqilona murosa topdi."
+    },
+    {
+      "focus_tip_uz": "«предусмо́трены» urg‘usi -мо́- da, «эффе́кты» da qattiqroq ohang.",
+      "id": "pr_b2_03",
+      "level": "B2",
+      "ru": "Подскажите, пожалуйста, предусмотрены ли побочные эффекты?",
+      "stress": "Подскажи́те, пожа́луйста, предусмо́трены ли побо́чные эффе́кты?",
+      "uz": "Ayting-chi, nojo‘ya ta’sirlar kuzatilishi mumkinmi?"
+    }
+  ],
+  "questions": [
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Здравствуйте» — hurmatli va rasmiy salomlashish shakli.",
+      "id": "q_a1_01",
+      "level": "A1",
+      "options": [
+        "Faqat yaqin do‘stlarga",
+        "Kattalar va rasmiy vaziyatlarda",
+        "Faqat xayrlashganda",
+        "Faqat kechqurun"
+      ],
+      "prompt_ru": "Выберите верный вариант:",
+      "prompt_uz": "«Здравствуйте» so‘zi qachon ishlatiladi?"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Книга» «-а» bilan tugaydi va ayol jinsiga kiradi.",
+      "id": "q_a1_02",
+      "level": "A1",
+      "options": [
+        "стол",
+        "окно",
+        "книга",
+        "чай"
+      ],
+      "prompt_ru": "Найдите слово женского рода:",
+      "prompt_uz": "Qaysi so‘z ayol jinsida (женский род)?"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Паспорт» undosh bilan tugagan erkak jinsi oti, shuning uchun «мой».",
+      "id": "q_a1_03",
+      "level": "A1",
+      "options": [
+        "машина",
+        "молоко",
+        "паспорт",
+        "друзья"
+      ],
+      "prompt_ru": "Мой ___",
+      "prompt_uz": "«Мой» olmoshi qaysi so‘z bilan mos keladi?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Ism aytishda doim «Меня зовут ...» ishlatiladi.",
+      "id": "q_a1_04",
+      "level": "A1",
+      "options": [
+        "Я зовут Тимур",
+        "Меня зовут Тимур",
+        "Мне зовут Тимур",
+        "Мой зовут Тимур"
+      ],
+      "prompt_ru": "Выберите точный перевод:",
+      "prompt_uz": "To‘g‘ri tarjimani toping: «Mening ismim Timur»"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "«Они» uchun I tuslanishda «-ют» qo‘shimchasi qo‘shiladi: работают.",
+      "id": "q_a1_05",
+      "level": "A1",
+      "options": [
+        "работаю",
+        "работает",
+        "работаем",
+        "работают"
+      ],
+      "prompt_ru": "Они ___ в офисе.",
+      "prompt_uz": "Fe’lni to‘g‘ri tuslang: «Ular ofisda ishlashadi»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "Urg‘u oxirgi «о» ga tushadi: молоко́ (malako).",
+      "id": "q_a1_06",
+      "level": "A1",
+      "options": [
+        "мо́локо",
+        "моло́ко",
+        "молоко́",
+        "urg‘usiz"
+      ],
+      "prompt_ru": "Где ударение в слове «молоко»?",
+      "prompt_uz": "«Молоко» so‘zida urg‘u qaysi bo‘g‘inga tushadi?"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Ko‘plik (множественное число) — столы.",
+      "id": "q_a1_07",
+      "level": "A1",
+      "options": [
+        "столы",
+        "столи",
+        "стола (ko‘plik)",
+        "столыи"
+      ],
+      "prompt_ru": "Один стол — три ___",
+      "prompt_uz": "«Стол» so‘zining ko‘plik shaklini tanlang:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«-е» va «-о» bilan tugaydigan otlar o‘rta jinsda bo‘ladi: море.",
+      "id": "q_a1_08",
+      "level": "A1",
+      "options": [
+        "комната",
+        "город",
+        "море",
+        "брат"
+      ],
+      "prompt_ru": "Найдите слово среднего рода:",
+      "prompt_uz": "O‘rta jins (средний род) so‘zini toping:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Вы» uchun fe’l oxiri «-ете» bo‘ladi: понимаете.",
+      "id": "q_a1_09",
+      "level": "A1",
+      "options": [
+        "Вы понимаешь?",
+        "Вы понимаете?",
+        "Вы понимаю?",
+        "Вы понимаем?"
+      ],
+      "prompt_ru": "Выберите правильную форму глагола:",
+      "prompt_uz": "«Siz tushunyapsizmi?» qanday aytiladi?"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Утро» o‘rta jins, shuning uchun sifat «Доброе» bo‘ladi.",
+      "id": "q_a1_10",
+      "level": "A1",
+      "options": [
+        "Добрый утро",
+        "Добрая утро",
+        "Доброе утро",
+        "Добрые утро"
+      ],
+      "prompt_ru": "Как сказать по-русски «Xayrli tong»?",
+      "prompt_uz": "«Xayrli tong» ruscha qanday bo‘ladi?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Из + mamlakat» qayerdan kelganligini bildiradi.",
+      "id": "q_a1_11",
+      "level": "A1",
+      "options": [
+        "Men O‘zbekistonga ketyapman",
+        "Men O‘zbekistondanman",
+        "Men O‘zbekistonni yaxshi ko‘raman",
+        "Men O‘zbekistonda ishlayman"
+      ],
+      "prompt_ru": "Переведите фразу:",
+      "prompt_uz": "«Я из Узбекистана» nimani bildiradi?"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Имя» (-мя bilan tugaydigan 10 ta o‘rta jins otidan biri) uchun «моё».",
+      "id": "q_a1_12",
+      "level": "A1",
+      "options": [
+        "имя",
+        "сестра",
+        "дом",
+        "книги"
+      ],
+      "prompt_ru": "Моё ___",
+      "prompt_uz": "«Моё» qaysi so‘zga mos keladi?"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "5 dan 20 gacha raqamlar bilan «часов» ishlatiladi.",
+      "id": "q_a1_13",
+      "level": "A1",
+      "options": [
+        "час",
+        "часа",
+        "часов",
+        "времени"
+      ],
+      "prompt_ru": "Сейчас пять ___.",
+      "prompt_uz": "«Soat besh» ruscha qanday aytiladi?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Папа, дядя, дедушка» -а bilan tugasa ham ma’nosiga ko‘ra erkak jinsidir.",
+      "id": "q_a1_14",
+      "level": "A1",
+      "options": [
+        "Ayol jinsi",
+        "Erkak jinsi",
+        "O‘rta jins",
+        "Ko‘plik"
+      ],
+      "prompt_ru": "Какого рода слово «папа»?",
+      "prompt_uz": "«Папа» so‘zi qaysi jinsga kiradi?"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Город» erkak jinsi, shuning uchun «наш город».",
+      "id": "q_a1_15",
+      "level": "A1",
+      "options": [
+        "наш",
+        "наша",
+        "наше",
+        "наши"
+      ],
+      "prompt_ru": "___ город очень красивый.",
+      "prompt_uz": "«Нам» yoki «Наш» — qaysi biri «bizning shahar»?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Egalik «у + меня + есть» bilan aytiladi: «У меня есть брат».",
+      "id": "q_a1_16",
+      "level": "A1",
+      "options": [
+        "Я",
+        "У меня",
+        "Мне",
+        "Меня"
+      ],
+      "prompt_ru": "___ есть брат.",
+      "prompt_uz": "«Mening akam bor» jumlasini to‘g‘ri to‘ldiring:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Нет» dan keyin ot Qaratqich kelishigida keladi: время → времени.",
+      "id": "q_a1_17",
+      "level": "A1",
+      "options": [
+        "времени",
+        "время",
+        "временем",
+        "времена"
+      ],
+      "prompt_ru": "У меня нет ___.",
+      "prompt_uz": "«Vaqtim yo‘q» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "1 — рубль, 2–4 — рубля, 5 va undan ko‘p — рублей.",
+      "id": "q_a1_18",
+      "level": "A1",
+      "options": [
+        "рубль",
+        "рубля",
+        "рублей",
+        "рублём"
+      ],
+      "prompt_ru": "Это стоит пять ___.",
+      "prompt_uz": "«Bu besh rubl turadi» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Машина» ayol jinsida, shuning uchun sifat «-ая» oladi: новая.",
+      "id": "q_a1_19",
+      "level": "A1",
+      "options": [
+        "новая",
+        "новый",
+        "новое",
+        "новые"
+      ],
+      "prompt_ru": "Это ___ машина.",
+      "prompt_uz": "Sifatni otga moslang:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "O‘rta jinsdagi otlar bilan sifat «-ое / -ее» oladi: большое окно.",
+      "id": "q_a1_20",
+      "level": "A1",
+      "options": [
+        "большой",
+        "большая",
+        "большое",
+        "большие"
+      ],
+      "prompt_ru": "___ окно",
+      "prompt_uz": "«Окно» (o‘rta jins) bilan qaysi sifat mos keladi?"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "красный — qizil, белый — oq, жёлтый — sariq, синий — ko‘k.",
+      "id": "q_a1_21",
+      "level": "A1",
+      "options": [
+        "белый",
+        "жёлтый",
+        "синий",
+        "красный"
+      ],
+      "prompt_ru": "Выберите перевод:",
+      "prompt_uz": "«Qizil» so‘zining ruschasini toping:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Joyni so‘rash uchun «где?» (qayerda?) ishlatiladi, «куда?» esa yo‘nalishni so‘raydi (qayerga?).",
+      "id": "q_a1_22",
+      "level": "A1",
+      "options": [
+        "Где",
+        "Куда",
+        "Когда",
+        "Кто"
+      ],
+      "prompt_ru": "___ ты живёшь?",
+      "prompt_uz": "«Qayerda yashaysan?» — savol so‘zini tanlang:"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "Harakat yo‘nalishini so‘rashda «куда?» (qayerga?) ishlatiladi.",
+      "id": "q_a1_23",
+      "level": "A1",
+      "options": [
+        "Где",
+        "Почему",
+        "Сколько",
+        "Куда"
+      ],
+      "prompt_ru": "___ ты идёшь?",
+      "prompt_uz": "«Qayerga borasan?» — savol so‘zini tanlang:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "почему — nega, как — qanday, когда — qachon, что — nima.",
+      "id": "q_a1_24",
+      "level": "A1",
+      "options": [
+        "Как",
+        "Когда",
+        "Почему",
+        "Что"
+      ],
+      "prompt_ru": "Выберите перевод:",
+      "prompt_uz": "«Nega?» so‘zining ruschasini toping:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "хотеть: я хочу, он хочет, мы хотим, они хотят.",
+      "id": "q_a1_25",
+      "level": "A1",
+      "options": [
+        "хочу",
+        "хочет",
+        "хотим",
+        "хотят"
+      ],
+      "prompt_ru": "Мы ___ пойти в кино.",
+      "prompt_uz": "«Хотеть» fe’lini «мы» bilan tuslang:"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "«Вы» bilan «мочь» fe’li «можете» bo‘ladi.",
+      "id": "q_a1_26",
+      "level": "A1",
+      "options": [
+        "можешь",
+        "могу",
+        "может",
+        "можете"
+      ],
+      "prompt_ru": "Вы ___ мне помочь?",
+      "prompt_uz": "«Menga yordam bera olasizmi?» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Нельзя» — mumkin emas (taqiq), «можно» — mumkin, «нужно» — kerak.",
+      "id": "q_a1_27",
+      "level": "A1",
+      "options": [
+        "нельзя",
+        "нужно",
+        "можно",
+        "хочу"
+      ],
+      "prompt_ru": "Здесь ___ курить.",
+      "prompt_uz": "«Bu yerda chekish mumkin emas» — bo‘sh joyni to‘ldiring:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Нужно» bilan kim uchunligi Jo‘nalish kelishigida aytiladi: мне нужно.",
+      "id": "q_a1_28",
+      "level": "A1",
+      "options": [
+        "Я",
+        "Меня",
+        "Мне",
+        "Мой"
+      ],
+      "prompt_ru": "___ нужно купить хлеб.",
+      "prompt_uz": "«Men non sotib olishim kerak» — olmoshni tanlang:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Вторник» «вт» bilan boshlangani uchun «в» o‘rniga «во» aytiladi: во вторник.",
+      "id": "q_a1_29",
+      "level": "A1",
+      "options": [
+        "В вторник",
+        "Во вторник",
+        "На вторник",
+        "Вторником"
+      ],
+      "prompt_ru": "___ у нас урок.",
+      "prompt_uz": "«Seshanba kuni» qanday aytiladi?"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Я» bilan -ся fe’li unlidan keyin «-сь» oladi: я просыпаюсь.",
+      "id": "q_a1_30",
+      "level": "A1",
+      "options": [
+        "просыпаюсь",
+        "просыпается",
+        "просыпаемся",
+        "просыпаешься"
+      ],
+      "prompt_ru": "Я ___ в семь часов.",
+      "prompt_uz": "«Men soat yettida uyg‘onaman» — fe’lni tanlang:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Ayol jinsi uchun o‘tgan zamonda «-ла» qo‘shiladi: была.",
+      "id": "q_a2_01",
+      "level": "A2",
+      "options": [
+        "был",
+        "была",
+        "было",
+        "были"
+      ],
+      "prompt_ru": "Вчера я ___ дома. (женщина)",
+      "prompt_uz": "O‘tgan zamonni ayol kishi nomidan tanlang: «Men kecha uyda edim»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Мы» bilan «быть» fe’li «будем» bo‘ladi.",
+      "id": "q_a2_02",
+      "level": "A2",
+      "options": [
+        "буду",
+        "будешь",
+        "будем",
+        "будут"
+      ],
+      "prompt_ru": "Завтра мы ___ отдыхать.",
+      "prompt_uz": "Kelasi zamonni to‘g‘ri tuzing: «Ertaga biz dam olamiz»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Читать что?» (Винительный падеж): книга -\u003e книгу.",
+      "id": "q_a2_03",
+      "level": "A2",
+      "options": [
+        "книга",
+        "книгу",
+        "книге",
+        "книги"
+      ],
+      "prompt_ru": "Я читаю новую ___.",
+      "prompt_uz": "Tushum kelishigini tanlang: «Men yangi kitob o‘qiyapman»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Без» predlogi doim Родительный падеж (-а/-я) talab qiladi.",
+      "id": "q_a2_04",
+      "level": "A2",
+      "options": [
+        "сахар",
+        "сахара",
+        "сахару",
+        "сахаром"
+      ],
+      "prompt_ru": "Чай без ___.",
+      "prompt_uz": "Qaratqich kelishigini tanlang: «Shakarsiz choy»"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "«На чём? / Где?» savoliga Предложный падеж: на столе.",
+      "id": "q_a2_05",
+      "level": "A2",
+      "options": [
+        "стол",
+        "стола",
+        "столу",
+        "столе"
+      ],
+      "prompt_ru": "Документы лежат на ___.",
+      "prompt_uz": "O‘rin-payt kelishigi: «Hujjatlar stol ustida»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Позвонить кому?» (Дательный падеж): врач -\u003e врачу.",
+      "id": "q_a2_06",
+      "level": "A2",
+      "options": [
+        "врач",
+        "врача",
+        "врачу",
+        "врачом"
+      ],
+      "prompt_ru": "Позвонить ___.",
+      "prompt_uz": "Jo‘nalish kelishigi: «Shifokorga qo‘ng‘iroq qilish»"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Ayni damda bir tomonga piyoda ketish uchun «идти» (идёшь) ishlatiladi.",
+      "id": "q_a2_07",
+      "level": "A2",
+      "options": [
+        "идёшь",
+        "ходишь",
+        "едешь",
+        "ездишь"
+      ],
+      "prompt_ru": "Куда ты сейчас ___?",
+      "prompt_uz": "Hozirgi yo‘nalishni tanlang: «Qayerga ketyapsan (piyoda, hozir)?»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Нравиться» kimga? — «Мне нравится».",
+      "id": "q_a2_08",
+      "level": "A2",
+      "options": [
+        "Я",
+        "Меня",
+        "Мне",
+        "Мной"
+      ],
+      "prompt_ru": "___ нравится этот город.",
+      "prompt_uz": "«Menga bu shahar yoqadi» qanday tarjima qilinadi?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Jonli erkak jinsi otlari Винительный падежда «-а/-я» oladi: ждём друга.",
+      "id": "q_a2_09",
+      "level": "A2",
+      "options": [
+        "друг",
+        "друга",
+        "другу",
+        "другом"
+      ],
+      "prompt_ru": "Мы ждём нашего ___.",
+      "prompt_uz": "Jonli erkak jinsi Tushum kelishigida: «Biz do‘stimizni kutyapmiz»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«О ком? О чём?» — Предложный падеж: о проекте.",
+      "id": "q_a2_10",
+      "level": "A2",
+      "options": [
+        "проект",
+        "проекта",
+        "проекте",
+        "проекту"
+      ],
+      "prompt_ru": "Мы говорим о новом ___.",
+      "prompt_uz": "«Yangi loyiha haqida» to‘g‘ri shaklini toping:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "To‘lov vositasi Творительный падежда: оплатить картой.",
+      "id": "q_a2_11",
+      "level": "A2",
+      "options": [
+        "карта",
+        "карту",
+        "картой",
+        "карте"
+      ],
+      "prompt_ru": "Можно оплатить ___?",
+      "prompt_uz": "«Karta bilan to‘lash» qanday aytiladi?"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Голова» birlikda bo‘lgani uchun fe’l «болит» bo‘ladi.",
+      "id": "q_a2_12",
+      "level": "A2",
+      "options": [
+        "болит",
+        "болят",
+        "болеть",
+        "болел"
+      ],
+      "prompt_ru": "У меня ___ голова.",
+      "prompt_uz": "«Boshim og‘riyapti» iborasini to‘ldiring:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Около» predlogi Родительный падеж (-ы/-и) talab qiladi: около школы.",
+      "id": "q_a2_13",
+      "level": "A2",
+      "options": [
+        "школа",
+        "школы",
+        "школе",
+        "школу"
+      ],
+      "prompt_ru": "Около ___ есть остановка.",
+      "prompt_uz": "«Maktab yonida» predlogini moslang:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Мне нужна помощь» — Datelnyy padej bilan.",
+      "id": "q_a2_14",
+      "level": "A2",
+      "options": [
+        "Я",
+        "Меня",
+        "Мне",
+        "У меня"
+      ],
+      "prompt_ru": "___ нужна помощь.",
+      "prompt_uz": "«Menga yordam kerak» qanday yoziladi?"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«На какой остановке» — Предложный падеж.",
+      "id": "q_a2_15",
+      "level": "A2",
+      "options": [
+        "остановка",
+        "остановку",
+        "остановке",
+        "остановки"
+      ],
+      "prompt_ru": "На какой ___ мне выходить?",
+      "prompt_uz": "«Qaysi bekatda tushishim kerak?»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Taqqoslashda qiyosiy daraja (-ее) va «чем» ishlatiladi: быстрее, чем.",
+      "id": "q_a2_16",
+      "level": "A2",
+      "options": [
+        "быстрый",
+        "быстрее",
+        "самый быстрый",
+        "быстро"
+      ],
+      "prompt_ru": "Поезд ___, чем автобус.",
+      "prompt_uz": "«Poyezd avtobusdan tezroq» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "хороший → лучше (yaxshiroq), плохой → хуже, большой → больше.",
+      "id": "q_a2_17",
+      "level": "A2",
+      "options": [
+        "хуже",
+        "больше",
+        "хорошее",
+        "лучше"
+      ],
+      "prompt_ru": "Этот вариант ___.",
+      "prompt_uz": "«Хороший» so‘zining qiyosiy darajasini toping:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Самый» ham otga moslashadi: улица (ж) → самая.",
+      "id": "q_a2_18",
+      "level": "A2",
+      "options": [
+        "самый",
+        "самая",
+        "самое",
+        "самые"
+      ],
+      "prompt_ru": "Это ___ красивая улица.",
+      "prompt_uz": "«Bu eng chiroyli ko‘cha» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Hurmat bilan murojaatda buyruq «-те» bilan tugaydi: скажите.",
+      "id": "q_a2_19",
+      "level": "A2",
+      "options": [
+        "Скажите",
+        "Сказать",
+        "Скажу",
+        "Сказал"
+      ],
+      "prompt_ru": "___, пожалуйста, где вокзал?",
+      "prompt_uz": "«Ayting-chi, iltimos» — hurmatli buyruq shaklini tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Inkor buyruq: «не» + buyruq shakli: не опаздывай.",
+      "id": "q_a2_20",
+      "level": "A2",
+      "options": [
+        "Не опаздывай!",
+        "Не опаздываю!",
+        "Не опаздывать!",
+        "Не опоздал!"
+      ],
+      "prompt_ru": "Выберите вариант:",
+      "prompt_uz": "«Kechikma!» qanday aytiladi?"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Birgalikda qilishni taklif «давай / давайте» bilan aytiladi: Давайте начнём.",
+      "id": "q_a2_21",
+      "level": "A2",
+      "options": [
+        "Давайте",
+        "Дайте",
+        "Дать",
+        "Даёте"
+      ],
+      "prompt_ru": "___ начнём урок.",
+      "prompt_uz": "«Keling, darsni boshlaymiz» — bo‘sh joyni to‘ldiring:"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "«Qaysi oyda?» savoliga «в» + O‘rin-payt kelishigi: в мае, в январе.",
+      "id": "q_a2_22",
+      "level": "A2",
+      "options": [
+        "в май",
+        "на мае",
+        "май",
+        "в мае"
+      ],
+      "prompt_ru": "Мой отпуск ___.",
+      "prompt_uz": "«Mayda» qanday aytiladi?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Через» + vaqt kelajakni bildiradi: через час — bir soatdan keyin.",
+      "id": "q_a2_23",
+      "level": "A2",
+      "options": [
+        "час назад",
+        "через час",
+        "до часа",
+        "после час"
+      ],
+      "prompt_ru": "Я позвоню ___.",
+      "prompt_uz": "«Bir soatdan keyin» — to‘g‘ri variantni tanlang:"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "Vaqt + «назад» o‘tmishni bildiradi: два года назад — ikki yil oldin.",
+      "id": "q_a2_24",
+      "level": "A2",
+      "options": [
+        "через два года",
+        "на два года",
+        "два года после",
+        "два года назад"
+      ],
+      "prompt_ru": "Я приехал сюда ___.",
+      "prompt_uz": "«Ikki yil oldin» — to‘g‘ri variantni tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«С» va «до» dan keyin son Qaratqich kelishigida keladi: с девяти до шести.",
+      "id": "q_a2_25",
+      "level": "A2",
+      "options": [
+        "с девяти до шести",
+        "от девять до шесть",
+        "в девять до шесть",
+        "с девять до шести"
+      ],
+      "prompt_ru": "Офис работает ___.",
+      "prompt_uz": "«To‘qqizdan oltigacha» — to‘g‘ri variantni tanlang:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "5 va undan katta sondan keyin ko‘plikdagi Qaratqich keladi: пять столов.",
+      "id": "q_a2_26",
+      "level": "A2",
+      "options": [
+        "стол",
+        "стола",
+        "столов",
+        "столы"
+      ],
+      "prompt_ru": "В комнате пять ___.",
+      "prompt_uz": "«Beshta stol» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Много» dan keyin ko‘plikdagi Qaratqich keladi: люди → людей.",
+      "id": "q_a2_27",
+      "level": "A2",
+      "options": [
+        "человек",
+        "люди",
+        "людей",
+        "человека"
+      ],
+      "prompt_ru": "На рынке много ___.",
+      "prompt_uz": "«Bozorda odam ko‘p» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Вас плохо слышно» aloqa yomon bo‘lganda aytiladi.",
+      "id": "q_a2_28",
+      "level": "A2",
+      "options": [
+        "Вас плохо слышно",
+        "Вы плохо говорите",
+        "Я вас не вижу",
+        "Вам плохо"
+      ],
+      "prompt_ru": "Выберите фразу:",
+      "prompt_uz": "Telefonda «Sizni yaxshi eshitmayapman» qanday aytiladi?"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Договорились!» kelishuvga erishilganda aytiladi.",
+      "id": "q_a2_29",
+      "level": "A2",
+      "options": [
+        "Поговорили!",
+        "Заговорили!",
+        "Договорились!",
+        "Разговор!"
+      ],
+      "prompt_ru": "Выберите перевод:",
+      "prompt_uz": "«Kelishdik!» ruschada qanday bo‘ladi?"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Qavat «на» + O‘rin-payt kelishigi bilan aytiladi: на третьем этаже.",
+      "id": "q_a2_30",
+      "level": "A2",
+      "options": [
+        "на третьем этаже",
+        "в третий этаж",
+        "на три этаж",
+        "в третьем этаже"
+      ],
+      "prompt_ru": "Квартира ___.",
+      "prompt_uz": "«Uchinchi qavatda» qanday aytiladi?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "СВ fe’l (отправить) tuslanganda o‘zi kelasi zamonni beradi: отправлю («буду» qo‘yilmaydi!).",
+      "id": "q_b1_01",
+      "level": "B1",
+      "options": [
+        "буду отправить",
+        "отправлю",
+        "отправлял",
+        "отправляю"
+      ],
+      "prompt_ru": "Завтра я обязательно ___ это письмо.",
+      "prompt_uz": "Kelasi zamonda natija (СВ) shaklini tanlang: «Ertaga xatni yuboraman»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Два часа» jarayon davomiyligini ko‘rsatadi, shuning uchun НСВ — «писал».",
+      "id": "q_b1_02",
+      "level": "B1",
+      "options": [
+        "написал",
+        "писал",
+        "напишу",
+        "списал"
+      ],
+      "prompt_ru": "Я два часа ___ этот отчёт.",
+      "prompt_uz": "Davomiy jarayon (НСВ) ni tanlang: «Men ikki soat hisobot yozdim»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Согласен с кем/чем?» — Творительный падеж: мнением.",
+      "id": "q_b1_03",
+      "level": "B1",
+      "options": [
+        "мнение",
+        "мнения",
+        "мнением",
+        "мнению"
+      ],
+      "prompt_ru": "Я согласен с вашим ___.",
+      "prompt_uz": "Cholg‘u kelishigi: «Men sizning fikringizga qo‘shilaman»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Uchun» maqsad ma’nosida «чтобы» + infinitiv ishlatiladi.",
+      "id": "q_b1_04",
+      "level": "B1",
+      "options": [
+        "потому что",
+        "чтобы",
+        "поэтому",
+        "если"
+      ],
+      "prompt_ru": "Я практикуюсь каждый день, ___ говорить свободно.",
+      "prompt_uz": "Maqsad bog‘lovchisini tanlang: «Erkin gapirish uchun mashq qilaman»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "Sababdan chiqadigan natija uchun «поэтому» (shuning uchun) qo‘llanadi.",
+      "id": "q_b1_05",
+      "level": "B1",
+      "options": [
+        "потому что",
+        "хотя",
+        "поэтому",
+        "чтобы"
+      ],
+      "prompt_ru": "Времени было мало, ___ мы взяли такси.",
+      "prompt_uz": "«Natija» ma’nosidagi bog‘lovchini tanlang: «Vaqt kam edi, shuning uchun taksi oldik»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Прочитал (что?) книгу» — Tushum kelishigi ayol jinsi: которую.",
+      "id": "q_b1_06",
+      "level": "B1",
+      "options": [
+        "которая",
+        "которую",
+        "которой",
+        "который"
+      ],
+      "prompt_ru": "Книга, ___ я прочитал вчера, очень полезная.",
+      "prompt_uz": "«Который» olmoshini moslang: «Men o‘qigan kitob»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Стать кем?» — Творительный падеж: переводчицей.",
+      "id": "q_b1_07",
+      "level": "B1",
+      "options": [
+        "переводчица",
+        "переводчицу",
+        "переводчицей",
+        "переводчице"
+      ],
+      "prompt_ru": "Она хочет стать ___.",
+      "prompt_uz": "Kasbni to‘g‘ri qo‘ying: «U tarjimon bo‘lmoqchi»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Несмотря на + Винительный падеж» — «...ga qaramay».",
+      "id": "q_b1_08",
+      "level": "B1",
+      "options": [
+        "Потому что",
+        "Несмотря на",
+        "Поэтому",
+        "Чтобы"
+      ],
+      "prompt_ru": "___ усталость, он закончил работу.",
+      "prompt_uz": "«Charchoqqa qaramay» iborasini to‘ldiring:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Soha ichidagi tajriba uchun «опыт в + Предложный падеж» ishlatiladi: в разработке.",
+      "id": "q_b1_09",
+      "level": "B1",
+      "options": [
+        "на",
+        "в",
+        "о",
+        "с"
+      ],
+      "prompt_ru": "У меня три года опыта ___ разработке.",
+      "prompt_uz": "To‘g‘ri predlogni tanlang: «Dasturlashda uch yillik tajriba»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Решить» (Что сделать?) — tugallangan tur (СВ), qolganlari jarayon (НСВ).",
+      "id": "q_b1_10",
+      "level": "B1",
+      "options": [
+        "решать",
+        "решить",
+        "обсуждать",
+        "уточнять"
+      ],
+      "prompt_ru": "Какой глагол совершенного вида (СВ)?",
+      "prompt_uz": "Juftlikdan СВ (tugallangan) fe’lni toping:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "To‘g‘ri turg‘un ibora — «По моему мнению».",
+      "id": "q_b1_11",
+      "level": "B1",
+      "options": [
+        "По моему",
+        "На моему",
+        "В моём",
+        "С моим"
+      ],
+      "prompt_ru": "___ мнению, этот вариант лучше.",
+      "prompt_uz": "Rasmiy iborani to‘ldiring: «Mening fikrimcha...»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Гордиться чем?» ko‘plik Творительный падеж: результатами.",
+      "id": "q_b1_12",
+      "level": "B1",
+      "options": [
+        "результаты",
+        "результатов",
+        "результатами",
+        "результатам"
+      ],
+      "prompt_ru": "Он гордится своими ___.",
+      "prompt_uz": "«U o‘z natijalari bilan faxrlanadi»"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Чтобы» dan keyin boshqa ega bo‘lsa, fe’l o‘tgan zamon shaklida (пришёл) qo‘yiladi.",
+      "id": "q_b1_13",
+      "level": "B1",
+      "options": [
+        "приходит",
+        "придёт",
+        "пришёл",
+        "приходить"
+      ],
+      "prompt_ru": "Я хочу, чтобы коллега ___ на встречу.",
+      "prompt_uz": "Ikki shaxsli «чтобы» konstruksiyasi: «Hamkasbim kelishini xohlayman»"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Bir martalik aniq harakat uchun СВ infinitiv «взять» ishlatiladi.",
+      "id": "q_b1_14",
+      "level": "B1",
+      "options": [
+        "брать",
+        "взять",
+        "брали",
+        "взял"
+      ],
+      "prompt_ru": "Не забудьте ___ паспорт с собой.",
+      "prompt_uz": "«Hujjatlarni olishni unutmang» (bir martalik harakat):"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Natija ko‘zda tutilganda СВ kelasi zamon: когда освободитесь.",
+      "id": "q_b1_15",
+      "level": "B1",
+      "options": [
+        "освобождаетесь",
+        "освободитесь",
+        "освободились",
+        "будете освободиться"
+      ],
+      "prompt_ru": "Позвоните мне, когда ___.",
+      "prompt_uz": "«Bo‘shaganingizda qo‘ng‘iroq qiling» (kelajakdagi shart):"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«При-» kelishni bildiradi: прийти → пришёл. «Ушёл» — ketdi, «вышел» — chiqdi.",
+      "id": "q_b1_16",
+      "level": "B1",
+      "options": [
+        "пришёл",
+        "ушёл",
+        "вышел",
+        "перешёл"
+      ],
+      "prompt_ru": "Брат ___ с работы в шесть.",
+      "prompt_uz": "«Akam ishdan oltida keldi» — to‘g‘ri fe’lni tanlang:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Пере-» biror narsani kesib o‘tishni bildiradi: переходить улицу.",
+      "id": "q_b1_17",
+      "level": "B1",
+      "options": [
+        "заходите",
+        "переходите",
+        "подходите",
+        "выходите"
+      ],
+      "prompt_ru": "Осторожно ___ улицу!",
+      "prompt_uz": "«Ko‘chani ehtiyot bo‘lib kesib o‘ting!» — bo‘sh joyni to‘ldiring:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«В» bilan kiriladigan joydan «из» bilan chiqiladi: сесть в машину — выйти из машины.",
+      "id": "q_b1_18",
+      "level": "B1",
+      "options": [
+        "из",
+        "с",
+        "от",
+        "в"
+      ],
+      "prompt_ru": "Выйдите ___ машины.",
+      "prompt_uz": "«Mashinadan tushing» — to‘g‘ri predlogni tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«За-» yo‘l-yo‘lakay qisqa vaqtga kirib o‘tishni bildiradi: зайти в аптеку.",
+      "id": "q_b1_19",
+      "level": "B1",
+      "options": [
+        "зашёл",
+        "отошёл",
+        "ушёл",
+        "перешёл"
+      ],
+      "prompt_ru": "По дороге домой я ___ в аптеку.",
+      "prompt_uz": "«Uyga qaytayotib dorixonaga kirib o‘tdim» — to‘g‘ri fe’lni tanlang:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Real bo‘lmagan shartda ikkala qismda ham «бы» + o‘tgan zamon: я бы поехал.",
+      "id": "q_b1_20",
+      "level": "B1",
+      "options": [
+        "поеду",
+        "бы поехал",
+        "поехал",
+        "еду"
+      ],
+      "prompt_ru": "Если бы у меня было время, я ___ на море.",
+      "prompt_uz": "«Vaqtim bo‘lganida, dengizga borardim» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Muloyim iltimos: «Не могли бы вы…?» — «бы» doim o‘tgan zamon shakli bilan keladi.",
+      "id": "q_b1_21",
+      "level": "B1",
+      "options": [
+        "можете",
+        "могли",
+        "может",
+        "смогу"
+      ],
+      "prompt_ru": "Не ___ бы вы говорить медленнее?",
+      "prompt_uz": "«Sekinroq gapira olmaysizmi?» — muloyim iltimosni to‘ldiring:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Real (bo‘lishi mumkin) shartda «бы» ishlatilmaydi: Если будет время, я позвоню.",
+      "id": "q_b1_22",
+      "level": "B1",
+      "options": [
+        "было бы",
+        "будет",
+        "бы было",
+        "был"
+      ],
+      "prompt_ru": "Если ___ время, я позвоню.",
+      "prompt_uz": "«Vaqtim bo‘lsa, qo‘ng‘iroq qilaman» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Darak gap «что» bilan yetkaziladi: Он сказал, что придёт поздно.",
+      "id": "q_b1_23",
+      "level": "B1",
+      "options": [
+        "что",
+        "чтобы",
+        "ли",
+        "если"
+      ],
+      "prompt_ru": "Он сказал, ___ придёт поздно.",
+      "prompt_uz": "«U kech kelishini aytdi» — bo‘sh joyni to‘ldiring:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Savol so‘zi yo‘q so‘roq «ли» bilan yetkaziladi, «ли» so‘ralayotgan so‘zdan keyin turadi: знаю ли я.",
+      "id": "q_b1_24",
+      "level": "B1",
+      "options": [
+        "знаю ли",
+        "ли знаю",
+        "если знаю",
+        "что ли знаю"
+      ],
+      "prompt_ru": "Она спросила, ___ я русский.",
+      "prompt_uz": "«U mendan rus tilini bilamanmi, deb so‘radi» — to‘g‘ri tartibni tanlang:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Iltimos va buyruq «чтобы» + o‘tgan zamon bilan yetkaziladi.",
+      "id": "q_b1_25",
+      "level": "B1",
+      "options": [
+        "что",
+        "чтобы",
+        "ли",
+        "как"
+      ],
+      "prompt_ru": "Передайте ему, ___ он мне перезвонил.",
+      "prompt_uz": "«Unga aytib qo‘ying, menga qayta qo‘ng‘iroq qilsin» — bo‘sh joyni to‘ldiring:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Narsa gap egasiniki bo‘lsa — «свой»: машина (ж) → свою. «Его машину» — boshqa birovning mashinasi.",
+      "id": "q_b1_26",
+      "level": "B1",
+      "options": [
+        "его",
+        "свою",
+        "её",
+        "свой"
+      ],
+      "prompt_ru": "Анвар продал ___ машину.",
+      "prompt_uz": "«Anvar o‘z mashinasini sotdi» — to‘g‘ri olmoshni tanlang:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«О» predlogidan keyin O‘rin-payt kelishigi keladi: о себе — o‘zi haqida.",
+      "id": "q_b1_27",
+      "level": "B1",
+      "options": [
+        "себя",
+        "себе",
+        "собой",
+        "свой"
+      ],
+      "prompt_ru": "Расскажите, пожалуйста, о ___.",
+      "prompt_uz": "«O‘zingiz haqingizda gapirib bering» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Hujjat yoki anketani to‘ldirish — «заполнить»: заполнить заявление, анкету. «Наполнить» — idishni to‘ldirmoq.",
+      "id": "q_b1_28",
+      "level": "B1",
+      "options": [
+        "Заполните",
+        "Наполните",
+        "Выполните",
+        "Исполните"
+      ],
+      "prompt_ru": "___, пожалуйста, это заявление.",
+      "prompt_uz": "«Iltimos, bu arizani to‘ldiring» — to‘g‘ri fe’lni tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Navbatga qo‘shilishda «Кто последний?» deb so‘raladi.",
+      "id": "q_b1_29",
+      "level": "B1",
+      "options": [
+        "последний",
+        "конечный",
+        "задний",
+        "поздний"
+      ],
+      "prompt_ru": "Кто ___ в очереди?",
+      "prompt_uz": "Navbatga turayotganda «Navbatda oxirgi kim?» qanday so‘raladi?"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Прошу» dan keyin infinitiv keladi. «Вернуть» — narsani qaytarmoq, «вернуться» — o‘zi qaytib kelmoq.",
+      "id": "q_b1_30",
+      "level": "B1",
+      "options": [
+        "вернуть",
+        "вернуться",
+        "возвращаться",
+        "вернул"
+      ],
+      "prompt_ru": "Прошу ___ мне деньги.",
+      "prompt_uz": "«Pulimni qaytarishingizni so‘rayman» — to‘g‘ri shaklni tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«В соответствии с» — rasmiy hujjatlarda «...ga muvofiq» degani.",
+      "id": "q_b2_01",
+      "level": "B2",
+      "options": [
+        "В соответствии с",
+        "Несмотря на",
+        "Из-за",
+        "Вопреки"
+      ],
+      "prompt_ru": "___ условиями контракта",
+      "prompt_uz": "Qaysi variant «shartnoma shartlariga muvofiq» degani?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Avval tugallangan harakat — СВ ravishdosh: Прочитав.",
+      "id": "q_b2_02",
+      "level": "B2",
+      "options": [
+        "Читая",
+        "Прочитав",
+        "Читавший",
+        "Прочитанный"
+      ],
+      "prompt_ru": "___ письмо, он позвонил.",
+      "prompt_uz": "«Xatni o‘qib bo‘lgach» — to‘g‘ri ravishdosh:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "Qarama-qarshilik bog‘lovchisi: несмотря на + Tushum kelishigi.",
+      "id": "q_b2_03",
+      "level": "B2",
+      "options": [
+        "Благодаря",
+        "Из-за",
+        "Несмотря на",
+        "Поэтому"
+      ],
+      "prompt_ru": "___ усталость, мы закончили.",
+      "prompt_uz": "«Charchoqqa qaramay» qanday aytiladi?"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "«Найти компромисс» — muzokarada murosa topish.",
+      "id": "q_b2_04",
+      "level": "B2",
+      "options": [
+        "дедлайн",
+        "отчёт",
+        "договор",
+        "компромисс"
+      ],
+      "prompt_ru": "Найти ___ в переговорах",
+      "prompt_uz": "«Murosa topish» iborasi:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Majhul sifatdosh (ayol jinsi): написанная.",
+      "id": "q_b2_05",
+      "level": "B2",
+      "options": [
+        "написанная",
+        "написав",
+        "пишущая",
+        "писавшая"
+      ],
+      "prompt_ru": "Книга, ___ автором",
+      "prompt_uz": "«Muallif yozgan kitob» — majhul sifatdosh:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Кружится голова» — bosh aylanyapti.",
+      "id": "q_b2_06",
+      "level": "B2",
+      "options": [
+        "болеет",
+        "кружится",
+        "устаёт",
+        "поднимается"
+      ],
+      "prompt_ru": "У меня ___ голова",
+      "prompt_uz": "«Boshim aylanyapti» ruscha qanday?"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "Tibbiyotda «побочные эффекты» — nojo‘ya ta’sirlar.",
+      "id": "q_b2_07",
+      "level": "B2",
+      "options": [
+        "повторные",
+        "рискованные",
+        "побочные",
+        "личные"
+      ],
+      "prompt_ru": "___ эффекты лекарства",
+      "prompt_uz": "«Nojo‘ya ta’sirlar» iborasi:"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "«Найти общий язык» — til topishmoq / chiqishib ketmoq.",
+      "id": "q_b2_08",
+      "level": "B2",
+      "options": [
+        "общий план",
+        "общую цель",
+        "общее слово",
+        "общий язык"
+      ],
+      "prompt_ru": "Найти ___ с коллегами",
+      "prompt_uz": "«Umumiy til topmoq» ruscha idiomasi:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "Rasmiy uslubda «предоставить копию» — nusxasini taqdim etish.",
+      "id": "q_b2_09",
+      "level": "B2",
+      "options": [
+        "предоставить",
+        "сократить",
+        "отменить",
+        "перенести"
+      ],
+      "prompt_ru": "Прошу ___ копию справки",
+      "prompt_uz": "«Ma’lumotnomaning nusxasini taqdim eting»:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Ijobiy sabab uchun «благодаря» ishlatiladi.",
+      "id": "q_b2_10",
+      "level": "B2",
+      "options": [
+        "Из-за",
+        "Благодаря",
+        "Несмотря",
+        "Помимо"
+      ],
+      "prompt_ru": "___ вашей помощи всё удалось",
+      "prompt_uz": "Ijobiy sabab («...tufayli») qaysi so‘z?"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Руководить кем?/чем?» + Cholg‘u kelishigi.",
+      "id": "q_b2_11",
+      "level": "B2",
+      "options": [
+        "реализовывал",
+        "обсуждал",
+        "руководил",
+        "переживал"
+      ],
+      "prompt_ru": "Я ___ командой из пяти человек",
+      "prompt_uz": "«Jamoani boshqarganman» fe’li:"
+    },
+    {
+      "correct_index": 3,
+      "explanation_uz": "«Вступать в силу» — kuchga kirmoq.",
+      "id": "q_b2_12",
+      "level": "B2",
+      "options": [
+        "порядок",
+        "план",
+        "срок",
+        "силу"
+      ],
+      "prompt_ru": "Документ вступает в ___",
+      "prompt_uz": "«Hujjat kuchga kiradi» iborasi:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Иметь в виду» — nazarda tutmoq.",
+      "id": "q_b2_13",
+      "level": "B2",
+      "options": [
+        "виду",
+        "голове",
+        "плане",
+        "руках"
+      ],
+      "prompt_ru": "Иметь в ___",
+      "prompt_uz": "«Nazarda tutmoq / yodda tutmoq»:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«При условии, что…» — ...sharti bilan.",
+      "id": "q_b2_14",
+      "level": "B2",
+      "options": [
+        "Потому",
+        "При условии",
+        "Несмотря",
+        "Кроме того"
+      ],
+      "prompt_ru": "___, что сроки будут соблюдены",
+      "prompt_uz": "«Qat’iy shart bilan» iborasi:"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«Поспешные выводы» — shoshilinch xulosalar.",
+      "id": "q_b2_15",
+      "level": "B2",
+      "options": [
+        "разумных",
+        "выгодных",
+        "поспешных",
+        "повторных"
+      ],
+      "prompt_ru": "Не делать ___ выводов",
+      "prompt_uz": "«Shoshilinch xulosa chiqarmaslik»:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Согласно + дательный падеж» — ...ga muvofiq.",
+      "id": "q_b2_16",
+      "level": "B2",
+      "options": [
+        "Согласно",
+        "Вопреки",
+        "Наперекор",
+        "Мимо"
+      ],
+      "prompt_ru": "___ договору оплата производится за 5 дней.",
+      "prompt_uz": "«Shartnomaga muvofiq» iborasi ruscha qanday bo‘ladi?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Direktor tomonidan imzolangan hujjat — majhul sifatdosh «подписанный».",
+      "id": "q_b2_17",
+      "level": "B2",
+      "options": [
+        "подписавший",
+        "подписанный",
+        "подписывая",
+        "подписать"
+      ],
+      "prompt_ru": "Документ, ___ директором, вступил в силу.",
+      "prompt_uz": "To‘g‘ri sifatdosh shaklini tanlang:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Несмотря на» — ...ga qaramasdan.",
+      "id": "q_b2_18",
+      "level": "B2",
+      "options": [
+        "Потому",
+        "Несмотря",
+        "Благодаря",
+        "Следовательно"
+      ],
+      "prompt_ru": "___ на сложности, проект сдали в срок.",
+      "prompt_uz": "Gapni ma’no jihatidan to‘ldiring:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Предоставлять гарантию» — rasmiy biznes birikmasi.",
+      "id": "q_b2_19",
+      "level": "B2",
+      "options": [
+        "предоставляет",
+        "уезжает",
+        "забывает",
+        "ломает"
+      ],
+      "prompt_ru": "Поставщик ___ гарантию на оборудование.",
+      "prompt_uz": "«Kafolat berish» qaysi fe’l bilan to‘g‘ri qo‘llanadi?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Ijobiy natija sababi uchun «благодаря + Д.п.» ishlatiladi.",
+      "id": "q_b2_20",
+      "level": "B2",
+      "options": [
+        "Из-за",
+        "Благодаря",
+        "Вместо",
+        "Кроме"
+      ],
+      "prompt_ru": "___ аудиту компания сократила расходы.",
+      "prompt_uz": "«...tufayli» (ijobiy sabab) ma’nosida qaysi predlog ishlatiladi?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Tugallangan harakatdan so‘ng boshqa harakat: «проверив» (tekshirib bo‘lib).",
+      "id": "q_b2_21",
+      "level": "B2",
+      "options": [
+        "Проверенный",
+        "Проверив",
+        "Проверяющий",
+        "Проверить"
+      ],
+      "prompt_ru": "___ отчёт, мы отправили его инвестору.",
+      "prompt_uz": "To‘g‘ri ravishdoshni tanlang:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Убыток» (zarar) ning ziddi «прибыль» (foyda).",
+      "id": "q_b2_22",
+      "level": "B2",
+      "options": [
+        "штраф",
+        "прибыль",
+        "долг",
+        "расход"
+      ],
+      "prompt_ru": "Убыток ↔ ___",
+      "prompt_uz": "«Zarar» so‘zining antonimi qaysi?"
+    },
+    {
+      "correct_index": 2,
+      "explanation_uz": "«В чём?» — предложный падеж: «в развитии».",
+      "id": "q_b2_23",
+      "level": "B2",
+      "options": [
+        "развитие",
+        "развитию",
+        "развитии",
+        "развитием"
+      ],
+      "prompt_ru": "Мы заинтересованы в ___ сотрудничества.",
+      "prompt_uz": "To‘g‘ri kelishikni tanlang:"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Rasmiy murojaat: «Просим рассмотреть возможность...».",
+      "id": "q_b2_24",
+      "level": "B2",
+      "options": [
+        "Дай скидку побыстрее",
+        "Просим рассмотреть возможность скидки",
+        "Скинь цену, брат",
+        "Нужно подешевле сейчас"
+      ],
+      "prompt_ru": "Выберите деловой вариант:",
+      "prompt_uz": "Qaysi gap uslubiy jihatdan rasmiy biznes nutqiga mos?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "«Продлить срок» — muddatni uzaytirmoq.",
+      "id": "q_b2_25",
+      "level": "B2",
+      "options": [
+        "Закрыть",
+        "Продлить",
+        "Забыть",
+        "Отменить"
+      ],
+      "prompt_ru": "___ срок действия лицензии.",
+      "prompt_uz": "«Litsenziya muddatini uzaytirish» ruscha qanday?"
+    },
+    {
+      "correct_index": 1,
+      "explanation_uz": "Natija bildirish uchun «поэтому» (shuning uchun) qo‘yiladi.",
+      "id": "q_b2_26",
+      "level": "B2",
+      "options": [
+        "хотя",
+        "поэтому",
+        "если",
+        "пока"
+      ],
+      "prompt_ru": "Бюджет ограничен, ___ мы выберем оптимальное решение.",
+      "prompt_uz": "To‘g‘ri bog‘lovchini tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Выполнить обязательства» — majburiyatlarni bajarmoq.",
+      "id": "q_b2_27",
+      "level": "B2",
+      "options": [
+        "Выполнить",
+        "Уйти",
+        "Сказать",
+        "Слушать"
+      ],
+      "prompt_ru": "___ обязательства по контракту.",
+      "prompt_uz": "«Majburiyatlarni bajarish» qaysi so‘z bilan to‘g‘ri?"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Как только» — ...bilan (zudlik bilan keyin).",
+      "id": "q_b2_28",
+      "level": "B2",
+      "options": [
+        "Как только",
+        "Несмотря",
+        "Вместо",
+        "Зато"
+      ],
+      "prompt_ru": "___ стороны согласуют смету, работы начнутся в понедельник.",
+      "prompt_uz": "To‘g‘ri shart gapini tanlang:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Резервная копия» — zaxira nusxa.",
+      "id": "q_b2_29",
+      "level": "B2",
+      "options": [
+        "резервную",
+        "поспешную",
+        "случайную",
+        "опасную"
+      ],
+      "prompt_ru": "Сделать ___ копию базы данных.",
+      "prompt_uz": "«Serverga zaxira nusxa saqlash» ma’nosini beruvchi so‘z:"
+    },
+    {
+      "correct_index": 0,
+      "explanation_uz": "«Возмещение ущерба» — zararni qoplash / kompensatsiya.",
+      "id": "q_b2_30",
+      "level": "B2",
+      "options": [
+        "возмещения",
+        "поздравления",
+        "расписания",
+        "сомнения"
+      ],
+      "prompt_ru": "Требовать ___ ущерба.",
+      "prompt_uz": "Qaysi so‘z «zararni qoplash» ma’nosini beradi?"
+    }
+  ]
 }

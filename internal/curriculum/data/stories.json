@@ -1,314 +1,1458 @@
 [
   {
+    "emoji": "☕",
+    "glossary": [
+      {
+        "ru": "каждое утро",
+        "stress": "ка́ждое у́тро",
+        "uz": "har kuni ertalab"
+      },
+      {
+        "ru": "горячий",
+        "stress": "горя́чий",
+        "uz": "issiq"
+      },
+      {
+        "ru": "зелёный чай",
+        "stress": "зелёный чай",
+        "uz": "ko‘k choy"
+      },
+      {
+        "ru": "хлеб",
+        "stress": "хлеб",
+        "uz": "non"
+      },
+      {
+        "ru": "работа",
+        "stress": "рабо́та",
+        "uz": "ish"
+      }
+    ],
     "id": "st_a1_01",
     "level": "A1",
-    "emoji": "☕",
+    "paragraphs": [
+      {
+        "ru": "Меня зовут Азиз. Я живу в Ташкенте.",
+        "stress": "Меня́ зову́т Ази́з. Я живу́ в Ташке́нте.",
+        "uz": "Mening ismim Aziz. Men Toshkentda yashayman."
+      },
+      {
+        "ru": "Каждое утро я пью горячий зелёный чай и ем хлеб.",
+        "stress": "Ка́ждое у́тро я пью горя́чий зелёный чай и ем хлеб.",
+        "uz": "Har kuni ertalab issiq ko‘k choy ichaman va non yeyman."
+      },
+      {
+        "ru": "В восемь часов я иду на работу на метро.",
+        "stress": "В во́семь часо́в я иду́ на рабо́ту на метро́.",
+        "uz": "Soat sakkizda metroda ishga boraman."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 0,
+        "explanation_uz": "Matnda: «Я живу в Ташкенте».",
+        "id": "st_a1_01_q1",
+        "options": [
+          "Toshkentda",
+          "Samarqandda",
+          "Moskvada",
+          "Buxoroda"
+        ],
+        "prompt_uz": "Aziz qayerda yashaydi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «пью горячий зелёный чай».",
+        "id": "st_a1_01_q2",
+        "options": [
+          "Qahva",
+          "Ko‘k choy",
+          "Sut",
+          "Sharbat"
+        ],
+        "prompt_uz": "U ertalab nima ichadi?"
+      },
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «В восемь часов я иду на работу».",
+        "id": "st_a1_01_q3",
+        "options": [
+          "Yettida",
+          "To‘qqizda",
+          "Sakkizda",
+          "O‘nda"
+        ],
+        "prompt_uz": "Aziz ishga soat nechada boradi?"
+      }
+    ],
+    "summary_uz": "Azizning ertalabki odatlari: nonushta, choy va ishga borish.",
     "title_ru": "Утро в Ташкенте",
     "title_uz": "Toshkentda tong",
-    "summary_uz": "Azizning ertalabki odatlari: nonushta, choy va ishga borish.",
-    "xp_reward": 25,
-    "paragraphs": [
-      { "ru": "Меня зовут Азиз. Я живу в Ташкенте.", "stress": "Меня́ зову́т Ази́з. Я живу́ в Ташке́нте.", "uz": "Mening ismim Aziz. Men Toshkentda yashayman." },
-      { "ru": "Каждое утро я пью горячий зелёный чай и ем хлеб.", "stress": "Ка́ждое у́тро я пью горя́чий зелёный чай и ем хлеб.", "uz": "Har kuni ertalab issiq ko‘k choy ichaman va non yeyman." },
-      { "ru": "В восемь часов я иду на работу на метро.", "stress": "В во́семь часо́в я иду́ на рабо́ту на метро́.", "uz": "Soat sakkizda metroda ishga boraman." }
-    ],
-    "glossary": [
-      { "ru": "каждое утро", "stress": "ка́ждое у́тро", "uz": "har kuni ertalab" },
-      { "ru": "горячий", "stress": "горя́чий", "uz": "issiq" },
-      { "ru": "зелёный чай", "stress": "зелёный чай", "uz": "ko‘k choy" },
-      { "ru": "хлеб", "stress": "хлеб", "uz": "non" },
-      { "ru": "работа", "stress": "рабо́та", "uz": "ish" }
-    ],
-    "questions": [
-      { "id": "st_a1_01_q1", "prompt_uz": "Aziz qayerda yashaydi?", "options": ["Toshkentda", "Samarqandda", "Moskvada", "Buxoroda"], "correct_index": 0, "explanation_uz": "Matnda: «Я живу в Ташкенте»." },
-      { "id": "st_a1_01_q2", "prompt_uz": "U ertalab nima ichadi?", "options": ["Qahva", "Ko‘k choy", "Sut", "Sharbat"], "correct_index": 1, "explanation_uz": "Matnda: «пью горячий зелёный чай»." },
-      { "id": "st_a1_01_q3", "prompt_uz": "Aziz ishga soat nechada boradi?", "options": ["Yettida", "To‘qqizda", "Sakkizda", "O‘nda"], "correct_index": 2, "explanation_uz": "Matnda: «В восемь часов я иду на работу»." }
-    ]
+    "xp_reward": 25
   },
   {
+    "emoji": "👨‍👩‍👧",
+    "glossary": [
+      {
+        "ru": "семья",
+        "stress": "семья́",
+        "uz": "oila"
+      },
+      {
+        "ru": "инженер",
+        "stress": "инжене́р",
+        "uz": "muhandis"
+      },
+      {
+        "ru": "врач",
+        "stress": "врач",
+        "uz": "shifokor"
+      },
+      {
+        "ru": "больница",
+        "stress": "больни́ца",
+        "uz": "shifoxona"
+      },
+      {
+        "ru": "младший брат",
+        "stress": "мла́дший брат",
+        "uz": "uka"
+      }
+    ],
     "id": "st_a1_02",
     "level": "A1",
-    "emoji": "👨‍👩‍👧",
+    "paragraphs": [
+      {
+        "ru": "Это моя семья. Моего папу зовут Рустам, он инженер.",
+        "stress": "Э́то моя́ семья́. Моего́ па́пу зову́т Руста́м, он инжене́р.",
+        "uz": "Bu mening oilam. Dadamning ismlari Rustam, u muhandis."
+      },
+      {
+        "ru": "Моя мама врач. Она работает в большой больнице.",
+        "stress": "Моя́ ма́ма врач. Она́ рабо́тает в большо́й больни́це.",
+        "uz": "Onam shifokor. U katta shifoxonada ishlaydi."
+      },
+      {
+        "ru": "У меня есть младший брат. Он учится в школе.",
+        "stress": "У меня́ есть мла́дший брат. Он у́чится в шко́ле.",
+        "uz": "Mening ukam bor. U maktabda o‘qiydi."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «он инженер».",
+        "id": "st_a1_02_q1",
+        "options": [
+          "Shifokor",
+          "Muhandis",
+          "O‘qituvchi",
+          "Haydovchi"
+        ],
+        "prompt_uz": "Madinaning dadasi kim bo‘lib ishlaydi?"
+      },
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «работает в большой больнице».",
+        "id": "st_a1_02_q2",
+        "options": [
+          "Maktabda",
+          "Ofisda",
+          "Shifoxonada",
+          "Do‘konda"
+        ],
+        "prompt_uz": "Onasi qayerda ishlaydi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «Он учится в школе».",
+        "id": "st_a1_02_q3",
+        "options": [
+          "Ishlaydi",
+          "Maktabda o‘qiydi",
+          "Universitetda o‘qiydi",
+          "Sayohat qiladi"
+        ],
+        "prompt_uz": "Ukasi nima qiladi?"
+      }
+    ],
+    "summary_uz": "Madinaning oilasi va ularning kasblari haqida sodda hikoya.",
     "title_ru": "Моя семья",
     "title_uz": "Mening oilam",
-    "summary_uz": "Madinaning oilasi va ularning kasblari haqida sodda hikoya.",
-    "xp_reward": 25,
-    "paragraphs": [
-      { "ru": "Это моя семья. Моего папу зовут Рустам, он инженер.", "stress": "Э́то моя́ семья́. Моего́ па́пу зову́т Руста́м, он инжене́р.", "uz": "Bu mening oilam. Dadamning ismlari Rustam, u muhandis." },
-      { "ru": "Моя мама врач. Она работает в большой больнице.", "stress": "Моя́ ма́ма врач. Она́ рабо́тает в большо́й больни́це.", "uz": "Onam shifokor. U katta shifoxonada ishlaydi." },
-      { "ru": "У меня есть младший брат. Он учится в школе.", "stress": "У меня́ есть мла́дший брат. Он у́чится в шко́ле.", "uz": "Mening ukam bor. U maktabda o‘qiydi." }
-    ],
-    "glossary": [
-      { "ru": "семья", "stress": "семья́", "uz": "oila" },
-      { "ru": "инженер", "stress": "инжене́р", "uz": "muhandis" },
-      { "ru": "врач", "stress": "врач", "uz": "shifokor" },
-      { "ru": "больница", "stress": "больни́ца", "uz": "shifoxona" },
-      { "ru": "младший брат", "stress": "мла́дший брат", "uz": "uka" }
-    ],
-    "questions": [
-      { "id": "st_a1_02_q1", "prompt_uz": "Madinaning dadasi kim bo‘lib ishlaydi?", "options": ["Shifokor", "Muhandis", "O‘qituvchi", "Haydovchi"], "correct_index": 1, "explanation_uz": "Matnda: «он инженер»." },
-      { "id": "st_a1_02_q2", "prompt_uz": "Onasi qayerda ishlaydi?", "options": ["Maktabda", "Ofisda", "Shifoxonada", "Do‘konda"], "correct_index": 2, "explanation_uz": "Matnda: «работает в большой больнице»." },
-      { "id": "st_a1_02_q3", "prompt_uz": "Ukasi nima qiladi?", "options": ["Ishlaydi", "Maktabda o‘qiydi", "Universitetda o‘qiydi", "Sayohat qiladi"], "correct_index": 1, "explanation_uz": "Matnda: «Он учится в школе»." }
-    ]
+    "xp_reward": 25
   },
   {
+    "emoji": "🍎",
+    "glossary": [
+      {
+        "ru": "суббота",
+        "stress": "суббо́та",
+        "uz": "shanba"
+      },
+      {
+        "ru": "около дома",
+        "stress": "о́коло до́ма",
+        "uz": "uy yaqinida"
+      },
+      {
+        "ru": "свежий",
+        "stress": "све́жий",
+        "uz": "yangi / sarxil"
+      },
+      {
+        "ru": "продавец",
+        "stress": "продаве́ц",
+        "uz": "sotuvchi"
+      },
+      {
+        "ru": "платить картой",
+        "stress": "плати́ть ка́ртой",
+        "uz": "karta bilan to‘lamoq"
+      }
+    ],
     "id": "st_a1_03",
     "level": "A1",
-    "emoji": "🍎",
+    "paragraphs": [
+      {
+        "ru": "Сегодня суббота. Я иду в магазин около дома.",
+        "stress": "Сего́дня суббо́та. Я иду́ в магази́н о́коло до́ма.",
+        "uz": "Bugun shanba. Uy yaqinidagi do‘konga ketyapman."
+      },
+      {
+        "ru": "Я покупаю свежие яблоки, молоко и вкусный сыр.",
+        "stress": "Я покупа́ю све́жие я́блоки, молоко́ и вку́сный сыр.",
+        "uz": "Yangi olma, sut va mazali pishloq sotib olyapman."
+      },
+      {
+        "ru": "Я плачу картой и говорю продавцу спасибо.",
+        "stress": "Я плачу́ ка́ртой и говорю́ продавцу́ спаси́бо.",
+        "uz": "Karta bilan to‘layman va sotuvchiga rahmat aytaman."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «Сегодня суббота».",
+        "id": "st_a1_03_q1",
+        "options": [
+          "Dushanba",
+          "Juma",
+          "Shanba",
+          "Yakshanba"
+        ],
+        "prompt_uz": "Bugun qaysi kun?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «свежие яблоки, молоко и вкусный сыр».",
+        "id": "st_a1_03_q2",
+        "options": [
+          "Go‘sht va guruch",
+          "Olma, sut va pishloq",
+          "Non va choy",
+          "Sabzi va piyoz"
+        ],
+        "prompt_uz": "Qahramon nima sotib oldi?"
+      },
+      {
+        "correct_index": 0,
+        "explanation_uz": "Matnda: «Я плачу картой».",
+        "id": "st_a1_03_q3",
+        "options": [
+          "Karta bilan",
+          "Naqd pul bilan",
+          "To‘lamadi",
+          "Telefon orqali"
+        ],
+        "prompt_uz": "U qanday to‘ladi?"
+      }
+    ],
+    "summary_uz": "Kechki ovqat uchun meva, non va sut xarid qilish.",
     "title_ru": "В магазине",
     "title_uz": "Do‘konda",
-    "summary_uz": "Kechki ovqat uchun meva, non va sut xarid qilish.",
-    "xp_reward": 25,
-    "paragraphs": [
-      { "ru": "Сегодня суббота. Я иду в магазин около дома.", "stress": "Сего́дня суббо́та. Я иду́ в магази́н о́коло до́ма.", "uz": "Bugun shanba. Uy yaqinidagi do‘konga ketyapman." },
-      { "ru": "Я покупаю свежие яблоки, молоко и вкусный сыр.", "stress": "Я покупа́ю све́жие я́блоки, молоко́ и вку́сный сыр.", "uz": "Yangi olma, sut va mazali pishloq sotib olyapman." },
-      { "ru": "Я плачу картой и говорю продавцу спасибо.", "stress": "Я плачу́ ка́ртой и говорю́ продавцу́ спаси́бо.", "uz": "Karta bilan to‘layman va sotuvchiga rahmat aytaman." }
-    ],
-    "glossary": [
-      { "ru": "суббота", "stress": "суббо́та", "uz": "shanba" },
-      { "ru": "около дома", "stress": "о́коло до́ма", "uz": "uy yaqinida" },
-      { "ru": "свежий", "stress": "све́жий", "uz": "yangi / sarxil" },
-      { "ru": "продавец", "stress": "продаве́ц", "uz": "sotuvchi" },
-      { "ru": "платить картой", "stress": "плати́ть ка́ртой", "uz": "karta bilan to‘lamoq" }
-    ],
-    "questions": [
-      { "id": "st_a1_03_q1", "prompt_uz": "Bugun qaysi kun?", "options": ["Dushanba", "Juma", "Shanba", "Yakshanba"], "correct_index": 2, "explanation_uz": "Matnda: «Сегодня суббота»." },
-      { "id": "st_a1_03_q2", "prompt_uz": "Qahramon nima sotib oldi?", "options": ["Go‘sht va guruch", "Olma, sut va pishloq", "Non va choy", "Sabzi va piyoz"], "correct_index": 1, "explanation_uz": "Matnda: «свежие яблоки, молоко и вкусный сыр»." },
-      { "id": "st_a1_03_q3", "prompt_uz": "U qanday to‘ladi?", "options": ["Karta bilan", "Naqd pul bilan", "To‘lamadi", "Telefon orqali"], "correct_index": 0, "explanation_uz": "Matnda: «Я плачу картой»." }
-    ]
+    "xp_reward": 25
   },
   {
+    "emoji": "🚄",
+    "glossary": [
+      {
+        "ru": "выходные",
+        "stress": "выходны́е",
+        "uz": "dam olish kunlari"
+      },
+      {
+        "ru": "скоростной поезд",
+        "stress": "скоростно́й по́езд",
+        "uz": "tezyurar poyezd"
+      },
+      {
+        "ru": "дорога заняла",
+        "stress": "доро́га заняла́",
+        "uz": "yo‘l ... vaqt oldi"
+      },
+      {
+        "ru": "площадь",
+        "stress": "пло́щадь",
+        "uz": "maydon"
+      },
+      {
+        "ru": "попробовать",
+        "stress": "попро́бовать",
+        "uz": "totib ko‘rmoq / sinab ko‘rmoq"
+      }
+    ],
     "id": "st_a2_01",
     "level": "A2",
-    "emoji": "🚄",
+    "paragraphs": [
+      {
+        "ru": "В прошлые выходные мы с друзьями поехали в Самарканд на скоростном поезде.",
+        "stress": "В про́шлые выходны́е мы с друзья́ми пое́хали в Самарка́нд на скоростно́м по́езде.",
+        "uz": "O‘tgan dam olish kunlari do‘stlarim bilan tezyurar poyezdda Samarqandga bordik."
+      },
+      {
+        "ru": "Дорога заняла всего два часа, поэтому мы не устали.",
+        "stress": "Доро́га заняла́ всего́ два часа́, поэ́тому мы не уста́ли.",
+        "uz": "Yo‘l atigi ikki soat oldi, shuning uchun charchamadik."
+      },
+      {
+        "ru": "Сначала мы погуляли по площади Регистан, а потом попробовали вкусный плов.",
+        "stress": "Снача́ла мы погуля́ли по пло́щади Региста́н, а пото́м попро́бовали вку́сный плов.",
+        "uz": "Avval Registon maydonida sayr qildik, keyin mazali palovdan totib ko‘rdik."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «на скоростном поезде».",
+        "id": "st_a2_01_q1",
+        "options": [
+          "Avtobusda",
+          "Samolyotda",
+          "Tezyurar poyezdda",
+          "Mashinada"
+        ],
+        "prompt_uz": "Ular Samarqandga nimada bordi?"
+      },
+      {
+        "correct_index": 0,
+        "explanation_uz": "Matnda: «заняла всего два часа».",
+        "id": "st_a2_01_q2",
+        "options": [
+          "Ikki soat",
+          "Uch soat",
+          "Bir soat",
+          "To‘rt soat"
+        ],
+        "prompt_uz": "Yo‘l qancha davom etdi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «потом попробовали вкусный плов».",
+        "id": "st_a2_01_q3",
+        "options": [
+          "Uxlashdi",
+          "Palov yeyishdi",
+          "Muzeyga kirishdi",
+          "Uyga qaytishdi"
+        ],
+        "prompt_uz": "Sayrdan keyin ular nima qilishdi?"
+      }
+    ],
+    "summary_uz": "Dam olish kunlarida poyezdda Samarqandga borish taassurotlari.",
     "title_ru": "Поездка в Самарканд",
     "title_uz": "Samarqandga safar",
-    "summary_uz": "Dam olish kunlarida poyezdda Samarqandga borish taassurotlari.",
-    "xp_reward": 30,
-    "paragraphs": [
-      { "ru": "В прошлые выходные мы с друзьями поехали в Самарканд на скоростном поезде.", "stress": "В про́шлые выходны́е мы с друзья́ми пое́хали в Самарка́нд на скоростно́м по́езде.", "uz": "O‘tgan dam olish kunlari do‘stlarim bilan tezyurar poyezdda Samarqandga bordik." },
-      { "ru": "Дорога заняла всего два часа, поэтому мы не устали.", "stress": "Доро́га заняла́ всего́ два часа́, поэ́тому мы не уста́ли.", "uz": "Yo‘l atigi ikki soat oldi, shuning uchun charchamadik." },
-      { "ru": "Сначала мы погуляли по площади Регистан, а потом попробовали вкусный плов.", "stress": "Снача́ла мы погуля́ли по пло́щади Региста́н, а пото́м попро́бовали вку́сный плов.", "uz": "Avval Registon maydonida sayr qildik, keyin mazali palovdan totib ko‘rdik." }
-    ],
-    "glossary": [
-      { "ru": "выходные", "stress": "выходны́е", "uz": "dam olish kunlari" },
-      { "ru": "скоростной поезд", "stress": "скоростно́й по́езд", "uz": "tezyurar poyezd" },
-      { "ru": "дорога заняла", "stress": "доро́га заняла́", "uz": "yo‘l ... vaqt oldi" },
-      { "ru": "площадь", "stress": "пло́щадь", "uz": "maydon" },
-      { "ru": "попробовать", "stress": "попро́бовать", "uz": "totib ko‘rmoq / sinab ko‘rmoq" }
-    ],
-    "questions": [
-      { "id": "st_a2_01_q1", "prompt_uz": "Ular Samarqandga nimada bordi?", "options": ["Avtobusda", "Samolyotda", "Tezyurar poyezdda", "Mashinada"], "correct_index": 2, "explanation_uz": "Matnda: «на скоростном поезде»." },
-      { "id": "st_a2_01_q2", "prompt_uz": "Yo‘l qancha davom etdi?", "options": ["Ikki soat", "Uch soat", "Bir soat", "To‘rt soat"], "correct_index": 0, "explanation_uz": "Matnda: «заняла всего два часа»." },
-      { "id": "st_a2_01_q3", "prompt_uz": "Sayrdan keyin ular nima qilishdi?", "options": ["Uxlashdi", "Palov yeyishdi", "Muzeyga kirishdi", "Uyga qaytishdi"], "correct_index": 1, "explanation_uz": "Matnda: «потом попробовали вкусный плов»." }
-    ]
+    "xp_reward": 30
   },
   {
+    "emoji": "🌧️",
+    "glossary": [
+      {
+        "ru": "сильный дождь",
+        "stress": "си́льный дождь",
+        "uz": "kuchli yomg‘ir"
+      },
+      {
+        "ru": "подождать",
+        "stress": "подожда́ть",
+        "uz": "kutmoq"
+      },
+      {
+        "ru": "официант",
+        "stress": "официа́нт",
+        "uz": "ofitsiant"
+      },
+      {
+        "ru": "догнать",
+        "stress": "догна́ть",
+        "uz": "yetib olmoq"
+      },
+      {
+        "ru": "вернуть",
+        "stress": "верну́ть",
+        "uz": "qaytarmoq"
+      }
+    ],
     "id": "st_a2_02",
     "level": "A2",
-    "emoji": "🌧️",
+    "paragraphs": [
+      {
+        "ru": "Вчера вечером начался сильный дождь, когда я выходила из офиса.",
+        "stress": "Вчера́ ве́чером нача́лся си́льный дождь, когда́ я выходи́ла из о́фиса.",
+        "uz": "Kecha kechqurun ofisdan chiqayotganimda kuchli yomg‘ir boshlandi."
+      },
+      {
+        "ru": "Я зашла в маленькое кафе, чтобы выпить кофе и подождать немного.",
+        "stress": "Я зашла́ в ма́ленькое кафе́, что́бы вы́пить ко́фе и подожда́ть немно́го.",
+        "uz": "Qahva ichib biroz kutish uchun kichik kafega kirdim."
+      },
+      {
+        "ru": "Когда я уходила, официант догнал меня и вернул мой синий зонт.",
+        "stress": "Когда́ я уходи́ла, официа́нт догна́л меня́ и верну́л мой си́ний зонт.",
+        "uz": "Ketayotganimda ofitsiant menga yetib olib, ko‘k soyabonimni qaytardi."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «Вчера вечером начался сильный дождь».",
+        "id": "st_a2_02_q1",
+        "options": [
+          "Ertalab",
+          "Tushda",
+          "Kechqurun",
+          "Kechasi"
+        ],
+        "prompt_uz": "Yomg‘ir qachon boshlandi?"
+      },
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «выпить кофе и подождать немного».",
+        "id": "st_a2_02_q2",
+        "options": [
+          "Ovqatlanish uchun",
+          "Do‘sti bilan uchrashish uchun",
+          "Qahva ichib kutish uchun",
+          "Ishlash uchun"
+        ],
+        "prompt_uz": "U kafega nima uchun kirdi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «вернул мой синий зонт».",
+        "id": "st_a2_02_q3",
+        "options": [
+          "Telefon",
+          "Ko‘k soyabon",
+          "Sumka",
+          "Hamyon"
+        ],
+        "prompt_uz": "Ofitsiant nima qaytardi?"
+      }
+    ],
+    "summary_uz": "Yomg‘irli kunda kafeda qolgan soyabon haqida yoqimli voqea.",
     "title_ru": "Забытый зонт",
     "title_uz": "Unutilgan soyabon",
-    "summary_uz": "Yomg‘irli kunda kafeda qolgan soyabon haqida yoqimli voqea.",
-    "xp_reward": 30,
-    "paragraphs": [
-      { "ru": "Вчера вечером начался сильный дождь, когда я выходила из офиса.", "stress": "Вчера́ ве́чером нача́лся си́льный дождь, когда́ я выходи́ла из о́фиса.", "uz": "Kecha kechqurun ofisdan chiqayotganimda kuchli yomg‘ir boshlandi." },
-      { "ru": "Я зашла в маленькое кафе, чтобы выпить кофе и подождать немного.", "stress": "Я зашла́ в ма́ленькое кафе́, что́бы вы́пить ко́фе и подожда́ть немно́го.", "uz": "Qahva ichib biroz kutish uchun kichik kafega kirdim." },
-      { "ru": "Когда я уходила, официант догнал меня и вернул мой синий зонт.", "stress": "Когда́ я уходи́ла, официа́нт догна́л меня́ и верну́л мой си́ний зонт.", "uz": "Ketayotganimda ofitsiant menga yetib olib, ko‘k soyabonimni qaytardi." }
-    ],
-    "glossary": [
-      { "ru": "сильный дождь", "stress": "си́льный дождь", "uz": "kuchli yomg‘ir" },
-      { "ru": "подождать", "stress": "подожда́ть", "uz": "kutmoq" },
-      { "ru": "официант", "stress": "официа́нт", "uz": "ofitsiant" },
-      { "ru": "догнать", "stress": "догна́ть", "uz": "yetib olmoq" },
-      { "ru": "вернуть", "stress": "верну́ть", "uz": "qaytarmoq" }
-    ],
-    "questions": [
-      { "id": "st_a2_02_q1", "prompt_uz": "Yomg‘ir qachon boshlandi?", "options": ["Ertalab", "Tushda", "Kechqurun", "Kechasi"], "correct_index": 2, "explanation_uz": "Matnda: «Вчера вечером начался сильный дождь»." },
-      { "id": "st_a2_02_q2", "prompt_uz": "U kafega nima uchun kirdi?", "options": ["Ovqatlanish uchun", "Do‘sti bilan uchrashish uchun", "Qahva ichib kutish uchun", "Ishlash uchun"], "correct_index": 2, "explanation_uz": "Matnda: «выпить кофе и подождать немного»." },
-      { "id": "st_a2_02_q3", "prompt_uz": "Ofitsiant nima qaytardi?", "options": ["Telefon", "Ko‘k soyabon", "Sumka", "Hamyon"], "correct_index": 1, "explanation_uz": "Matnda: «вернул мой синий зонт»." }
-    ]
+    "xp_reward": 30
   },
   {
+    "emoji": "📚",
+    "glossary": [
+      {
+        "ru": "переехать",
+        "stress": "перее́хать",
+        "uz": "ko‘chib o‘tmoq"
+      },
+      {
+        "ru": "тяжёлый",
+        "stress": "тяжёлый",
+        "uz": "og‘ir"
+      },
+      {
+        "ru": "коробка",
+        "stress": "коро́бка",
+        "uz": "quti"
+      },
+      {
+        "ru": "познакомиться",
+        "stress": "познако́миться",
+        "uz": "tanishmoq"
+      },
+      {
+        "ru": "общаться",
+        "stress": "обща́ться",
+        "uz": "muloqot qilmoq"
+      }
+    ],
     "id": "st_a2_03",
     "level": "A2",
-    "emoji": "📚",
+    "paragraphs": [
+      {
+        "ru": "Недавно в соседнюю квартиру переехал молодой программист из Казани.",
+        "stress": "Неда́вно в сосе́днюю кварти́ру перее́хал молодо́й программи́ст из Каза́ни.",
+        "uz": "Yaqinda qo‘shni kvartiraga Qozondan yosh dasturchi ko‘chib keldi."
+      },
+      {
+        "ru": "Он помог мне поднять тяжёлые коробки, и мы сразу познакомились.",
+        "stress": "Он помо́г мне подня́ть тяжёлые коро́бки, и мы сра́зу познако́мились.",
+        "uz": "U og‘ir qutilarni ko‘tarishga yordam berdi va biz darhol tanishib oldik."
+      },
+      {
+        "ru": "Теперь по выходным мы пьём чай и общаемся на русском языке.",
+        "stress": "Тепе́рь по выходны́м мы пьём чай и обща́емся на ру́сском языке́.",
+        "uz": "Endi dam olish kunlari choy ichib, rus tilida suhbatlashamiz."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 0,
+        "explanation_uz": "Matnda: «программист из Казани».",
+        "id": "st_a2_03_q1",
+        "options": [
+          "Qozondan",
+          "Moskvadan",
+          "Sanktdan",
+          "Olmaotadan"
+        ],
+        "prompt_uz": "Yangi qo‘shni qayerdan kelgan?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «помог мне поднять тяжёлые коробки».",
+        "id": "st_a2_03_q2",
+        "options": [
+          "Pul berdi",
+          "Qutilarni ko‘tardi",
+          "Ovqat pishirdi",
+          "Yo‘l ko‘rsatdi"
+        ],
+        "prompt_uz": "U qanday yordam berdi?"
+      },
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «общаемся на русском языке».",
+        "id": "st_a2_03_q3",
+        "options": [
+          "Sport bilan shug‘ullanishadi",
+          "Kinoga borishadi",
+          "Ruscha suhbatlashishadi",
+          "Xarid qilishadi"
+        ],
+        "prompt_uz": "Ular dam olish kunlari nima qilishadi?"
+      }
+    ],
+    "summary_uz": "Yangi qo‘shni bilan tanishuv va rus tilini birga mashq qilish.",
     "title_ru": "Новый сосед",
     "title_uz": "Yangi qo‘shni",
-    "summary_uz": "Yangi qo‘shni bilan tanishuv va rus tilini birga mashq qilish.",
-    "xp_reward": 30,
-    "paragraphs": [
-      { "ru": "Недавно в соседнюю квартиру переехал молодой программист из Казани.", "stress": "Неда́вно в сосе́днюю кварти́ру перее́хал молодо́й программи́ст из Каза́ни.", "uz": "Yaqinda qo‘shni kvartiraga Qozondan yosh dasturchi ko‘chib keldi." },
-      { "ru": "Он помог мне поднять тяжёлые коробки, и мы сразу познакомились.", "stress": "Он помо́г мне подня́ть тяжёлые коро́бки, и мы сра́зу познако́мились.", "uz": "U og‘ir qutilarni ko‘tarishga yordam berdi va biz darhol tanishib oldik." },
-      { "ru": "Теперь по выходным мы пьём чай и общаемся на русском языке.", "stress": "Тепе́рь по выходны́м мы пьём чай и обща́емся на ру́сском языке́.", "uz": "Endi dam olish kunlari choy ichib, rus tilida suhbatlashamiz." }
-    ],
-    "glossary": [
-      { "ru": "переехать", "stress": "перее́хать", "uz": "ko‘chib o‘tmoq" },
-      { "ru": "тяжёлый", "stress": "тяжёлый", "uz": "og‘ir" },
-      { "ru": "коробка", "stress": "коро́бка", "uz": "quti" },
-      { "ru": "познакомиться", "stress": "познако́миться", "uz": "tanishmoq" },
-      { "ru": "общаться", "stress": "обща́ться", "uz": "muloqot qilmoq" }
-    ],
-    "questions": [
-      { "id": "st_a2_03_q1", "prompt_uz": "Yangi qo‘shni qayerdan kelgan?", "options": ["Qozondan", "Moskvadan", "Sanktdan", "Olmaotadan"], "correct_index": 0, "explanation_uz": "Matnda: «программист из Казани»." },
-      { "id": "st_a2_03_q2", "prompt_uz": "U qanday yordam berdi?", "options": ["Pul berdi", "Qutilarni ko‘tardi", "Ovqat pishirdi", "Yo‘l ko‘rsatdi"], "correct_index": 1, "explanation_uz": "Matnda: «помог мне поднять тяжёлые коробки»." },
-      { "id": "st_a2_03_q3", "prompt_uz": "Ular dam olish kunlari nima qilishadi?", "options": ["Sport bilan shug‘ullanishadi", "Kinoga borishadi", "Ruscha suhbatlashishadi", "Xarid qilishadi"], "correct_index": 2, "explanation_uz": "Matnda: «общаемся на русском языке»." }
-    ]
+    "xp_reward": 30
   },
   {
+    "emoji": "💼",
+    "glossary": [
+      {
+        "ru": "волноваться",
+        "stress": "волнова́ться",
+        "uz": "hayajonlanmoq"
+      },
+      {
+        "ru": "дружелюбный",
+        "stress": "дружелю́бный",
+        "uz": "do‘stona"
+      },
+      {
+        "ru": "подробно",
+        "stress": "подро́бно",
+        "uz": "batafsil"
+      },
+      {
+        "ru": "процесс",
+        "stress": "проце́сс",
+        "uz": "jarayon"
+      },
+      {
+        "ru": "уверенность",
+        "stress": "уве́ренность",
+        "uz": "ishonch"
+      }
+    ],
     "id": "st_b1_01",
     "level": "B1",
-    "emoji": "💼",
+    "paragraphs": [
+      {
+        "ru": "В понедельник Тимур впервые пришёл в новый офис и немного волновался.",
+        "stress": "В понеде́льник Тиму́р впервы́е пришёл в но́вый о́фис и немно́го волнова́лся.",
+        "uz": "Dushanba kuni Timur yangi ofisga birinchi marta keldi va biroz hayajonlandi."
+      },
+      {
+        "ru": "Однако коллеги оказались дружелюбными и подробно объяснили все процессы.",
+        "stress": "Одна́ко колле́ги оказа́лись дружелю́бными и подро́бно объясни́ли все проце́ссы.",
+        "uz": "Biroq hamkasblar do‘stona bo‘lib chiqdi va barcha jarayonlarni batafsil tushuntirdi."
+      },
+      {
+        "ru": "К вечеру он уже закончил первую задачу и почувствовал уверенность.",
+        "stress": "К ве́черу он уже́ зако́нчил пе́рвую зада́чу и почу́вствовал уве́ренность.",
+        "uz": "Kechqurunga borib u birinchi vazifani tugatdi va o‘ziga ishonch his qildi."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 0,
+        "explanation_uz": "Matnda: «немного волновался».",
+        "id": "st_b1_01_q1",
+        "options": [
+          "Biroz hayajonlandi",
+          "Juda charchadi",
+          "Xafa bo‘ldi",
+          "Jahli chiqdi"
+        ],
+        "prompt_uz": "Timur dushanba kuni o‘zini qanday his qildi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «оказались дружелюбными и подробно объяснили».",
+        "id": "st_b1_01_q2",
+        "options": [
+          "Sovuq",
+          "Do‘stona va tushuntirib berishdi",
+          "E’tibor berishmadi",
+          "Shoshilishdi"
+        ],
+        "prompt_uz": "Hamkasblar qanday munosabatda bo‘lishdi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «почувствовал уверенность».",
+        "id": "st_b1_01_q3",
+        "options": [
+          "Qo‘rquv",
+          "O‘ziga ishonch",
+          "Holsizlik",
+          "Zerikish"
+        ],
+        "prompt_uz": "Kechqurun u nimani his qildi?"
+      }
+    ],
+    "summary_uz": "Yangi ishga chiqqan Timur jamoa bilan tanishadi va birinchi vazifani bajaradi.",
     "title_ru": "Первый день в офисе",
     "title_uz": "Ofisdagi birinchi kun",
-    "summary_uz": "Yangi ishga chiqqan Timur jamoa bilan tanishadi va birinchi vazifani bajaradi.",
-    "xp_reward": 35,
-    "paragraphs": [
-      { "ru": "В понедельник Тимур впервые пришёл в новый офис и немного волновался.", "stress": "В понеде́льник Тиму́р впервы́е пришёл в но́вый о́фис и немно́го волнова́лся.", "uz": "Dushanba kuni Timur yangi ofisga birinchi marta keldi va biroz hayajonlandi." },
-      { "ru": "Однако коллеги оказались дружелюбными и подробно объяснили все процессы.", "stress": "Одна́ко колле́ги оказа́лись дружелю́бными и подро́бно объясни́ли все проце́ссы.", "uz": "Biroq hamkasblar do‘stona bo‘lib chiqdi va barcha jarayonlarni batafsil tushuntirdi." },
-      { "ru": "К вечеру он уже закончил первую задачу и почувствовал уверенность.", "stress": "К ве́черу он уже́ зако́нчил пе́рвую зада́чу и почу́вствовал уве́ренность.", "uz": "Kechqurunga borib u birinchi vazifani tugatdi va o‘ziga ishonch his qildi." }
-    ],
-    "glossary": [
-      { "ru": "волноваться", "stress": "волнова́ться", "uz": "hayajonlanmoq" },
-      { "ru": "дружелюбный", "stress": "дружелю́бный", "uz": "do‘stona" },
-      { "ru": "подробно", "stress": "подро́бно", "uz": "batafsil" },
-      { "ru": "процесс", "stress": "проце́сс", "uz": "jarayon" },
-      { "ru": "уверенность", "stress": "уве́ренность", "uz": "ishonch" }
-    ],
-    "questions": [
-      { "id": "st_b1_01_q1", "prompt_uz": "Timur dushanba kuni o‘zini qanday his qildi?", "options": ["Biroz hayajonlandi", "Juda charchadi", "Xafa bo‘ldi", "Jahli chiqdi"], "correct_index": 0, "explanation_uz": "Matnda: «немного волновался»." },
-      { "id": "st_b1_01_q2", "prompt_uz": "Hamkasblar qanday munosabatda bo‘lishdi?", "options": ["Sovuq", "Do‘stona va tushuntirib berishdi", "E’tibor berishmadi", "Shoshilishdi"], "correct_index": 1, "explanation_uz": "Matnda: «оказались дружелюбными и подробно объяснили»." },
-      { "id": "st_b1_01_q3", "prompt_uz": "Kechqurun u nimani his qildi?", "options": ["Qo‘rquv", "O‘ziga ishonch", "Holsizlik", "Zerikish"], "correct_index": 1, "explanation_uz": "Matnda: «почувствовал уверенность»." }
-    ]
+    "xp_reward": 35
   },
   {
+    "emoji": "🎯",
+    "glossary": [
+      {
+        "ru": "терять мотивацию",
+        "stress": "теря́ть мотива́цию",
+        "uz": "ishtiyoqni yo‘qotmoq"
+      },
+      {
+        "ru": "эффективно",
+        "stress": "эффекти́вно",
+        "uz": "samarali"
+      },
+      {
+        "ru": "ежедневно",
+        "stress": "ежедне́вно",
+        "uz": "har kuni"
+      },
+      {
+        "ru": "перерыв",
+        "stress": "переры́в",
+        "uz": "tanaffus"
+      },
+      {
+        "ru": "заметный результат",
+        "stress": "заме́тный результа́т",
+        "uz": "sezilarli natija"
+      }
+    ],
     "id": "st_b1_02",
     "level": "B1",
-    "emoji": "🎯",
+    "paragraphs": [
+      {
+        "ru": "Многие ученики хотят выучить язык за один месяц, но быстро теряют мотивацию.",
+        "stress": "Мно́гие ученики́ хотя́т вы́учить язы́к за оди́н ме́сяц, но бы́стро теря́ют мотива́цию.",
+        "uz": "Ko‘p o‘quvchilar tilni bir oyda o‘rganishni xohlaydi, lekin tezda ishtiyoqni yo‘qotadi."
+      },
+      {
+        "ru": "Гораздо эффективнее заниматься по пятнадцать минут ежедневно без перерывов.",
+        "stress": "Гора́здо эффекти́внее занима́ться по пятна́дцать мину́т ежедне́вно без переры́вов.",
+        "uz": "Tanaffussiz har kuni o‘n besh daqiqa shug‘ullanish ancha samaraliroq."
+      },
+      {
+        "ru": "Через полгода такие маленькие шаги приносят заметный результат.",
+        "stress": "Че́рез полго́да таки́е ма́ленькие шаги́ прино́сят заме́тный результа́т.",
+        "uz": "Olti oydan keyin bunday kichik qadamlar sezilarli natija beradi."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «хотят выучить язык за один месяц».",
+        "id": "st_b1_02_q1",
+        "options": [
+          "Dars qimmat",
+          "Bir oyda o‘rganishni xohlashadi",
+          "Kitob yo‘q",
+          "Vaqt ko‘p"
+        ],
+        "prompt_uz": "Nega ko‘p o‘quvchilar ishtiyoqni yo‘qotadi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «по пятнадцать минут ежедневно».",
+        "id": "st_b1_02_q2",
+        "options": [
+          "Haftasiga bir marta 3 soat",
+          "Har kuni 15 daqiqa",
+          "Faqat dam olish kunlari",
+          "Oyda bir kun"
+        ],
+        "prompt_uz": "Qaysi usul samaraliroq deyilgan?"
+      },
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «Через полгода... заметный результат».",
+        "id": "st_b1_02_q3",
+        "options": [
+          "Bir kundan keyin",
+          "Bir haftadan keyin",
+          "Yarim yildan keyin",
+          "Besh yildan keyin"
+        ],
+        "prompt_uz": "Natija qachon seziladi?"
+      }
+    ],
+    "summary_uz": "Til o‘rganishda muntazamlik nega bir kunlik qattiq darsdan muhimroq.",
     "title_ru": "Маленькие шаги каждый день",
     "title_uz": "Har kuni kichik qadamlar",
-    "summary_uz": "Til o‘rganishda muntazamlik nega bir kunlik qattiq darsdan muhimroq.",
-    "xp_reward": 35,
-    "paragraphs": [
-      { "ru": "Многие ученики хотят выучить язык за один месяц, но быстро теряют мотивацию.", "stress": "Мно́гие ученики́ хотя́т вы́учить язы́к за оди́н ме́сяц, но бы́стро теря́ют мотива́цию.", "uz": "Ko‘p o‘quvchilar tilni bir oyda o‘rganishni xohlaydi, lekin tezda ishtiyoqni yo‘qotadi." },
-      { "ru": "Гораздо эффективнее заниматься по пятнадцать минут ежедневно без перерывов.", "stress": "Гора́здо эффекти́внее занима́ться по пятна́дцать мину́т ежедне́вно без переры́вов.", "uz": "Tanaffussiz har kuni o‘n besh daqiqa shug‘ullanish ancha samaraliroq." },
-      { "ru": "Через полгода такие маленькие шаги приносят заметный результат.", "stress": "Че́рез полго́да таки́е ма́ленькие шаги́ прино́сят заме́тный результа́т.", "uz": "Olti oydan keyin bunday kichik qadamlar sezilarli natija beradi." }
-    ],
-    "glossary": [
-      { "ru": "терять мотивацию", "stress": "теря́ть мотива́цию", "uz": "ishtiyoqni yo‘qotmoq" },
-      { "ru": "эффективно", "stress": "эффекти́вно", "uz": "samarali" },
-      { "ru": "ежедневно", "stress": "ежедне́вно", "uz": "har kuni" },
-      { "ru": "перерыв", "stress": "переры́в", "uz": "tanaffus" },
-      { "ru": "заметный результат", "stress": "заме́тный результа́т", "uz": "sezilarli natija" }
-    ],
-    "questions": [
-      { "id": "st_b1_02_q1", "prompt_uz": "Nega ko‘p o‘quvchilar ishtiyoqni yo‘qotadi?", "options": ["Dars qimmat", "Bir oyda o‘rganishni xohlashadi", "Kitob yo‘q", "Vaqt ko‘p"], "correct_index": 1, "explanation_uz": "Matnda: «хотят выучить язык за один месяц»." },
-      { "id": "st_b1_02_q2", "prompt_uz": "Qaysi usul samaraliroq deyilgan?", "options": ["Haftasiga bir marta 3 soat", "Har kuni 15 daqiqa", "Faqat dam olish kunlari", "Oyda bir kun"], "correct_index": 1, "explanation_uz": "Matnda: «по пятнадцать минут ежедневно»." },
-      { "id": "st_b1_02_q3", "prompt_uz": "Natija qachon seziladi?", "options": ["Bir kundan keyin", "Bir haftadan keyin", "Yarim yildan keyin", "Besh yildan keyin"], "correct_index": 2, "explanation_uz": "Matnda: «Через полгода... заметный результат»." }
-    ]
+    "xp_reward": 35
   },
   {
+    "emoji": "🛫",
+    "glossary": [
+      {
+        "ru": "перелёт",
+        "stress": "перелёт",
+        "uz": "parvoz"
+      },
+      {
+        "ru": "спокойно",
+        "stress": "споко́йно",
+        "uz": "xotirjam"
+      },
+      {
+        "ru": "заявление",
+        "stress": "заявле́ние",
+        "uz": "ariza"
+      },
+      {
+        "ru": "курьер",
+        "stress": "курье́р",
+        "uz": "kuryer"
+      },
+      {
+        "ru": "доставить",
+        "stress": "доста́вить",
+        "uz": "yetkazib bermoq"
+      }
+    ],
     "id": "st_b1_03",
     "level": "B1",
-    "emoji": "🛫",
+    "paragraphs": [
+      {
+        "ru": "После долгого перелёта Сардор заметил, что его чемодан не появился на ленте.",
+        "stress": "По́сле до́лгого перелёта Сардо́р заме́тил, что его́ чемода́н не появи́лся на ле́нте.",
+        "uz": "Uzoq parvozdan keyin Sardor chamadoni lentada chiqmaganini payqadi."
+      },
+      {
+        "ru": "Он спокойно обратился в службу розыска багажа и заполнил заявление.",
+        "stress": "Он споко́йно обрати́лся в слу́жбу ро́зыска багажа́ и запо́лнил заявле́ние.",
+        "uz": "U xotirjamlik bilan yuk qidiruv xizmatiga murojaat qilib, ariza to‘ldirdi."
+      },
+      {
+        "ru": "Уже на следующий день курьер доставил чемодан прямо в гостиницу.",
+        "stress": "Уже́ на сле́дующий день курье́р доста́вил чемода́н пря́мо в гости́ницу.",
+        "uz": "Ertasi kuniyoq kuryer chamadonni to‘g‘ri mehmonxonaga yetkazib berdi."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «его чемодан не появился на ленте».",
+        "id": "st_b1_03_q1",
+        "options": [
+          "Reys kechikdi",
+          "Chamadon chiqmadi",
+          "Pasport yo‘qoldi",
+          "Taksi kelmadi"
+        ],
+        "prompt_uz": "Aeroportda qanday muammo bo‘ldi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «обратился в службу розыска багажа и заполнил заявление».",
+        "id": "st_b1_03_q2",
+        "options": [
+          "Uyga ketdi",
+          "Yuk qidiruvga ariza yozdi",
+          "Yangi chamadon oldi",
+          "Politsiyaga bordi"
+        ],
+        "prompt_uz": "Sardor nima qildi?"
+      },
+      {
+        "correct_index": 0,
+        "explanation_uz": "Matnda: «на следующий день курьер доставил чемодан».",
+        "id": "st_b1_03_q3",
+        "options": [
+          "Ertasi kuni",
+          "Bir haftadan keyin",
+          "O‘sha soatda",
+          "Bir oydan keyin"
+        ],
+        "prompt_uz": "Chamadon qachon yetkazildi?"
+      }
+    ],
+    "summary_uz": "Aeroportda yuk kechikkanida qanday xotirjam va to‘g‘ri murojaat qilish.",
     "title_ru": "Потерянный чемодан",
     "title_uz": "Yo‘qolgan chamadon",
-    "summary_uz": "Aeroportda yuk kechikkanida qanday xotirjam va to‘g‘ri murojaat qilish.",
-    "xp_reward": 35,
-    "paragraphs": [
-      { "ru": "После долгого перелёта Сардор заметил, что его чемодан не появился на ленте.", "stress": "По́сле до́лгого перелёта Сардо́р заме́тил, что его́ чемода́н не появи́лся на ле́нте.", "uz": "Uzoq parvozdan keyin Sardor chamadoni lentada chiqmaganini payqadi." },
-      { "ru": "Он спокойно обратился в службу розыска багажа и заполнил заявление.", "stress": "Он споко́йно обрати́лся в слу́жбу ро́зыска багажа́ и запо́лнил заявле́ние.", "uz": "U xotirjamlik bilan yuk qidiruv xizmatiga murojaat qilib, ariza to‘ldirdi." },
-      { "ru": "Уже на следующий день курьер доставил чемодан прямо в гостиницу.", "stress": "Уже́ на сле́дующий день курье́р доста́вил чемода́н пря́мо в гости́ницу.", "uz": "Ertasi kuniyoq kuryer chamadonni to‘g‘ri mehmonxonaga yetkazib berdi." }
-    ],
-    "glossary": [
-      { "ru": "перелёт", "stress": "перелёт", "uz": "parvoz" },
-      { "ru": "спокойно", "stress": "споко́йно", "uz": "xotirjam" },
-      { "ru": "заявление", "stress": "заявле́ние", "uz": "ariza" },
-      { "ru": "курьер", "stress": "курье́р", "uz": "kuryer" },
-      { "ru": "доставить", "stress": "доста́вить", "uz": "yetkazib bermoq" }
-    ],
-    "questions": [
-      { "id": "st_b1_03_q1", "prompt_uz": "Aeroportda qanday muammo bo‘ldi?", "options": ["Reys kechikdi", "Chamadon chiqmadi", "Pasport yo‘qoldi", "Taksi kelmadi"], "correct_index": 1, "explanation_uz": "Matnda: «его чемодан не появился на ленте»." },
-      { "id": "st_b1_03_q2", "prompt_uz": "Sardor nima qildi?", "options": ["Uyga ketdi", "Yuk qidiruvga ariza yozdi", "Yangi chamadon oldi", "Politsiyaga bordi"], "correct_index": 1, "explanation_uz": "Matnda: «обратился в службу розыска багажа и заполнил заявление»." },
-      { "id": "st_b1_03_q3", "prompt_uz": "Chamadon qachon yetkazildi?", "options": ["Ertasi kuni", "Bir haftadan keyin", "O‘sha soatda", "Bir oydan keyin"], "correct_index": 0, "explanation_uz": "Matnda: «на следующий день курьер доставил чемодан»." }
-    ]
+    "xp_reward": 35
   },
   {
+    "emoji": "🤝",
+    "glossary": [
+      {
+        "ru": "настаивать",
+        "stress": "наста́ивать",
+        "uz": "qat’iy talab qilmoq"
+      },
+      {
+        "ru": "ограниченный",
+        "stress": "ограни́ченный",
+        "uz": "cheklangan"
+      },
+      {
+        "ru": "этап",
+        "stress": "эта́п",
+        "uz": "bosqich"
+      },
+      {
+        "ru": "компромисс",
+        "stress": "компроми́сс",
+        "uz": "murosa"
+      },
+      {
+        "ru": "соглашение",
+        "stress": "соглаше́ние",
+        "uz": "kelishuv"
+      }
+    ],
     "id": "st_b2_01",
     "level": "B2",
-    "emoji": "🤝",
+    "paragraphs": [
+      {
+        "ru": "Заказчик настаивал на запуске платформы к концу квартала, несмотря на ограниченный бюджет.",
+        "stress": "Зака́зчик наста́ивал на за́пуске платфо́рмы к концу́ кварта́ла, несмотря́ на ограни́ченный бюдже́т.",
+        "uz": "Buyurtmachi cheklangan byudjetga qaramay, platformani chorak oxirigacha ishga tushirishni talab qildi."
+      },
+      {
+        "ru": "Проанализировав риски, руководитель предложил разделить проект на два этапа.",
+        "stress": "Проанализи́ровав ри́ски, руководи́тель предложи́л раздели́ть прое́кт на два эта́па.",
+        "uz": "Xavflarni tahlil qilib, rahbar loyihani ikki bosqichga bo‘lishni taklif etdi."
+      },
+      {
+        "ru": "Благодаря аргументам стороны пришли к компромиссу и подписали соглашение.",
+        "stress": "Благодаря́ аргуме́нтам сто́роны пришли́ к компроми́ссу и подписа́ли соглаше́ние.",
+        "uz": "Dalillar tufayli tomonlar murosaga kelib, kelishuvni imzolashdi."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «настаивал на запуске платформы к концу квартала».",
+        "id": "st_b2_01_q1",
+        "options": [
+          "Byudjetni oshirishni",
+          "Chorak oxirigacha ishga tushirishni",
+          "Loyihani yopishni",
+          "Jamoani almashtirishni"
+        ],
+        "prompt_uz": "Buyurtmachi nimani talab qildi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «предложил разделить проект на два этапа».",
+        "id": "st_b2_01_q2",
+        "options": [
+          "Muddatni bir yilga cho‘zish",
+          "Loyihani 2 bosqichga bo‘lish",
+          "Rad etish",
+          "Narxni ikki baravar oshirish"
+        ],
+        "prompt_uz": "Rahbar qanday yechim taklif etdi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «пришли к компромиссу и подписали соглашение».",
+        "id": "st_b2_01_q3",
+        "options": [
+          "Janjal bilan",
+          "Murosa va kelishuv bilan",
+          "Hech qanday natijasiz",
+          "Keyingi yilga qoldirildi"
+        ],
+        "prompt_uz": "Uchrashuv qanday yakunlandi?"
+      }
+    ],
+    "summary_uz": "Mijoz va ishlab chiquvchi jamoa muddat bo‘yicha oqilona murosa topishi.",
     "title_ru": "Сложные переговоры",
     "title_uz": "Murakkab muzokaralar",
-    "summary_uz": "Mijoz va ishlab chiquvchi jamoa muddat bo‘yicha oqilona murosa topishi.",
-    "xp_reward": 40,
-    "paragraphs": [
-      { "ru": "Заказчик настаивал на запуске платформы к концу квартала, несмотря на ограниченный бюджет.", "stress": "Зака́зчик наста́ивал на за́пуске платфо́рмы к концу́ кварта́ла, несмотря́ на ограни́ченный бюдже́т.", "uz": "Buyurtmachi cheklangan byudjetga qaramay, platformani chorak oxirigacha ishga tushirishni talab qildi." },
-      { "ru": "Проанализировав риски, руководитель предложил разделить проект на два этапа.", "stress": "Проанализи́ровав ри́ски, руководи́тель предложи́л раздели́ть прое́кт на два эта́па.", "uz": "Xavflarni tahlil qilib, rahbar loyihani ikki bosqichga bo‘lishni taklif etdi." },
-      { "ru": "Благодаря аргументам стороны пришли к компромиссу и подписали соглашение.", "stress": "Благодаря́ аргуме́нтам сто́роны пришли́ к компроми́ссу и подписа́ли соглаше́ние.", "uz": "Dalillar tufayli tomonlar murosaga kelib, kelishuvni imzolashdi." }
-    ],
-    "glossary": [
-      { "ru": "настаивать", "stress": "наста́ивать", "uz": "qat’iy talab qilmoq" },
-      { "ru": "ограниченный", "stress": "ограни́ченный", "uz": "cheklangan" },
-      { "ru": "этап", "stress": "эта́п", "uz": "bosqich" },
-      { "ru": "компромисс", "stress": "компроми́сс", "uz": "murosa" },
-      { "ru": "соглашение", "stress": "соглаше́ние", "uz": "kelishuv" }
-    ],
-    "questions": [
-      { "id": "st_b2_01_q1", "prompt_uz": "Buyurtmachi nimani talab qildi?", "options": ["Byudjetni oshirishni", "Chorak oxirigacha ishga tushirishni", "Loyihani yopishni", "Jamoani almashtirishni"], "correct_index": 1, "explanation_uz": "Matnda: «настаивал на запуске платформы к концу квартала»." },
-      { "id": "st_b2_01_q2", "prompt_uz": "Rahbar qanday yechim taklif etdi?", "options": ["Muddatni bir yilga cho‘zish", "Loyihani 2 bosqichga bo‘lish", "Rad etish", "Narxni ikki baravar oshirish"], "correct_index": 1, "explanation_uz": "Matnda: «предложил разделить проект на два этапа»." },
-      { "id": "st_b2_01_q3", "prompt_uz": "Uchrashuv qanday yakunlandi?", "options": ["Janjal bilan", "Murosa va kelishuv bilan", "Hech qanday natijasiz", "Keyingi yilga qoldirildi"], "correct_index": 1, "explanation_uz": "Matnda: «пришли к компромиссу и подписали соглашение»." }
-    ]
+    "xp_reward": 40
   },
   {
+    "emoji": "💻",
+    "glossary": [
+      {
+        "ru": "удалённый формат",
+        "stress": "удалённый форма́т",
+        "uz": "masofaviy shakl"
+      },
+      {
+        "ru": "сэкономить",
+        "stress": "сэконо́мить",
+        "uz": "tejamoq"
+      },
+      {
+        "ru": "чёткий",
+        "stress": "чёткий",
+        "uz": "aniq"
+      },
+      {
+        "ru": "граница",
+        "stress": "грани́ца",
+        "uz": "chegara"
+      },
+      {
+        "ru": "уведомление",
+        "stress": "уведомле́ние",
+        "uz": "bildirishnoma"
+      }
+    ],
     "id": "st_b2_02",
     "level": "B2",
-    "emoji": "💻",
+    "paragraphs": [
+      {
+        "ru": "Перейдя на удалённый формат, компания сэкономила время сотрудников на дорогу.",
+        "stress": "Перейдя́ на удалённый форма́т, компа́ния сэконо́мила вре́мя сотру́дников на доро́гу.",
+        "uz": "Masofaviy shaklga o‘tgach, kompaniya xodimlarning yo‘lga ketadigan vaqtini tejadi."
+      },
+      {
+        "ru": "Тем не менее, без чётких договорённостей границы рабочего дня быстро стираются.",
+        "stress": "Тем не ме́нее, без чётких договорённостей грани́цы рабо́чего дня бы́стро стира́ются.",
+        "uz": "Shunga qaramay, aniq kelishuvlarsiz ish kuni chegaralari tez yo‘qoladi."
+      },
+      {
+        "ru": "Поэтому команда ввела правило отключать рабочие уведомления после семи вечера.",
+        "stress": "Поэ́тому кома́нда ввела́ пра́вило отключа́ть рабо́чие уведомле́ния по́сле семи́ ве́чера.",
+        "uz": "Shuning uchun jamoa kechki yettidan keyin ish bildirishnomalarini o‘chirish qoidasini kiritdi."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 0,
+        "explanation_uz": "Matnda: «сэкономила время сотрудников на дорогу».",
+        "id": "st_b2_02_q1",
+        "options": [
+          "Yo‘l vaqti tejaldi",
+          "Maosh tushdi",
+          "Ofis kengaydi",
+          "Xodimlar kamaydi"
+        ],
+        "prompt_uz": "Masofaviy ishning foydasi nimada bo‘ldi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «границы рабочего дня быстро стираются».",
+        "id": "st_b2_02_q2",
+        "options": [
+          "Internet o‘chadi",
+          "Ish kuni chegarasi yo‘qoladi",
+          "Mijozlar ketadi",
+          "Maosh kechikadi"
+        ],
+        "prompt_uz": "Qanday xavf paydo bo‘lishi mumkin?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «отключать рабочие уведомления после семи вечера».",
+        "id": "st_b2_02_q3",
+        "options": [
+          "Shanba kuni ishlash",
+          "19:00 dan keyin bildirishnomalarni o‘chirish",
+          "Kamera yoqish",
+          "Erta turish"
+        ],
+        "prompt_uz": "Jamoa qanday qoida kiritdi?"
+      }
+    ],
+    "summary_uz": "Gibrid va masofaviy ishlashda samaradorlik hamda ish-hayot muvozanati.",
     "title_ru": "Удалённая работа",
     "title_uz": "Masofaviy ish",
-    "summary_uz": "Gibrid va masofaviy ishlashda samaradorlik hamda ish-hayot muvozanati.",
-    "xp_reward": 40,
-    "paragraphs": [
-      { "ru": "Перейдя на удалённый формат, компания сэкономила время сотрудников на дорогу.", "stress": "Перейдя́ на удалённый форма́т, компа́ния сэконо́мила вре́мя сотру́дников на доро́гу.", "uz": "Masofaviy shaklga o‘tgach, kompaniya xodimlarning yo‘lga ketadigan vaqtini tejadi." },
-      { "ru": "Тем не менее, без чётких договорённостей границы рабочего дня быстро стираются.", "stress": "Тем не ме́нее, без чётких договорённостей грани́цы рабо́чего дня бы́стро стира́ются.", "uz": "Shunga qaramay, aniq kelishuvlarsiz ish kuni chegaralari tez yo‘qoladi." },
-      { "ru": "Поэтому команда ввела правило отключать рабочие уведомления после семи вечера.", "stress": "Поэ́тому кома́нда ввела́ пра́вило отключа́ть рабо́чие уведомле́ния по́сле семи́ ве́чера.", "uz": "Shuning uchun jamoa kechki yettidan keyin ish bildirishnomalarini o‘chirish qoidasini kiritdi." }
-    ],
-    "glossary": [
-      { "ru": "удалённый формат", "stress": "удалённый форма́т", "uz": "masofaviy shakl" },
-      { "ru": "сэкономить", "stress": "сэконо́мить", "uz": "tejamoq" },
-      { "ru": "чёткий", "stress": "чёткий", "uz": "aniq" },
-      { "ru": "граница", "stress": "грани́ца", "uz": "chegara" },
-      { "ru": "уведомление", "stress": "уведомле́ние", "uz": "bildirishnoma" }
-    ],
-    "questions": [
-      { "id": "st_b2_02_q1", "prompt_uz": "Masofaviy ishning foydasi nimada bo‘ldi?", "options": ["Yo‘l vaqti tejaldi", "Maosh tushdi", "Ofis kengaydi", "Xodimlar kamaydi"], "correct_index": 0, "explanation_uz": "Matnda: «сэкономила время сотрудников на дорогу»." },
-      { "id": "st_b2_02_q2", "prompt_uz": "Qanday xavf paydo bo‘lishi mumkin?", "options": ["Internet o‘chadi", "Ish kuni chegarasi yo‘qoladi", "Mijozlar ketadi", "Maosh kechikadi"], "correct_index": 1, "explanation_uz": "Matnda: «границы рабочего дня быстро стираются»." },
-      { "id": "st_b2_02_q3", "prompt_uz": "Jamoa qanday qoida kiritdi?", "options": ["Shanba kuni ishlash", "19:00 dan keyin bildirishnomalarni o‘chirish", "Kamera yoqish", "Erta turish"], "correct_index": 1, "explanation_uz": "Matnda: «отключать рабочие уведомления после семи вечера»." }
-    ]
+    "xp_reward": 40
   },
   {
+    "emoji": "🧠",
+    "glossary": [
+      {
+        "ru": "утверждать",
+        "stress": "утвержда́ть",
+        "uz": "ta’kidlamoq"
+      },
+      {
+        "ru": "устойчивый",
+        "stress": "усто́йчивый",
+        "uz": "barqaror"
+      },
+      {
+        "ru": "отложить",
+        "stress": "отложи́ть",
+        "uz": "keyinga qoldirmoq"
+      },
+      {
+        "ru": "регулярно",
+        "stress": "регуля́рно",
+        "uz": "muntazam"
+      },
+      {
+        "ru": "впечатляющий",
+        "stress": "впечатля́ющий",
+        "uz": "ta’sirli"
+      }
+    ],
     "id": "st_b2_03",
     "level": "B2",
-    "emoji": "🧠",
-    "title_ru": "Сила привычки",
-    "title_uz": "Odatning kuchi",
-    "summary_uz": "Yangi odatlarni qanday qilib bosimsiz va uzoq muddatli shakllantirish mumkin.",
-    "xp_reward": 40,
     "paragraphs": [
-      { "ru": "Психологи утверждают, что устойчивая привычка формируется благодаря простоте первого шага.", "stress": "Психо́логи утвержда́ют, что усто́йчивая привы́чка формиру́ется благодаря́ простоте́ пе́рвого ша́га.", "uz": "Psixologlarning ta’kidlashicha, barqaror odat birinchi qadamning soddaligi tufayli shakllanadi." },
-      { "ru": "Если задача кажется слишком сложной, мозг старается отложить её на завтра.", "stress": "Е́сли зада́ча ка́жется сли́шком сло́жной, мозг стара́ется отложи́ть её на за́втра.", "uz": "Agar vazifa haddan tashqari murakkab tuyulsa, miya uni ertaga qoldirishga intiladi." },
-      { "ru": "Снижая порог входа, человек действует регулярно и добивается впечатляющих результатов.", "stress": "Снижа́я поро́г вхо́да, челове́к де́йствует регуля́рно и добива́ется впечатля́ющих результа́тов.", "uz": "Boshlash to‘sig‘ini pasaytirgan odam muntazam harakat qiladi va ta’sirli natijalarga erishadi." }
-    ],
-    "glossary": [
-      { "ru": "утверждать", "stress": "утвержда́ть", "uz": "ta’kidlamoq" },
-      { "ru": "устойчивый", "stress": "усто́йчивый", "uz": "barqaror" },
-      { "ru": "отложить", "stress": "отложи́ть", "uz": "keyinga qoldirmoq" },
-      { "ru": "регулярно", "stress": "регуля́рно", "uz": "muntazam" },
-      { "ru": "впечатляющий", "stress": "впечатля́ющий", "uz": "ta’sirli" }
+      {
+        "ru": "Психологи утверждают, что устойчивая привычка формируется благодаря простоте первого шага.",
+        "stress": "Психо́логи утвержда́ют, что усто́йчивая привы́чка формиру́ется благодаря́ простоте́ пе́рвого ша́га.",
+        "uz": "Psixologlarning ta’kidlashicha, barqaror odat birinchi qadamning soddaligi tufayli shakllanadi."
+      },
+      {
+        "ru": "Если задача кажется слишком сложной, мозг старается отложить её на завтра.",
+        "stress": "Е́сли зада́ча ка́жется сли́шком сло́жной, мозг стара́ется отложи́ть её на за́втра.",
+        "uz": "Agar vazifa haddan tashqari murakkab tuyulsa, miya uni ertaga qoldirishga intiladi."
+      },
+      {
+        "ru": "Снижая порог входа, человек действует регулярно и добивается впечатляющих результатов.",
+        "stress": "Снижа́я поро́г вхо́да, челове́к де́йствует регуля́рно и добива́ется впечатля́ющих результа́тов.",
+        "uz": "Boshlash to‘sig‘ini pasaytirgan odam muntazam harakat qiladi va ta’sirli natijalarga erishadi."
+      }
     ],
     "questions": [
-      { "id": "st_b2_03_q1", "prompt_uz": "Barqaror odat nima tufayli shakllanadi?", "options": ["Qattiq jazodan", "Birinchi qadamning soddaligidan", "Ko‘p puldan", "Tasodifdan"], "correct_index": 1, "explanation_uz": "Matnda: «благодаря простоте первого шага»." },
-      { "id": "st_b2_03_q2", "prompt_uz": "Vazifa juda qiyin tuyulsa miya nima qiladi?", "options": ["Darhol bajaradi", "Ertaga qoldiradi", "Tezroq ishlaydi", "Musiqa qo‘yadi"], "correct_index": 1, "explanation_uz": "Matnda: «старается отложить её на завтра»." },
-      { "id": "st_b2_03_q3", "prompt_uz": "Muntazam harakat nimaga olib keladi?", "options": ["Ta’sirli natijalarga", "Charchoqqa", "Vaqtsizlikka", "Shubhaga"], "correct_index": 0, "explanation_uz": "Matnda: «добивается впечатляющих результатов»." }
-    ]
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «благодаря простоте первого шага».",
+        "id": "st_b2_03_q1",
+        "options": [
+          "Qattiq jazodan",
+          "Birinchi qadamning soddaligidan",
+          "Ko‘p puldan",
+          "Tasodifdan"
+        ],
+        "prompt_uz": "Barqaror odat nima tufayli shakllanadi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «старается отложить её на завтра».",
+        "id": "st_b2_03_q2",
+        "options": [
+          "Darhol bajaradi",
+          "Ertaga qoldiradi",
+          "Tezroq ishlaydi",
+          "Musiqa qo‘yadi"
+        ],
+        "prompt_uz": "Vazifa juda qiyin tuyulsa miya nima qiladi?"
+      },
+      {
+        "correct_index": 0,
+        "explanation_uz": "Matnda: «добивается впечатляющих результатов».",
+        "id": "st_b2_03_q3",
+        "options": [
+          "Ta’sirli natijalarga",
+          "Charchoqqa",
+          "Vaqtsizlikka",
+          "Shubhaga"
+        ],
+        "prompt_uz": "Muntazam harakat nimaga olib keladi?"
+      }
+    ],
+    "summary_uz": "Yangi odatlarni qanday qilib bosimsiz va uzoq muddatli shakllantirish mumkin.",
+    "title_ru": "Сила привычки",
+    "title_uz": "Odatning kuchi",
+    "xp_reward": 40
+  },
+  {
+    "emoji": "💊",
+    "glossary": [
+      {
+        "ru": "горло",
+        "stress": "го́рло",
+        "uz": "tomoq"
+      },
+      {
+        "ru": "кашель",
+        "stress": "ка́шель",
+        "uz": "yo‘tal"
+      },
+      {
+        "ru": "сироп",
+        "stress": "сиро́п",
+        "uz": "sirop"
+      },
+      {
+        "ru": "лекарство",
+        "stress": "лека́рство",
+        "uz": "dori"
+      },
+      {
+        "ru": "три раза",
+        "stress": "три ра́за",
+        "uz": "uch marta"
+      }
+    ],
+    "id": "st_a1_04",
+    "level": "A1",
+    "paragraphs": [
+      {
+        "ru": "Сегодня у Сардора болит горло и есть кашель.",
+        "stress": "Сего́дня у Сардо́ра боли́т го́рло и есть ка́шель.",
+        "uz": "Bugun Sardorning tomog‘i og‘riyapti va yo‘tali bor."
+      },
+      {
+        "ru": "Он идёт в аптеку рядом с домом и просит сироп.",
+        "stress": "Он идёт в апте́ку ря́дом с до́мом и про́сит сиро́п.",
+        "uz": "U uy yaqinidagi dorixonaga boradi va sirop so‘raydi."
+      },
+      {
+        "ru": "Фармацевт даёт лекарство и говорит пить его три раза в день.",
+        "stress": "Фармаце́вт даёт лека́рство и говори́т пить его́ три ра́за в день.",
+        "uz": "Dorixonachi dori beradi va uni kuniga uch marta ichishni aytadi."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «болит горло».",
+        "id": "st_a1_04_q1",
+        "options": [
+          "Oyog‘i",
+          "Tomog‘i",
+          "Qulog‘i",
+          "Qo‘li"
+        ],
+        "prompt_uz": "Sardorning qayeri og‘riyapti?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «и просит сироп».",
+        "id": "st_a1_04_q2",
+        "options": [
+          "Vitamin",
+          "Sirop",
+          "Shampun",
+          "Suv"
+        ],
+        "prompt_uz": "U dorixonadan nima so‘radi?"
+      },
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «пить его три раза в день».",
+        "id": "st_a1_04_q3",
+        "options": [
+          "Bir marta",
+          "Ikki marta",
+          "Uch marta",
+          "To‘rt marta"
+        ],
+        "prompt_uz": "Dorini kuniga necha marta ichish kerak?"
+      }
+    ],
+    "summary_uz": "Shamollagan Sardor dorixonadan dori va choy sotib oladi.",
+    "title_ru": "В аптеке",
+    "title_uz": "Dorixonada",
+    "xp_reward": 25
+  },
+  {
+    "emoji": "🛂",
+    "glossary": [
+      {
+        "ru": "копия",
+        "stress": "ко́пия",
+        "uz": "nusxa"
+      },
+      {
+        "ru": "бланк",
+        "stress": "бланк",
+        "uz": "blanka"
+      },
+      {
+        "ru": "очередь",
+        "stress": "о́чередь",
+        "uz": "navbat"
+      },
+      {
+        "ru": "печать",
+        "stress": "печа́ть",
+        "uz": "muhr"
+      },
+      {
+        "ru": "справка",
+        "stress": "спра́вка",
+        "uz": "ma’lumotnoma"
+      }
+    ],
+    "id": "st_a2_04",
+    "level": "A2",
+    "paragraphs": [
+      {
+        "ru": "Утром Дильноза проверила паспорт, копию и новый бланк.",
+        "stress": "У́тром Дильно́за прове́рила па́спорт, ко́пию и но́вый бланк.",
+        "uz": "Ertalab Dilnoza pasport, nusxa va yangi blankani tekshirdi."
+      },
+      {
+        "ru": "Она пришла в миграционный отдел до начала очереди.",
+        "stress": "Она́ пришла́ в миграцио́нный отде́л до нача́ла о́череди.",
+        "uz": "U navbat boshlanishidan oldin migratsiya bo‘limiga keldi."
+      },
+      {
+        "ru": "Инспектор поставил печать и сказал забрать справку через неделю.",
+        "stress": "Инспе́ктор поста́вил печа́ть и сказа́л забра́ть спра́вку че́рез неде́лю.",
+        "uz": "Inspektor muhr bosdi va ma’lumotnomani bir haftadan keyin olishni aytdi."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «проверила паспорт, копию и новый бланк».",
+        "id": "st_a2_04_q1",
+        "options": [
+          "Chipta va sumka",
+          "Pasport, nusxa va blanka",
+          "Kalit va telefon",
+          "Kitob va daftar"
+        ],
+        "prompt_uz": "Dilnoza ertalab nimalarni tekshirdi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «до начала очереди».",
+        "id": "st_a2_04_q2",
+        "options": [
+          "Kechqurun",
+          "Navbat boshlanishidan oldin",
+          "Tushdan keyin",
+          "Yopilgandan keyin"
+        ],
+        "prompt_uz": "U bo‘limga qachon keldi?"
+      },
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «через неделю».",
+        "id": "st_a2_04_q3",
+        "options": [
+          "Ertaga",
+          "Ikki kundan keyin",
+          "Bir haftadan keyin",
+          "Bir oydan keyin"
+        ],
+        "prompt_uz": "Ma’lumotnomani qachon olish mumkin?"
+      }
+    ],
+    "summary_uz": "Dilnoza ro‘yxatdan o‘tish uchun hujjatlarni tayyorlaydi.",
+    "title_ru": "Важные документы",
+    "title_uz": "Muhim hujjatlar",
+    "xp_reward": 30
+  },
+  {
+    "emoji": "💻",
+    "glossary": [
+      {
+        "ru": "ошибка",
+        "stress": "оши́бка",
+        "uz": "xato"
+      },
+      {
+        "ru": "сервер",
+        "stress": "се́рвер",
+        "uz": "server"
+      },
+      {
+        "ru": "резерв",
+        "stress": "резе́рв",
+        "uz": "zaxira nusxa"
+      },
+      {
+        "ru": "обновить",
+        "stress": "обнови́ть",
+        "uz": "yangilamoq"
+      },
+      {
+        "ru": "интерфейс",
+        "stress": "интерфе́йс",
+        "uz": "interfeys"
+      }
+    ],
+    "id": "st_b1_04",
+    "level": "B1",
+    "paragraphs": [
+      {
+        "ru": "Перед релизом команда нашла серьёзную ошибку на тестовом сервере.",
+        "stress": "Пе́ред рели́зом кома́нда нашла́ серьёзную оши́бку на те́стовом се́рвере.",
+        "uz": "Chiqarishdan oldin jamoa sinov serverida jiddiy xato topdi."
+      },
+      {
+        "ru": "Программисты быстро сделали резерв базы и обновили программу.",
+        "stress": "Программи́сты бы́стро сде́лали резе́рв ба́зы и обнови́ли програ́мму.",
+        "uz": "Dasturchilar tezda baza zaxirasini olib, dasturni yangilashdi."
+      },
+      {
+        "ru": "После проверки новый интерфейс начал работать без задержек.",
+        "stress": "По́сле прове́рки но́вый интерфе́йс на́чал рабо́тать без заде́ржек.",
+        "uz": "Tekshiruvdan keyin yangi interfeys kechikishlarsiz ishlay boshladi."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «на тестовом сервере».",
+        "id": "st_b1_04_q1",
+        "options": [
+          "Mobil telefonda",
+          "Sinov serverida",
+          "Hujjatda",
+          "Xatda"
+        ],
+        "prompt_uz": "Jamoa xatoni qayerda topdi?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «сделали резерв базы».",
+        "id": "st_b1_04_q2",
+        "options": [
+          "Serverni o‘chirishdi",
+          "Baza zaxirasini olishdi",
+          "Tanaffus qilishdi",
+          "Ofisdan chiqishdi"
+        ],
+        "prompt_uz": "Dasturni yangilashdan oldin nima qilishdi?"
+      },
+      {
+        "correct_index": 2,
+        "explanation_uz": "Matnda: «начал работать без задержек».",
+        "id": "st_b1_04_q3",
+        "options": [
+          "Sekin",
+          "Xato bilan",
+          "Kechikishlarsiz",
+          "O‘chiq holda"
+        ],
+        "prompt_uz": "Tekshiruvdan keyin interfeys qanday ishladi?"
+      }
+    ],
+    "summary_uz": "IT jamoa muhim server yangilanishini muvaffaqiyatli yakunlaydi.",
+    "title_ru": "Обновление проекта",
+    "title_uz": "Loyiha yangilanishi",
+    "xp_reward": 35
+  },
+  {
+    "emoji": "🤝",
+    "glossary": [
+      {
+        "ru": "аудит",
+        "stress": "ауди́т",
+        "uz": "audit / tekshiruv"
+      },
+      {
+        "ru": "бюджет",
+        "stress": "бюдже́т",
+        "uz": "byudjet"
+      },
+      {
+        "ru": "прибыль",
+        "stress": "при́быль",
+        "uz": "foyda"
+      },
+      {
+        "ru": "гарантия",
+        "stress": "гара́нтия",
+        "uz": "kafolat"
+      },
+      {
+        "ru": "лицензия",
+        "stress": "лице́нзия",
+        "uz": "litsenziya"
+      }
+    ],
+    "id": "st_b2_04",
+    "level": "B2",
+    "paragraphs": [
+      {
+        "ru": "После финансового аудита компания представила инвесторам прозрачный бюджет.",
+        "stress": "По́сле фина́нсового ауди́та компа́ния предста́вила инве́сторам прозра́чный бюдже́т.",
+        "uz": "Moliyaviy auditdan so‘ng kompaniya investorlarga shaffof byudjetni taqdim etdi."
+      },
+      {
+        "ru": "Партнёры высоко оценили рост прибыли и стабильные гарантии.",
+        "stress": "Партнёры высоко́ оцени́ли рост при́были и стаби́льные гара́нтии.",
+        "uz": "Hamkorlar foyda o‘sishi va barqaror kafolatlarni yuqori baholadilar."
+      },
+      {
+        "ru": "Стороны согласовали лицензию и подписали договор о сотрудничестве.",
+        "stress": "Сто́роны согласова́ли лице́нзию и подписа́ли догово́р о сотру́дничестве.",
+        "uz": "Tomonlar litsenziyani kelishib, hamkorlik shartnomasini imzoladilar."
+      }
+    ],
+    "questions": [
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «прозрачный бюджет».",
+        "id": "st_b2_04_q1",
+        "options": [
+          "Reklama",
+          "Shaffof byudjet",
+          "Yangi ofis",
+          "Taqvim"
+        ],
+        "prompt_uz": "Kompaniya investorlarga nimani taqdim etdi?"
+      },
+      {
+        "correct_index": 0,
+        "explanation_uz": "Matnda: «рост прибыли и стабильные гарантии».",
+        "id": "st_b2_04_q2",
+        "options": [
+          "Foyda o‘sishi va kafolatlarni",
+          "Xodimlar sonini",
+          "Ofis dizaynini",
+          "Tushlik vaqtini"
+        ],
+        "prompt_uz": "Hamkorlar nimani yuqori baholadilar?"
+      },
+      {
+        "correct_index": 1,
+        "explanation_uz": "Matnda: «подписали договор о сотрудничестве».",
+        "id": "st_b2_04_q3",
+        "options": [
+          "Muzokarani bekor qilishdi",
+          "Shartnoma imzolashdi",
+          "Auditni kechiktirishdi",
+          "Narxni oshirishdi"
+        ],
+        "prompt_uz": "Tomonlar oxirida nima qilishdi?"
+      }
+    ],
+    "summary_uz": "Kompaniya auditdan o‘tib, xalqaro investor bilan shartnoma tuzadi.",
+    "title_ru": "Новый инвестор",
+    "title_uz": "Yangi investor",
+    "xp_reward": 40
   }
 ]
