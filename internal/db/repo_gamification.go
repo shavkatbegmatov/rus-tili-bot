@@ -102,7 +102,7 @@ func (s *Store) SyncAndListAchievements(ctx context.Context, telegramID int64, t
 			levelDoneCount[prefix]++
 		}
 	}
-	completedLevels := make([]string, 0)
+	completedLevelsMap := map[string]bool{}
 	for lvl, total := range totalLessonsByLevel {
 		if total <= 0 {
 			continue
@@ -119,6 +119,17 @@ func (s *Store) SyncAndListAchievements(ctx context.Context, telegramID int64, t
 			prefix = "b2"
 		}
 		if prefix != "" && levelDoneCount[prefix] >= total {
+			completedLevelsMap[lvl] = true
+		}
+	}
+	if passedLevels, err := s.ListPassedExamLevels(ctx, telegramID); err == nil {
+		for _, lvl := range passedLevels {
+			completedLevelsMap[lvl] = true
+		}
+	}
+	completedLevels := make([]string, 0, len(completedLevelsMap))
+	for _, lvl := range []string{"A1", "A2", "B1", "B2"} {
+		if completedLevelsMap[lvl] {
 			completedLevels = append(completedLevels, lvl)
 		}
 	}

@@ -118,7 +118,7 @@ func (c *Client) GetUpdates(ctx context.Context, offset int64, timeoutSec int) (
 	payload := map[string]any{
 		"offset":          offset,
 		"timeout":         timeoutSec,
-		"allowed_updates": []string{"message", "callback_query"},
+		"allowed_updates": []string{"message", "callback_query", "inline_query"},
 	}
 	var updates []Update
 	err := c.callJSON(ctx, c.pollHTTP, "getUpdates", payload, &updates)
@@ -129,7 +129,7 @@ func (c *Client) GetUpdates(ctx context.Context, offset int64, timeoutSec int) (
 func (c *Client) SetWebhook(ctx context.Context, webhookURL, secretToken string) error {
 	payload := map[string]any{
 		"url":             webhookURL,
-		"allowed_updates": []string{"message", "callback_query"},
+		"allowed_updates": []string{"message", "callback_query", "inline_query"},
 	}
 	if secretToken != "" {
 		payload["secret_token"] = secretToken
@@ -154,6 +154,19 @@ func (c *Client) SetMyCommands(ctx context.Context, commands []BotCommand, scope
 // SetChatMenuButton sets the default Mini App menu button for private chats.
 func (c *Client) SetChatMenuButton(ctx context.Context, btn MenuButtonWebApp) error {
 	return c.callJSON(ctx, c.http, "setChatMenuButton", map[string]any{"menu_button": btn}, nil)
+}
+
+// AnswerInlineQuery responds to an incoming inline search query with article results.
+func (c *Client) AnswerInlineQuery(ctx context.Context, inlineQueryID string, results []InlineQueryResultArticle, cacheTime int) error {
+	if cacheTime < 0 {
+		cacheTime = 0
+	}
+	payload := map[string]any{
+		"inline_query_id": inlineQueryID,
+		"results":         results,
+		"cache_time":      cacheTime,
+	}
+	return c.callJSON(ctx, c.http, "answerInlineQuery", payload, nil)
 }
 
 // SendMessage sends an HTML-formatted message with optional inline keyboard.

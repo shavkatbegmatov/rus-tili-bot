@@ -114,6 +114,27 @@ func run() int {
 	defer stopSignals()
 
 	router.StartWorkers(rootCtx)
+	if piperTTS.IsEnabled() {
+		warm := make([]string, 0, 60)
+		for _, w := range catalog.VocabByLevel["A1"] {
+			warm = append(warm, w.Ru)
+			if len(warm) >= 45 {
+				break
+			}
+		}
+		for _, l := range catalog.LessonsByLevel["A1"] {
+			for _, p := range l.PracticePhrases {
+				warm = append(warm, p.Ru)
+				if len(warm) >= 60 {
+					break
+				}
+			}
+			if len(warm) >= 60 {
+				break
+			}
+		}
+		go ttsCache.WarmupLocal(rootCtx, warm, logger)
+	}
 
 	if cfg.BackupIntervalHours > 0 {
 		backupDir := filepath.Join(cfg.DataDir, "backups")

@@ -35,6 +35,7 @@ type Server struct {
 	tts           *ai.TTSCache
 	router        *bot.Router
 	logger        *slog.Logger
+	rl            *rateLimiter
 	httpServer    *http.Server
 	listener      net.Listener
 }
@@ -71,6 +72,7 @@ func NewServer(
 		tts:           tts,
 		router:        router,
 		logger:        logger,
+		rl:            newRateLimiter(25, 10),
 	}
 
 	mux := s.buildMux()
@@ -149,6 +151,7 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("POST /api/v1/srs/enroll-word", s.withAuth(s.handleSRSEnrollWord))
 	mux.Handle("POST /api/v1/srs/review", s.withAuth(s.handleSRSReview))
 	mux.Handle("GET /api/v1/vocab", s.withAuth(s.handleBrowseVocab))
+	mux.Handle("POST /api/v1/vocab/analyze", s.withAuth(s.withRateLimit(s.rl, s.handleAnalyzeWord)))
 	mux.Handle("GET /api/v1/vocab/custom", s.withAuth(s.handleListCustomWords))
 	mux.Handle("POST /api/v1/vocab/custom", s.withAuth(s.handleCreateCustomWord))
 	mux.Handle("DELETE /api/v1/vocab/custom/{word_id}", s.withAuth(s.handleDeleteCustomWord))
@@ -159,6 +162,8 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("POST /api/v1/quiz/daily/submit", s.withAuth(s.handleSubmitDailyQuiz))
 	mux.Handle("GET /api/v1/quiz/mistakes", s.withAuth(s.handleGetQuizMistakes))
 	mux.Handle("POST /api/v1/quiz/mistakes/submit", s.withAuth(s.handleSubmitQuizMistakes))
+	mux.Handle("GET /api/v1/exam/start", s.withAuth(s.withRateLimit(s.rl, s.handleStartExam)))
+	mux.Handle("POST /api/v1/exam/submit", s.withAuth(s.withRateLimit(s.rl, s.handleSubmitExam)))
 	mux.Handle("POST /api/v1/duel/create", s.withAuth(s.handleCreateDuel))
 	mux.Handle("GET /api/v1/duel/{code}", s.withAuth(s.handleGetDuel))
 	mux.Handle("POST /api/v1/duel/{code}/submit", s.withAuth(s.handleSubmitDuel))
@@ -180,8 +185,8 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("GET /api/v1/leaderboard", s.withAuth(s.handleLeaderboard))
 	mux.Handle("POST /api/v1/streak/freeze", s.withAuth(s.handleBuyStreakFreeze))
 	mux.Handle("GET /api/v1/ai/history", s.withAuth(s.handleGetAIHistory))
-	mux.Handle("POST /api/v1/ai/chat", s.withAuth(s.handleAIChat))
-	mux.Handle("POST /api/v1/ai/chat/audio", s.withAuth(s.handleAIChatAudio))
+	mux.Handle("POST /api/v1/ai/chat", s.withAuth(s.withRateLimit(s.rl, s.handleAIChat)))
+	mux.Handle("POST /api/v1/ai/chat/audio", s.withAuth(s.withRateLimit(s.rl, s.handleAIChatAudio)))
 	mux.Handle("DELETE /api/v1/ai/history", s.withAuth(s.handleClearAIHistory))
 
 	mux.Handle("GET /api/v1/roleplay", s.withAuth(s.handleListRolePlays))
@@ -192,8 +197,8 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("POST /api/v1/roleplay/{id}/finish", s.withAuth(s.handleFinishRolePlay))
 
 	mux.Handle("GET /api/v1/pronunciation/drills", s.withAuth(s.handleGetDrills))
-	mux.Handle("POST /api/v1/pronunciation/evaluate", s.withAuth(s.handleEvaluatePronunciation))
-	mux.Handle("GET /api/v1/tts", s.withAuth(s.handleTTS))
+	mux.Handle("POST /api/v1/pronunciation/evaluate", s.withAuth(s.withRateLimit(s.rl, s.handleEvaluatePronunciation)))
+	mux.Handle("GET /api/v1/tts", s.withAuth(s.withRateLimit(s.rl, s.handleTTS)))
 
 	sub, _ := fs.Sub(staticFS, "static")
 	fileServer := http.FileServer(http.FS(sub))
@@ -202,7 +207,7 @@ func (s *Server) buildMux() http.Handler {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
 			return
 		}
-		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+		if r.URL.Path == "/" || r.URL.Path == "/index.html" || r.URL.Path == "/sw.js" {
 			w.Header().Set("Cache-Control", "no-cache")
 		} else {
 			w.Header().Set("Cache-Control", "public, max-age=3600")

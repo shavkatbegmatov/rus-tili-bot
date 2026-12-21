@@ -150,6 +150,7 @@ func (r *Router) SetupCommands(ctx context.Context) {
 		{Command: "lessons", Description: "A1–B2 rus tili darslari"},
 		{Command: "stories", Description: "Qisqa hikoyalar (o‘qish va tinglash)"},
 		{Command: "words", Description: "So‘z yodlash kartochkalari (SRS)"},
+		{Command: "word", Description: "So‘z tahlili (kelishik va tuslanish)"},
 		{Command: "quiz", Description: "Kunlik 5 savolli test"},
 		{Command: "duel", Description: "Do‘st bilan 1v1 bellashuv"},
 		{Command: "listen", Description: "Tinglab tushunish mashqi"},
@@ -206,6 +207,10 @@ func (r *Router) safeHandle(parent context.Context, upd telegram.Update) {
 
 // HandleUpdate processes one Telegram update synchronously (also callable directly in tests).
 func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
+	if upd.InlineQuery != nil {
+		r.handleInlineQuery(ctx, upd.InlineQuery)
+		return
+	}
 	if upd.CallbackQuery != nil {
 		r.handleCallback(ctx, upd.CallbackQuery)
 		return
@@ -271,6 +276,10 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 		case "/words":
 			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
 			r.sendSRSCard(ctx, msg.Chat.ID, 0, user, false)
+		case "/word":
+			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
+			body := strings.TrimSpace(strings.TrimPrefix(text, strings.Fields(text)[0]))
+			r.handleWordCommand(ctx, msg.Chat.ID, user, body)
 		case "/quiz":
 			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
 			r.startQuiz(ctx, msg.Chat.ID, 0, user, "daily")

@@ -148,6 +148,7 @@ func (r *Router) sendHelp(ctx context.Context, chatID, messageID int64) {
 		"📚 <b>/lessons</b> — A1, A2, B1, B2 darajadagi darslar (o‘zbekcha qoidalar, urg‘ular, dialog va audio).\n" +
 		"📖 <b>/stories</b> — Darajali qisqa hikoyalar, lug‘at, audio va tushunish savollari.\n" +
 		"🃏 <b>/words</b> — SM-2 aqlli takrorlash (kartochkalar qiyin so‘zlarni ko‘proq, osonlarini kamroq ko‘rsatadi).\n" +
+		"🔎 <b>/word &lt;so‘z&gt;</b> — So‘zning urg‘usi, kelishik turlanishi yoki fe’l tuslanishi.\n" +
 		"🎯 <b>/quiz</b> — Darajangizga mos 5 savolli kunlik test.\n" +
 		"⚡ <b>/duel</b> — Do‘st bilan 1v1 bellashuv havolasi yaratish.\n" +
 		"🎧 <b>/listen</b> — Tinglab tushunish mashqi (audio → o‘zbekcha ma’no).\n" +

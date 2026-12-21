@@ -103,6 +103,43 @@ func (tc *TTSCache) Stats() (files int, bytes int64) {
 	return len(list), bytes
 }
 
+// WarmupLocal pre-generates cached WAV files using only the free local synthesizer (never Gemini TTS).
+func (tc *TTSCache) WarmupLocal(ctx context.Context, phrases []string, logger *slog.Logger) {
+	if tc == nil || tc.local == nil || !tc.local.IsEnabled() || len(phrases) == 0 {
+		return
+	}
+	const maxWarm = 60
+	warmed := 0
+	for _, raw := range phrases {
+		if ctx.Err() != nil || warmed >= maxWarm {
+			break
+		}
+		clean := strings.TrimSpace(raw)
+		if clean == "" || utf8.RuneCountInString(clean) > maxTTSRunes {
+			continue
+		}
+		localPath := filepath.Join(tc.dir, "local_"+cacheKey(clean, "piper", "ru")+".wav")
+		if _, ok := tc.readCached(localPath); ok {
+			continue
+		}
+		wav, err := tc.local.SynthesizeWAV(ctx, clean)
+		if err == nil && len(wav) > 44 {
+			tc.writeCache(localPath, wav)
+			warmed++
+		}
+		t := time.NewTimer(250 * time.Millisecond)
+		select {
+		case <-ctx.Done():
+			t.Stop()
+			return
+		case <-t.C:
+		}
+	}
+	if warmed > 0 && logger != nil {
+		logger.Info("local tts cache warmed up", "files", warmed)
+	}
+}
+
 // GetOrSynthesizeDialogue synthesizes each dialogue line and caches one continuous WAV with pauses.
 func (tc *TTSCache) GetOrSynthesizeDialogue(ctx context.Context, cacheID string, lines []string) ([]byte, error) {
 	if len(lines) == 0 {

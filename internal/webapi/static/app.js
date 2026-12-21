@@ -90,7 +90,11 @@
     pronEval: "",
     lbPeriod: "week", // week | all
     dashboard: null,
-    duel: null
+    duel: null,
+    exam: null,
+    examLevel: "A1",
+    examTimerId: null,
+    wordAnalysis: null
   };
 
   let backAction = null;
@@ -1131,6 +1135,148 @@
     }
   }
 
+  function stopExamTimer() {
+    if (state.examTimerId) {
+      clearInterval(state.examTimerId);
+      state.examTimerId = null;
+    }
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  async function startExam(level) {
+    stopExamTimer();
+    try {
+      const res = await api(`/api/v1/exam/start?level=${encodeURIComponent(level)}`);
+      state.exam = {
+        level: res.level,
+        duration_sec: res.duration_sec || 600,
+        remaining: res.duration_sec || 600,
+        pass_pct: res.pass_pct || 75,
+        questions: res.questions || [],
+        index: 0,
+        answers: [],
+        result: null,
+        startedAt: Date.now()
+      };
+      state.examTimerId = setInterval(() => {
+        if (!state.exam || state.exam.result) { stopExamTimer(); return; }
+        state.exam.remaining = Math.max(0, state.exam.duration_sec - Math.floor((Date.now() - state.exam.startedAt) / 1000));
+        const pill = document.getElementById("examTimer");
+        if (pill) {
+          pill.textContent = `⏱ ${formatMMSS(state.exam.remaining)}`;
+          pill.classList.toggle("urgent", state.exam.remaining <= 60);
+        }
+        if (state.exam.remaining <= 0) {
+          stopExamTimer();
+          submitExam();
+        }
+      }, 1000);
+      renderQuiz();
+    } catch (err) { showToast(err.message); }
+  }
+
+  async function submitExam() {
+    if (!state.exam || state.exam.result || state.exam.submitting) return;
+    stopExamTimer();
+    state.exam.submitting = true;
+    const ex = state.exam;
+    const elapsed = Math.floor((Date.now() - ex.startedAt) / 1000);
+    // Include unanswered questions as -1 so backend grades full exam size accurately.
+    const answeredMap = new Map(ex.answers.map((a) => [`${a.kind}:${a.id}`, a]));
+    const fullAnswers = ex.questions.map((q) => answeredMap.get(`${q.kind}:${q.id}`) || { id: q.id, kind: q.kind, selected_index: -1 });
+    try {
+      const res = await api("/api/v1/exam/submit", {
+        method: "POST",
+        json: { level: ex.level, duration_sec: elapsed, answers: fullAnswers }
+      });
+      ex.result = res;
+      ex.submitting = false;
+      await loadMe();
+      renderQuiz();
+    } catch (err) {
+      ex.submitting = false;
+      showToast(err.message);
+    }
+  }
+
+  function renderExamView(el, switcher, bindSwitcher) {
+    const ex = state.exam;
+    const closeExam = () => { stopExamTimer(); state.exam = null; setBackAction(null); renderQuiz(); };
+    setBackAction(closeExam);
+    if (ex.result) {
+      const r = ex.result;
+      const userName = state.me?.user?.first_name || "O‘quvchi";
+      el.innerHTML = switcher + `
+        <div class="card" style="text-align:center">
+          <div style="font-size:40px">${r.passed ? "🎓" : "📘"}</div>
+          <h2 class="card-title">${r.passed ? `Tabriklaymiz! ${esc(r.level)} imtihonidan o‘tdingiz!` : `${esc(r.level)} imtihoni yakunlandi`}</h2>
+          <p style="font-size:18px;font-weight:700;margin:6px 0">${r.score} / ${r.total} (${r.pct}%) · +${r.xp_awarded} XP ⭐</p>
+          <div class="muted">${r.passed ? "Sertifikatingiz ochildi!" : "O‘tish bali: 75%. Yana bir bor urinib ko‘ring!"}</div>
+          <div class="grid-2" style="margin-top:12px">
+            ${r.passed ? `<button class="btn btn-ok" id="btnExamCert">⬇️ Sertifikat (PNG)</button>` : `<button class="btn btn-primary" id="btnExamRetry">🔄 Qayta urinish</button>`}
+            <button class="btn" id="btnExamClose">⬅️ Testlar</button>
+          </div>
+        </div>
+        ${(r.results || []).slice(0, 15).map((item, idx) => {
+          const q = ex.questions.find((x) => x.id === item.id && x.kind === item.kind) || {};
+          return `
+            <div class="card">
+              <div style="font-weight:700">${idx + 1}. ${item.correct ? "✅ To‘g‘ri" : "❌ Noto‘g‘ri"}</div>
+              <div style="margin:4px 0">${esc(q.prompt_ru || q.prompt_uz || "")}</div>
+              ${!item.correct && q.options ? `<div class="muted">To‘g‘ri javob: <b>${esc(q.options[item.correct_index])}</b></div>` : ""}
+              <div class="muted" style="margin-top:4px">💡 ${esc(item.explanation_uz)}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+      bindSwitcher();
+      const certBtn = el.querySelector("#btnExamCert");
+      if (certBtn) certBtn.onclick = () => downloadCertificatePNG(userName, r.level);
+      const retryBtn = el.querySelector("#btnExamRetry");
+      if (retryBtn) retryBtn.onclick = () => startExam(r.level);
+      el.querySelector("#btnExamClose").onclick = closeExam;
+      return;
+    }
+
+    const q = ex.questions[ex.index];
+    if (!q) { submitExam(); return; }
+    const pct = Math.round(((ex.index + 1) / ex.questions.length) * 100);
+    el.innerHTML = switcher + `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span class="badge">🎓 ${esc(ex.level)} imtihon · ${ex.index + 1}/${ex.questions.length}</span>
+          <span id="examTimer" class="timer-pill ${ex.remaining <= 60 ? "urgent" : ""}">⏱ ${formatMMSS(ex.remaining)}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <p style="margin:10px 0 4px">${esc(q.prompt_uz)}</p>
+        ${q.prompt_ru ? `<h3 style="margin:4px 0 12px;font-size:18px">${esc(q.prompt_ru)}</h3>` : ""}
+        ${(q.options || []).map((opt, idx) => `
+          <button class="btn option-btn" data-exam-opt="${idx}">${esc(opt)}</button>
+        `).join("")}
+        <button class="btn btn-block" id="btnCancelExam" style="margin-top:6px">Bekor qilish</button>
+      </div>
+    `;
+    bindSwitcher();
+    el.querySelector("#btnCancelExam").onclick = closeExam;
+    el.querySelectorAll("[data-exam-opt]").forEach((b) => {
+      b.onclick = () => {
+        ex.answers.push({ id: q.id, kind: q.kind, selected_index: Number(b.dataset.examOpt) });
+        if (ex.index + 1 < ex.questions.length) {
+          ex.index++;
+          renderQuiz();
+        } else {
+          submitExam();
+        }
+      };
+    });
+  }
+
   function renderDuelView(el, switcher, bindSwitcher) {
     const d = state.duel;
     setBackAction(() => { state.duel = null; renderQuiz(); });
@@ -1266,17 +1412,30 @@
 
     setBackAction(null);
     if (state.quizMode === "menu") {
+      if (state.exam) {
+        renderExamView(el, switcher, bindSwitcher);
+        return;
+      }
       if (state.duel) {
         renderDuelView(el, switcher, bindSwitcher);
         return;
       }
       const mCount = state.me?.quiz_mistake_count || 0;
+      const exLvl = state.examLevel || state.me?.user?.level || "A1";
       el.innerHTML = switcher + `
         <div class="card">
           <h2 class="card-title">🎯 Kunlik bilim testi</h2>
           <p class="muted">Joriy darajangiz (${esc(state.me?.user?.level || "A1")}) bo‘yicha 5 ta tezkor savol va har biriga o‘zbekcha izoh.</p>
           <button class="btn btn-primary btn-block" id="btnStartDaily">Kunlik testni boshlash</button>
           ${mCount > 0 ? `<button class="btn btn-warn btn-block" id="btnStartMistakes" style="margin-top:8px">🔁 Xatolarimni yechish (${mCount})</button>` : ""}
+        </div>
+        <div class="card">
+          <h2 class="card-title">🎓 Daraja imtihoni (ТРКИ · 10 daqiqa)</h2>
+          <p class="muted">15 ta aralash savol (test + kelishik + fe’l). Kamida 75% to‘plab, sertifikatni oching!</p>
+          <div class="seg-tabs" style="margin-bottom:10px">
+            ${["A1", "A2", "B1", "B2"].map((lvl) => `<button class="seg-btn ${exLvl === lvl ? "active" : ""}" data-ex-lvl="${lvl}">${lvl}</button>`).join("")}
+          </div>
+          <button class="btn btn-primary btn-block" id="btnStartExam">🎓 ${esc(exLvl)} imtihonini boshlash</button>
         </div>
         <div class="card">
           <h2 class="card-title">⚡ Do‘st bilan bellashuv (1v1)</h2>
@@ -1298,6 +1457,10 @@
       const mBtn = el.querySelector("#btnStartMistakes");
       if (mBtn) mBtn.onclick = () => startQuiz("mistakes");
       el.querySelector("#btnStartPlacement").onclick = () => startQuiz("placement");
+      el.querySelectorAll("[data-ex-lvl]").forEach((b) => {
+        b.onclick = () => { state.examLevel = b.dataset.exLvl; renderQuiz(); };
+      });
+      el.querySelector("#btnStartExam").onclick = () => startExam(exLvl);
       el.querySelector("#btnCreateDuel").onclick = async () => {
         try {
           const res = await api("/api/v1/duel/create", { method: "POST" });
@@ -1992,6 +2155,15 @@
         ` : ""}
         <div class="muted" style="margin-top:8px">Topildi: <b>${state.vocabList.length}</b> ta so‘z</div>
       </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:4px">🔎 Chuqur so‘z tahlili (AI)</h3>
+        <div class="muted" style="margin-bottom:8px">Kelishik turlanishi, fe’l tuslanishi, urg‘u va misollar (keshlangan so‘zlar limitsiz).</div>
+        <form class="chat-input-row" id="wordAnalyzeForm">
+          <input class="text-input" id="wordAnalyzeInput" placeholder="Masalan: книга, идти, красивый..." value="${esc(state.wordAnalysis ? state.wordAnalysis.word : "")}" />
+          <button class="btn btn-primary" type="submit">Tahlil</button>
+        </form>
+        ${state.wordAnalysis ? `<div class="analysis-box"><b>${esc(state.wordAnalysis.word)}</b>${state.wordAnalysis.cached ? ` <span class="badge badge-done">kesh</span>` : ""}\n${esc(state.wordAnalysis.analysis)}</div>` : ""}
+      </div>
       ${shown.map((w) => `
         <div class="card example-box" style="margin-top:0;margin-bottom:8px">
           <div style="flex:1">
@@ -2000,12 +2172,30 @@
           </div>
           <div style="display:flex;gap:6px">
             <button class="btn btn-sm" data-say="${esc(w.ru)}">🔊</button>
+            <button class="btn btn-sm" data-analyze-w="${esc(w.ru)}" title="Tahlil">🔎</button>
             ${w.enrolled ? `<span class="badge badge-done">${w.mastered ? "✅" : "SRS"}</span>` : `<button class="btn btn-sm btn-primary" data-enroll-w="${esc(w.id)}">➕</button>`}
           </div>
         </div>
       `).join("")}
     `;
     bindSwitcher();
+    const runAnalyze = async (word) => {
+      const clean = String(word || "").trim();
+      if (!clean) return;
+      showToast("So‘z tahlil qilinmoqda...");
+      try {
+        const res = await api("/api/v1/vocab/analyze", { method: "POST", json: { word: clean } });
+        state.wordAnalysis = res;
+        renderSRS();
+      } catch (err) { showToast(err.message); }
+    };
+    el.querySelector("#wordAnalyzeForm").onsubmit = (e) => {
+      e.preventDefault();
+      runAnalyze(el.querySelector("#wordAnalyzeInput").value);
+    };
+    el.querySelectorAll("[data-analyze-w]").forEach((b) => {
+      b.onclick = () => runAnalyze(b.dataset.analyzeW);
+    });
     el.querySelector("#vocabSearchForm").onsubmit = (e) => {
       e.preventDefault();
       state.vocabQuery = el.querySelector("#vocabSearchInput").value;
@@ -2738,6 +2928,12 @@
       updateSpeedPill();
       showToast(state.audioRate === 0.75 ? "🐢 Sekin ovoz (0.75x)" : "▶ Oddiy ovoz (1.0x)");
     };
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
   }
 
   loadMe()

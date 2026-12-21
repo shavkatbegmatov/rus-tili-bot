@@ -80,7 +80,9 @@ body {
   padding: 5px 10px;
   border-radius: 999px;
   background: var(--surface);
+  color: var(--text);
   border: 1px solid var(--border);
+  font-family: inherit;
 }
 
 .pill-level {
@@ -168,6 +170,18 @@ body {
 
 .btn:active {
   transform: scale(0.98);
+}
+
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.text-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -631,4 +645,29 @@ body {
   border-radius: 10px;
   padding: 8px 10px;
   font-size: 12px;
+}
+
+.timer-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  color: var(--warn);
+}
+
+.timer-pill.urgent {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--danger);
+}
+
+.analysis-box {
+  white-space: pre-wrap;
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border);
 }

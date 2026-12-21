@@ -154,6 +154,17 @@ func (c *Client) Chat(ctx context.Context, mode, userLevel string, history []Cha
 	return c.converse(ctx, "chat", buildSystemPrompt(mode, userLevel), history, userText, 0.6)
 }
 
+// AnalyzeWord returns a concise Uzbek grammatical breakdown (stress, declension/conjugation, examples) for a Russian word.
+func (c *Client) AnalyzeWord(ctx context.Context, word, userLevel string) (string, error) {
+	sys := "Sen rus tili o‘qituvchisisan. Foydalanuvchi o‘zbek tilida o‘qiydi (daraja: " + normalizeLevel(userLevel) + "). " +
+		"Berilgan ruscha so‘z uchun qisqa va aniq tahlil ber (Telegram uchun, markdown jadvallarsiz):\n" +
+		"1) Urg‘u va talaffuz (kirillcha urg‘u belgisi + o‘zbekcha o‘qilishi)\n" +
+		"2) Ma’nosi, so‘z turkumi va jinsi (ot bo‘lsa м/ж/ср, fe’l bo‘lsa НСВ/СВ juftligi)\n" +
+		"3) Turlanishi (6 kelishik: И, Р, Д, В, Т, П) yoki hozirgi zamon tuslanishi (я, ты, он/она, мы, вы, они)\n" +
+		"4) 2 ta qisqa hayotiy misol (ruscha + o‘zbekcha tarjima)."
+	return c.converse(ctx, "word_analyze", sys, nil, strings.TrimSpace(word), 0.3)
+}
+
 // converse runs one text turn: the system prompt, the earlier turns and the new user message.
 func (c *Client) converse(ctx context.Context, op, sysPrompt string, history []ChatMessage, userText string, temp float64) (string, error) {
 	if !c.IsEnabled() {

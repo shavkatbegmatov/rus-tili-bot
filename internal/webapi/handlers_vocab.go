@@ -8,6 +8,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"rus_tili_bot/internal/ai"
 	"rus_tili_bot/internal/curriculum"
 	"rus_tili_bot/internal/db"
 )
@@ -140,4 +141,50 @@ func (s *Server) handleDeleteCustomWord(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (s *Server) handleAnalyzeWord(w http.ResponseWriter, r *http.Request, user db.User) {
+	var body struct {
+		Word string `json:"word"`
+	}
+	if err := decodeJSON(w, r, &body, 4096); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	word := strings.TrimSpace(body.Word)
+	if word == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "so‘z kiritilmadi"})
+		return
+	}
+	if utf8.RuneCountInString(word) > 60 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "so‘z 60 belgidan oshmasin"})
+		return
+	}
+	key := strings.ToLower(word)
+	if cached, ok, err := s.store.GetWordAnalysis(r.Context(), key); err == nil && ok {
+		writeJSON(w, http.StatusOK, map[string]any{"word": word, "analysis": cached, "cached": true})
+		return
+	}
+	if !s.gemini.IsEnabled() {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "AI tahlil hozircha o‘chiq (GEMINI_API_KEY kerak)"})
+		return
+	}
+	now := time.Now()
+	allowed, _, err := s.store.CheckAndIncrementAIRateLimit(r.Context(), user.TelegramID, s.aiDailyLimit, now)
+	if err != nil {
+		s.serverError(w, r, "failed to check ai quota", err)
+		return
+	}
+	if !allowed {
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "bugungi AI limitingiz tugadi"})
+		return
+	}
+	analysis, err := s.gemini.AnalyzeWord(r.Context(), word, user.Level)
+	if err != nil {
+		_ = s.store.RefundAIRequest(r.Context(), user.TelegramID, now)
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": ai.FriendlyErrorUz(err)})
+		return
+	}
+	_ = s.store.SaveWordAnalysis(r.Context(), key, analysis)
+	writeJSON(w, http.StatusOK, map[string]any{"word": word, "analysis": analysis, "cached": false})
 }
