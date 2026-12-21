@@ -8,10 +8,18 @@
   const state = {
     tab: "home",
     me: null,
+    lessonSection: "lessons", // lessons | stories
     lessonLevel: "A1",
     lessons: [],
     allLessonsMeta: null,
     activeLesson: null,
+    storyLevel: "A1",
+    stories: [],
+    activeStory: null,
+    storyShowUz: false,
+    storyAnswers: {},
+    storyResult: null,
+    activeGlossaryWord: null,
     srsSection: "cards", // cards | browse | custom
     srsLevel: "A1",
     srsCards: [],
@@ -80,7 +88,9 @@
     recording: false,
     recorderState: null,
     pronEval: "",
-    lbPeriod: "week" // week | all
+    lbPeriod: "week", // week | all
+    dashboard: null,
+    duel: null
   };
 
   let backAction = null;
@@ -319,9 +329,12 @@
         </div>
         <div id="lbBox"><div class="muted">Yuklanmoqda...</div></div>
       </div>
+
+      <div id="dashboardBox"><div class="card"><div class="muted">Statistika va topshiriqlar yuklanmoqda...</div></div></div>
     `;
 
     renderLeaderboard(el.querySelector("#lbBox"));
+    renderDashboardSections(el.querySelector("#dashboardBox"));
     el.querySelectorAll("[data-lb]").forEach((b) => {
       b.onclick = () => {
         state.lbPeriod = b.dataset.lb;
@@ -387,6 +400,206 @@
     });
   }
 
+  async function renderDashboardSections(box) {
+    if (!box) return;
+    try {
+      const d = await api("/api/v1/me/dashboard");
+      if (!box.isConnected) return;
+      state.dashboard = d;
+      const rec = d.recommendation;
+      const days = Array.isArray(d.activity_14d) ? d.activity_14d : [];
+      const maxXP = Math.max(10, ...days.map((x) => x.xp_earned || 0));
+      const quests = Array.isArray(d.weekly_quests) ? d.weekly_quests : [];
+      const badges = Array.isArray(d.achievements) ? d.achievements : [];
+      const doneLevels = Array.isArray(d.completed_levels) ? d.completed_levels : [];
+      const userName = state.me?.user?.first_name || "O‘quvchi";
+      const refLink = d.referral_link || "";
+      const refCount = d.referral_count || 0;
+      const refBonus = d.referral_bonus_xp || 50;
+
+      box.innerHTML = `
+        ${rec ? `
+          <div class="card rec-card">
+            <div class="muted" style="font-weight:700">🎯 Bugun sizga tavsiya</div>
+            <h3 class="card-title" style="margin-top:4px">${esc(rec.emoji)} ${esc(rec.title_uz)}</h3>
+            <div class="muted">${esc(rec.desc_uz)}</div>
+            <button class="btn btn-primary btn-sm" id="btnRecAction" style="margin-top:10px">${esc(rec.action_uz)} ➡️</button>
+          </div>
+        ` : ""}
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 class="card-title" style="margin:0">📊 14 kunlik faollik</h3>
+            <span class="muted">Jami: <b>${days.reduce((s, x) => s + (x.xp_earned || 0), 0)} XP</b></span>
+          </div>
+          <div class="xp-chart">
+            ${days.map((x) => {
+              const xp = x.xp_earned || 0;
+              const h = xp > 0 ? Math.max(12, Math.round((xp / maxXP) * 70)) : 4;
+              const dayNum = String(x.date || "").slice(8, 10);
+              return `<div class="xp-bar-col" title="${esc(x.date)}: ${xp} XP"><div class="xp-bar-fill ${xp === 0 ? "zero" : ""}" style="height:${h}px"></div><span class="xp-bar-label">${esc(dayNum)}</span></div>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:4px">🎯 Haftalik topshiriqlar</h3>
+          ${quests.map((q) => {
+            const pct = q.target > 0 ? Math.min(100, Math.round((q.progress / q.target) * 100)) : 0;
+            return `
+              <div class="quest-row">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div style="font-size:13.5px;font-weight:700">${esc(q.emoji)} ${esc(q.title_uz)}</div>
+                  ${q.claimed ? `<span class="badge badge-done">✅ Olindi</span>` : q.completed ? `<button class="btn btn-ok btn-sm" data-claim-quest="${esc(q.id)}">🎁 +${q.xp_reward} XP${q.grant_freeze ? " +🧊" : ""}</button>` : `<span class="muted">${q.progress}/${q.target}</span>`}
+                </div>
+                <div class="progress-track" style="height:6px;margin:6px 0 0"><div class="progress-fill" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 class="card-title" style="margin:0">🏅 Nishonlar</h3>
+            <span class="muted">${badges.filter((b) => b.unlocked).length} / ${badges.length}</span>
+          </div>
+          <div class="badge-grid">
+            ${badges.map((b) => `
+              <div class="badge-tile ${b.unlocked ? "" : "locked"}">
+                <span class="badge-emoji">${esc(b.emoji)}</span>
+                <div>
+                  <div style="font-size:12.5px;font-weight:700">${esc(b.title_uz)}</div>
+                  <div class="muted" style="font-size:11px">${esc(b.desc_uz)}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:4px">🎓 Sertifikat</h3>
+          ${doneLevels.length > 0 ? `
+            <div class="muted">Tabriklaymiz! Quyidagi daraja sertifikatini PNG rasm sifatida yuklab oling:</div>
+            <div class="chip-row" style="margin-top:8px">
+              ${doneLevels.map((lvl) => `<button class="btn btn-primary btn-sm" data-cert-lvl="${esc(lvl)}">⬇️ ${esc(lvl)} sertifikati (PNG)</button>`).join("")}
+            </div>
+          ` : `<div class="muted">Istalgan daraja (A1, A2, B1 yoki B2) darslarini to‘liq tugatganingizda, ismingiz yozilgan PNG sertifikat ochiladi.</div>`}
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:4px">👥 Do‘stlarni taklif qilish</h3>
+          <div class="muted">Taklif qilingan do‘stingiz birinchi mashqni bajarganda, ikkalangizga <b>+${refBonus} XP</b> beriladi. Hozirgacha: <b>${refCount}</b> nafar do‘st.</div>
+          ${refLink ? `
+            <div class="ref-box">
+              <input class="ref-input" id="refLinkInput" readonly value="${esc(refLink)}" />
+              <button class="btn btn-primary btn-sm" id="btnCopyRef">Nusxa</button>
+            </div>
+          ` : `<div class="muted" style="margin-top:6px">Bot havolasi ulanishi bilan bu yerda shaxsiy havola paydo bo‘ladi.</div>`}
+        </div>
+      `;
+
+      const recBtn = box.querySelector("#btnRecAction");
+      if (recBtn && rec) {
+        recBtn.onclick = async () => {
+          if (rec.target === "srs") { state.srsSection = "cards"; switchTab("srs"); }
+          else if (rec.target === "mistakes") { switchTab("quiz"); startQuiz("mistakes"); }
+          else if (rec.target === "lesson" && rec.lesson_id) {
+            state.lessonSection = "lessons";
+            state.activeLesson = await api(`/api/v1/lessons/${encodeURIComponent(rec.lesson_id)}`);
+            switchTab("lessons");
+          } else if (rec.target === "cases") { state.quizSection = "cases"; switchTab("quiz"); await loadCases().catch(() => {}); renderQuiz(); }
+          else if (rec.target === "verbs") { state.quizSection = "verbs"; switchTab("quiz"); await loadVerbs().catch(() => {}); renderQuiz(); }
+          else if (rec.target === "stories") { state.lessonSection = "stories"; switchTab("lessons"); }
+          else { switchTab("quiz"); startQuiz("daily"); }
+        };
+      }
+      box.querySelectorAll("[data-claim-quest]").forEach((btn) => {
+        btn.onclick = async () => {
+          btn.disabled = true;
+          try {
+            const res = await api(`/api/v1/quests/${encodeURIComponent(btn.dataset.claimQuest)}/claim`, { method: "POST" });
+            haptic("medium");
+            showToast(`🎁 +${res.xp_awarded} XP olindi${res.grant_freeze ? " (+1 muzlatish)" : ""}!`);
+            await loadMe();
+            renderDashboardSections(box);
+          } catch (err) {
+            showToast(err.message);
+            btn.disabled = false;
+          }
+        };
+      });
+      box.querySelectorAll("[data-cert-lvl]").forEach((btn) => {
+        btn.onclick = () => downloadCertificatePNG(userName, btn.dataset.certLvl);
+      });
+      const copyBtn = box.querySelector("#btnCopyRef");
+      if (copyBtn && refLink) {
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(refLink);
+            showToast("Havola nusxalandi!");
+          } catch (_) {
+            const inp = box.querySelector("#refLinkInput");
+            if (inp) { inp.select(); document.execCommand("copy"); showToast("Havola nusxalandi!"); }
+          }
+        };
+      }
+    } catch (_) {
+      if (box.isConnected) box.innerHTML = "";
+    }
+  }
+
+  function downloadCertificatePNG(learnerName, level) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 800;
+    const ctx = canvas.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 1200, 800);
+    grad.addColorStop(0, "#0f172a");
+    grad.addColorStop(1, "#1e3a8a");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1200, 800);
+
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(42, 42, 1116, 716);
+    ctx.strokeStyle = "rgba(245,158,11,0.4)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(62, 62, 1076, 676);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f59e0b";
+    ctx.font = "bold 32px sans-serif";
+    ctx.fillText("RUS TILI AKADEMIYASI", 600, 165);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 62px sans-serif";
+    ctx.fillText("SERTIFIKAT", 600, 250);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "28px sans-serif";
+    ctx.fillText("Ushbu sertifikat tasdiqlaydiki,", 600, 330);
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "bold 54px sans-serif";
+    ctx.fillText(String(learnerName || "O‘quvchi").slice(0, 36), 600, 415);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "30px sans-serif";
+    ctx.fillText(`rus tilining ${level} daraja darslarini`, 600, 490);
+    ctx.fillText("muvaffaqiyatli yakunladi!", 600, 535);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "24px sans-serif";
+    ctx.fillText(new Date().toISOString().slice(0, 10) + " · @rusedu_uz_bot", 600, 665);
+
+    const url = canvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `rusedu-sertifikat-${level}.png`;
+    a.click();
+    showToast(`🎓 ${level} sertifikati tayyor!`);
+  }
+
   async function renderLeaderboard(box) {
     const period = state.lbPeriod;
     try {
@@ -419,6 +632,28 @@
   // ---- LESSONS TAB ----
   async function renderLessons() {
     const el = document.getElementById("tab-lessons");
+    const switcher = `
+      <div class="seg-tabs">
+        <button class="seg-btn ${state.lessonSection === "lessons" ? "active" : ""}" data-lsec="lessons">📚 Darslar</button>
+        <button class="seg-btn ${state.lessonSection === "stories" ? "active" : ""}" data-lsec="stories">📖 Hikoyalar</button>
+      </div>
+    `;
+    const bindSwitcher = () => {
+      el.querySelectorAll("[data-lsec]").forEach((b) => {
+        b.onclick = () => {
+          state.lessonSection = b.dataset.lsec;
+          state.activeLesson = null;
+          state.activeStory = null;
+          state.storyResult = null;
+          setBackAction(null);
+          renderLessons();
+        };
+      });
+    };
+    if (state.lessonSection === "stories") {
+      await renderStoriesSection(el, switcher, bindSwitcher);
+      return;
+    }
     if (state.activeLesson) {
       const { lesson, completed } = state.activeLesson;
       const goBack = () => {
@@ -535,7 +770,7 @@
       const done = list.filter((x) => x.completed).length;
       return `${lvl} (${done}/${list.length})`;
     };
-    el.innerHTML = `
+    el.innerHTML = switcher + `
       <div class="seg-tabs">
         ${["A1", "A2", "B1", "B2"].map((lvl) => `<button class="seg-btn ${state.lessonLevel === lvl ? "active" : ""}" data-lvl="${lvl}">${countBadge(lvl)}</button>`).join("")}
       </div>
@@ -550,6 +785,7 @@
         </div>
       `).join("")}
     `;
+    bindSwitcher();
     el.querySelectorAll("[data-lvl]").forEach((b) => {
       b.onclick = () => {
         state.lessonLevel = b.dataset.lvl;
@@ -559,6 +795,156 @@
     el.querySelectorAll("[data-open-lesson]").forEach((card) => {
       card.onclick = async () => {
         state.activeLesson = await api(`/api/v1/lessons/${card.dataset.openLesson}`);
+        renderLessons();
+      };
+    });
+  }
+
+  // ---- GRADED STORIES SECTION ----
+  async function playStoryAudio(storyId) {
+    haptic("light");
+    showToast("Hikoya audiosi tayyorlanmoqda...");
+    try {
+      const headers = {};
+      if (tg && tg.initData) headers["X-Telegram-Init-Data"] = tg.initData;
+      const res = await fetch(`/api/v1/stories/${encodeURIComponent(storyId)}/audio`, { headers });
+      if (!res.ok) throw new Error("Hikoya audiosi yaratib bo‘lmadi");
+      const blob = await res.blob();
+      await playAudioBlobURL(URL.createObjectURL(blob));
+    } catch (err) { showToast(err.message); }
+  }
+
+  async function renderStoriesSection(el, switcher, bindSwitcher) {
+    if (state.activeStory) {
+      const st = state.activeStory.story;
+      const goBack = () => {
+        state.activeStory = null;
+        state.storyResult = null;
+        state.activeGlossaryWord = null;
+        setBackAction(null);
+        renderLessons();
+      };
+      setBackAction(goBack);
+      const gl = state.activeGlossaryWord;
+      const qs = st.questions || [];
+      el.innerHTML = switcher + `
+        <button class="btn btn-sm" id="btnStoryBack" style="margin-bottom:10px">⬅️ Hikoyalar ro‘yxati</button>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="badge">${esc(st.level)} · +${st.xp_reward} XP</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm btn-primary" id="btnStoryAudio">🔊 Tinglash</button>
+              <button class="btn btn-sm" id="btnStoryToggleUz">${state.storyShowUz ? "🙈 Tarjimani yashirish" : "🇺🇿 Tarjima"}</button>
+            </div>
+          </div>
+          <h2 class="card-title" style="margin-top:8px">${esc(st.emoji)} ${esc(st.title_uz)}</h2>
+          <div class="muted" style="margin-bottom:10px">${esc(st.title_ru)}</div>
+          ${(st.paragraphs || []).map((p) => `
+            <div class="example-box" style="align-items:flex-start">
+              <div style="flex:1">
+                <div style="font-size:15px;line-height:1.5">${esc(p.stress || p.ru)}</div>
+                ${state.storyShowUz ? `<div class="muted" style="margin-top:4px">🇺🇿 ${esc(p.uz)}</div>` : ""}
+              </div>
+              <button class="btn btn-sm" data-say="${esc(p.ru)}">🔊</button>
+            </div>
+          `).join("")}
+        </div>
+        <div class="card">
+          <h3 class="card-title">📚 Muhim so‘zlar (bosing!)</h3>
+          <div class="chip-row">
+            ${(st.glossary || []).map((g, i) => `<button class="chip ${gl && gl.ru === g.ru ? "active" : ""}" data-gl="${i}">${esc(g.ru)}</button>`).join("")}
+          </div>
+          ${gl ? `
+            <div class="example-box" style="margin-top:10px">
+              <div style="flex:1">
+                <div style="font-weight:700">${esc(gl.stress || gl.ru)}</div>
+                <div class="muted">${esc(gl.uz)}</div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-sm" data-say="${esc(gl.ru)}">🔊</button>
+                <button class="btn btn-sm btn-primary" id="btnSaveGlWord">➕ SRS</button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+        <div class="card">
+          <h3 class="card-title">📝 Tushunish savollari</h3>
+          ${qs.map((q, qi) => `
+            <div style="margin-bottom:12px">
+              <div style="font-weight:700;margin-bottom:6px">${qi + 1}. ${esc(q.prompt_uz)}</div>
+              ${(q.options || []).map((opt, oi) => `<button class="btn option-btn ${state.storyAnswers[q.id] === oi ? "selected" : ""}" data-sq="${esc(q.id)}" data-so="${oi}">${esc(opt)}</button>`).join("")}
+            </div>
+          `).join("")}
+          <button class="btn btn-primary btn-block" id="btnSubmitStory">✅ Javoblarni tekshirish</button>
+          ${state.storyResult ? `
+            <div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(16,185,129,0.14)">
+              <div style="font-weight:800">🏁 Natija: ${state.storyResult.score} / ${state.storyResult.total} · +${state.storyResult.xp_awarded} XP ⭐</div>
+              ${(state.storyResult.results || []).map((res, i) => `<div class="muted" style="margin-top:4px">${i + 1}. ${res.correct ? "✅" : "❌"} ${esc(res.explanation_uz)}</div>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+      bindSwitcher();
+      el.querySelector("#btnStoryBack").onclick = goBack;
+      el.querySelector("#btnStoryAudio").onclick = () => playStoryAudio(st.id);
+      el.querySelector("#btnStoryToggleUz").onclick = () => { state.storyShowUz = !state.storyShowUz; renderLessons(); };
+      el.querySelectorAll("[data-say]").forEach((b) => { b.onclick = () => speakText(b.dataset.say); });
+      el.querySelectorAll("[data-gl]").forEach((b) => {
+        b.onclick = () => { state.activeGlossaryWord = st.glossary[Number(b.dataset.gl)]; renderLessons(); };
+      });
+      const saveGl = el.querySelector("#btnSaveGlWord");
+      if (saveGl && gl) {
+        saveGl.onclick = async () => {
+          try {
+            await api("/api/v1/vocab/custom", { method: "POST", json: { ru: gl.ru, uz: gl.uz } });
+            showToast("✅ Shaxsiy SRS lug‘atga qo‘shildi!");
+          } catch (err) { showToast(err.message); }
+        };
+      }
+      el.querySelectorAll("[data-sq]").forEach((b) => {
+        b.onclick = () => { state.storyAnswers[b.dataset.sq] = Number(b.dataset.so); renderLessons(); };
+      });
+      el.querySelector("#btnSubmitStory").onclick = async () => {
+        const answers = qs.map((q) => ({ question_id: q.id, selected_index: state.storyAnswers[q.id] ?? -1 }));
+        try {
+          state.storyResult = await api(`/api/v1/stories/${encodeURIComponent(st.id)}/submit`, { method: "POST", json: { answers } });
+          await loadMe();
+          showToast(state.storyResult.xp_awarded > 0 ? `+${state.storyResult.xp_awarded} XP 🎉` : "Natija saqlandi");
+          renderLessons();
+        } catch (err) { showToast(err.message); }
+      };
+      return;
+    }
+
+    setBackAction(null);
+    const data = await api(`/api/v1/stories?level=${encodeURIComponent(state.storyLevel)}`);
+    state.stories = data.stories || [];
+    el.innerHTML = switcher + `
+      <div class="seg-tabs">
+        ${["A1", "A2", "B1", "B2"].map((lvl) => `<button class="seg-btn ${state.storyLevel === lvl ? "active" : ""}" data-slvl="${lvl}">${lvl}</button>`).join("")}
+      </div>
+      ${state.stories.map((st) => `
+        <div class="card lesson-item" data-open-story="${esc(st.id)}">
+          <div>
+            <span class="badge ${st.completed ? "badge-done" : ""}">${st.completed ? "✅ O‘qilgan" : `${esc(st.level)} · +${st.xp_reward} XP`}</span>
+            <h3 class="card-title" style="margin-top:6px">${esc(st.emoji)} ${esc(st.title_uz)}</h3>
+            <div class="muted">${esc(st.title_ru)} — ${esc(st.summary_uz)}</div>
+          </div>
+          <span style="font-size:20px">➡️</span>
+        </div>
+      `).join("")}
+    `;
+    bindSwitcher();
+    el.querySelectorAll("[data-slvl]").forEach((b) => {
+      b.onclick = () => { state.storyLevel = b.dataset.slvl; renderLessons(); };
+    });
+    el.querySelectorAll("[data-open-story]").forEach((card) => {
+      card.onclick = async () => {
+        state.activeStory = await api(`/api/v1/stories/${encodeURIComponent(card.dataset.openStory)}`);
+        state.storyShowUz = false;
+        state.storyAnswers = {};
+        state.storyResult = null;
+        state.activeGlossaryWord = null;
         renderLessons();
       };
     });
@@ -745,6 +1131,85 @@
     }
   }
 
+  function renderDuelView(el, switcher, bindSwitcher) {
+    const d = state.duel;
+    setBackAction(() => { state.duel = null; renderQuiz(); });
+    if (d.submitted || d.result) {
+      const entries = (d.result && d.result.entries) || d.entries || [];
+      el.innerHTML = switcher + `
+        <div class="card" style="text-align:center">
+          <div style="font-size:36px">⚡</div>
+          <h2 class="card-title">1v1 Bellashuv natijalari</h2>
+          <div class="muted">Kod: <b>${esc(d.code)}</b> · ${esc(d.level)}</div>
+          ${d.result ? `<p style="font-size:18px;font-weight:700;margin:8px 0">${d.result.score} / ${d.result.total} · +${d.result.xp_awarded} XP ⭐</p>` : ""}
+          ${d.share_url ? `<div class="ref-box"><input class="ref-input" readonly value="${esc(d.share_url)}" /><button class="btn btn-primary btn-sm" id="btnCopyDuel">Nusxa</button></div>` : ""}
+          <div style="margin-top:12px;text-align:left">
+            ${entries.length === 0 ? `<div class="muted">Hozircha natijalar yo‘q.</div>` : entries.map((e, i) => `
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+                <span><b>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1) + "."}</b> ${esc(e.first_name)}</span>
+                <span><b>${e.score} / ${e.total}</b></span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="grid-2" style="margin-top:12px">
+            <button class="btn" id="btnRefreshDuel">🔄 Yangilash</button>
+            <button class="btn btn-primary" id="btnCloseDuel">⬅️ Testlar</button>
+          </div>
+        </div>
+      `;
+      bindSwitcher();
+      const cp = el.querySelector("#btnCopyDuel");
+      if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(d.share_url); showToast("Havola nusxalandi!"); } catch (_) {} };
+      el.querySelector("#btnRefreshDuel").onclick = async () => {
+        try {
+          const fresh = await api(`/api/v1/duel/${encodeURIComponent(d.code)}`);
+          state.duel = Object.assign({}, d, fresh);
+          renderQuiz();
+        } catch (err) { showToast(err.message); }
+      };
+      el.querySelector("#btnCloseDuel").onclick = () => { state.duel = null; setBackAction(null); renderQuiz(); };
+      return;
+    }
+
+    const qs = d.questions || [];
+    const q = qs[d.index];
+    if (!q) { state.duel = null; renderQuiz(); return; }
+    el.innerHTML = switcher + `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="badge">⚡ Bellashuv · ${esc(d.code)}</span>
+          <span class="muted">${d.index + 1} / ${qs.length}</span>
+        </div>
+        <p style="margin:10px 0 4px">${esc(q.prompt_uz)}</p>
+        ${q.prompt_ru ? `<h3 style="margin:4px 0 12px;font-size:18px">${esc(q.prompt_ru)}</h3>` : ""}
+        ${(q.options || []).map((opt, idx) => `
+          <button class="btn option-btn" data-duel-opt="${idx}">${esc(opt)}</button>
+        `).join("")}
+        <button class="btn btn-block" id="btnCancelDuel" style="margin-top:6px">Bekor qilish</button>
+      </div>
+    `;
+    bindSwitcher();
+    el.querySelector("#btnCancelDuel").onclick = () => { state.duel = null; setBackAction(null); renderQuiz(); };
+    el.querySelectorAll("[data-duel-opt]").forEach((b) => {
+      b.onclick = async () => {
+        d.answers.push({ question_id: q.id, selected_index: Number(b.dataset.duelOpt) });
+        if (d.index + 1 < qs.length) {
+          d.index++;
+          renderQuiz();
+          return;
+        }
+        try {
+          const res = await api(`/api/v1/duel/${encodeURIComponent(d.code)}/submit`, { method: "POST", json: { answers: d.answers } });
+          d.result = res;
+          d.submitted = true;
+          d.entries = res.entries || [];
+          await loadMe();
+          renderQuiz();
+        } catch (err) { showToast(err.message); }
+      };
+    });
+  }
+
   function renderQuiz() {
     const el = document.getElementById("tab-quiz");
     const switcher = `
@@ -801,6 +1266,10 @@
 
     setBackAction(null);
     if (state.quizMode === "menu") {
+      if (state.duel) {
+        renderDuelView(el, switcher, bindSwitcher);
+        return;
+      }
       const mCount = state.me?.quiz_mistake_count || 0;
       el.innerHTML = switcher + `
         <div class="card">
@@ -808,6 +1277,15 @@
           <p class="muted">Joriy darajangiz (${esc(state.me?.user?.level || "A1")}) bo‘yicha 5 ta tezkor savol va har biriga o‘zbekcha izoh.</p>
           <button class="btn btn-primary btn-block" id="btnStartDaily">Kunlik testni boshlash</button>
           ${mCount > 0 ? `<button class="btn btn-warn btn-block" id="btnStartMistakes" style="margin-top:8px">🔁 Xatolarimni yechish (${mCount})</button>` : ""}
+        </div>
+        <div class="card">
+          <h2 class="card-title">⚡ Do‘st bilan bellashuv (1v1)</h2>
+          <p class="muted">5 savolli bellashuv yarating va kodni do‘stingizga yuboring yoki mavjud kodni kiriting.</p>
+          <button class="btn btn-ok btn-block" id="btnCreateDuel">⚡ Yangi bellashuv yaratish</button>
+          <div class="ref-box">
+            <input class="ref-input" id="duelCodeInput" placeholder="8 belgili kod..." maxlength="16" />
+            <button class="btn btn-sm" id="btnJoinDuel">Qo‘shilish</button>
+          </div>
         </div>
         <div class="card">
           <h2 class="card-title">🧭 Darajani aniqlash testi</h2>
@@ -820,6 +1298,22 @@
       const mBtn = el.querySelector("#btnStartMistakes");
       if (mBtn) mBtn.onclick = () => startQuiz("mistakes");
       el.querySelector("#btnStartPlacement").onclick = () => startQuiz("placement");
+      el.querySelector("#btnCreateDuel").onclick = async () => {
+        try {
+          const res = await api("/api/v1/duel/create", { method: "POST" });
+          state.duel = Object.assign({ index: 0, answers: [], result: null }, res);
+          renderQuiz();
+        } catch (err) { showToast(err.message); }
+      };
+      el.querySelector("#btnJoinDuel").onclick = async () => {
+        const code = (el.querySelector("#duelCodeInput").value || "").trim().toLowerCase();
+        if (!code) { showToast("Bellashuv kodini kiriting"); return; }
+        try {
+          const res = await api(`/api/v1/duel/${encodeURIComponent(code)}`);
+          state.duel = Object.assign({ index: 0, answers: [], result: null }, res);
+          renderQuiz();
+        } catch (err) { showToast(err.message); }
+      };
       return;
     }
 

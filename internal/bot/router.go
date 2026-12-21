@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -17,23 +18,27 @@ import (
 
 // Router dispatches Telegram updates across a bounded worker pool.
 type Router struct {
-	tg        *telegram.Client
-	store     *db.Store
-	catalog   *curriculum.Catalog
-	gemini    *ai.Client
-	tts       *ai.TTSCache
-	webAppURL string
-	aiLimit   int
-	workerCnt int
-	updates   chan telegram.Update
-	logger    *slog.Logger
-	wg        sync.WaitGroup
+	tg          *telegram.Client
+	store       *db.Store
+	catalog     *curriculum.Catalog
+	gemini      *ai.Client
+	tts         *ai.TTSCache
+	webAppURL   string
+	botUsername string
+	aiLimit     int
+	workerCnt   int
+	updates     chan telegram.Update
+	logger      *slog.Logger
+	wg          sync.WaitGroup
 
 	// Per-user active pronunciation drill phrase for voice evaluation in Telegram chat.
 	// Short-lived and bounded; the "🔊 Javobni tinglash" button reads the last AI reply from the DB.
 	drillState *ttlMap[int64, string]
 
-	// admins may use /stats; set once at startup with SetAdmins.
+	// Admin broadcast drafts waiting for explicit confirmation.
+	pendingBroadcast *ttlMap[int64, string]
+
+	// admins may use /stats and /broadcast; set once at startup with SetAdmins.
 	admins map[int64]bool
 }
 
@@ -89,17 +94,18 @@ func NewRouter(
 		logger = slog.Default()
 	}
 	return &Router{
-		tg:         tg,
-		store:      store,
-		catalog:    catalog,
-		gemini:     gemini,
-		tts:        tts,
-		webAppURL:  strings.TrimRight(webAppURL, "/"),
-		aiLimit:    aiLimit,
-		workerCnt:  workerCnt,
-		updates:    make(chan telegram.Update, 256),
-		logger:     logger,
-		drillState: newTTLMap[int64, string](drillStateTTL, drillStateMax),
+		tg:               tg,
+		store:            store,
+		catalog:          catalog,
+		gemini:           gemini,
+		tts:              tts,
+		webAppURL:        strings.TrimRight(webAppURL, "/"),
+		aiLimit:          aiLimit,
+		workerCnt:        workerCnt,
+		updates:          make(chan telegram.Update, 256),
+		logger:           logger,
+		drillState:       newTTLMap[int64, string](drillStateTTL, drillStateMax),
+		pendingBroadcast: newTTLMap[int64, string](10*time.Minute, 64),
 	}
 }
 
@@ -142,8 +148,10 @@ func (r *Router) SetupCommands(ctx context.Context) {
 	cmds := []telegram.BotCommand{
 		{Command: "start", Description: "Bosh menyu va Mini Ilova"},
 		{Command: "lessons", Description: "A1–B2 rus tili darslari"},
+		{Command: "stories", Description: "Qisqa hikoyalar (o‘qish va tinglash)"},
 		{Command: "words", Description: "So‘z yodlash kartochkalari (SRS)"},
 		{Command: "quiz", Description: "Kunlik 5 savolli test"},
+		{Command: "duel", Description: "Do‘st bilan 1v1 bellashuv"},
 		{Command: "listen", Description: "Tinglab tushunish mashqi"},
 		{Command: "cases", Description: "Kelishik trenajyori: 6 kelishik bo‘yicha mashq"},
 		{Command: "verbs", Description: "Fe’l trenajyori: tuslanish va НСВ/СВ"},
@@ -160,9 +168,12 @@ func (r *Router) SetupCommands(ctx context.Context) {
 	if err := r.tg.SetMyCommands(ctx, cmds, nil); err != nil {
 		r.logger.Warn("setMyCommands failed", "err", err)
 	}
-	// Admins get the same list plus /stats, only in their own private chat with the bot.
+	// Admins get the same list plus /stats and /broadcast, only in their own private chat with the bot.
 	if len(r.admins) > 0 {
-		adminCmds := append(slices.Clone(cmds), telegram.BotCommand{Command: "stats", Description: "Bot statistikasi (admin)"})
+		adminCmds := append(slices.Clone(cmds),
+			telegram.BotCommand{Command: "stats", Description: "Bot statistikasi (admin)"},
+			telegram.BotCommand{Command: "broadcast", Description: "Barcha foydalanuvchilarga xabar (admin)"},
+		)
 		for id := range r.admins {
 			scope := &telegram.BotCommandScope{Type: "chat", ChatID: id}
 			if err := r.tg.SetMyCommands(ctx, adminCmds, scope); err != nil {
@@ -230,10 +241,33 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 		switch cmd {
 		case "/start":
 			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
+			fields := strings.Fields(text)
+			if len(fields) >= 2 {
+				payload := fields[1]
+				if strings.HasPrefix(payload, "duel_") {
+					code := strings.TrimPrefix(payload, "duel_")
+					r.startExistingDuel(ctx, msg.Chat.ID, 0, user, code)
+					return
+				}
+				if strings.HasPrefix(payload, "ref_") {
+					if refID, parseErr := strconv.ParseInt(strings.TrimPrefix(payload, "ref_"), 10, 64); parseErr == nil {
+						if set, _ := r.store.SetReferredBy(ctx, user.TelegramID, refID); set {
+							_, _ = r.tg.SendMessage(ctx, msg.Chat.ID,
+								fmt.Sprintf("🎁 Do‘stingiz taklifi bilan qo‘shildingiz! Birinchi mashqdan so‘ng ikkalangizga <b>+%d XP</b> beriladi.", db.ReferralBonusXP), nil)
+						}
+					}
+				}
+			}
 			r.sendMainMenu(ctx, msg.Chat.ID, user)
+		case "/duel":
+			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
+			r.createAndStartDuel(ctx, msg.Chat.ID, 0, user)
 		case "/lessons":
 			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
 			r.sendLessonsMenu(ctx, msg.Chat.ID, 0, user, user.Level)
+		case "/stories":
+			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
+			r.sendStoriesMenu(ctx, msg.Chat.ID, 0, user, user.Level)
 		case "/words":
 			_ = r.store.SetAIMode(ctx, user.TelegramID, "")
 			r.sendSRSCard(ctx, msg.Chat.ID, 0, user, false)
@@ -272,6 +306,13 @@ func (r *Router) HandleUpdate(ctx context.Context, upd telegram.Update) {
 			// Unlisted admin command; everyone else gets the usual unknown-command answer.
 			if msg.Chat.Type == "private" && r.isAdmin(user.TelegramID) {
 				r.sendStats(ctx, msg.Chat.ID, 0)
+			} else {
+				r.sendUnknownCommand(ctx, msg.Chat.ID)
+			}
+		case "/broadcast":
+			if msg.Chat.Type == "private" && r.isAdmin(user.TelegramID) {
+				body := strings.TrimSpace(strings.TrimPrefix(text, strings.Fields(text)[0]))
+				r.handleBroadcastCommand(ctx, msg.Chat.ID, user.TelegramID, body)
 			} else {
 				r.sendUnknownCommand(ctx, msg.Chat.ID)
 			}
@@ -332,10 +373,14 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 			r.editOrSend(ctx, chatID, messageID, r.welcomeText(user), r.mainMenuMarkup())
 		case "lessons":
 			r.sendLessonsMenu(ctx, chatID, messageID, user, user.Level)
+		case "stories":
+			r.sendStoriesMenu(ctx, chatID, messageID, user, user.Level)
 		case "words":
 			r.sendSRSCard(ctx, chatID, messageID, user, false)
 		case "quiz":
 			r.startQuiz(ctx, chatID, messageID, user, "daily")
+		case "duel":
+			r.createAndStartDuel(ctx, chatID, messageID, user)
 		case "placement":
 			r.startQuiz(ctx, chatID, messageID, user, "placement")
 		case "cases":
@@ -370,11 +415,17 @@ func (r *Router) handleCallback(ctx context.Context, cb *telegram.CallbackQuery)
 	case "lesson":
 		r.handleLessonCallback(ctx, cb, chatID, messageID, user, parts)
 
+	case "story":
+		r.handleStoryCallback(ctx, cb, chatID, messageID, user, parts)
+
 	case "srs":
 		r.handleSRSCallback(ctx, cb, chatID, messageID, user, parts)
 
 	case "quiz":
 		r.handleQuizCallback(ctx, cb, chatID, messageID, user, parts)
+
+	case "duel":
+		r.handleDuelCallback(ctx, cb, chatID, messageID, user, parts)
 
 	case "case":
 		r.handleCaseCallback(ctx, cb, chatID, messageID, user, parts)

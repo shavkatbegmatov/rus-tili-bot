@@ -201,3 +201,40 @@ type verbsFile struct {
 	Topics []VerbTopic `json:"topics"`
 	Drills []VerbDrill `json:"drills"`
 }
+
+// StoryParagraph is one paragraph of a graded reading story with stress marks and Uzbek translation.
+type StoryParagraph struct {
+	Ru     string `json:"ru"`
+	Stress string `json:"stress"`
+	Uz     string `json:"uz"`
+}
+
+// StoryWord is a glossary word attached to a graded story.
+type StoryWord struct {
+	Ru     string `json:"ru"`
+	Stress string `json:"stress"`
+	Uz     string `json:"uz"`
+}
+
+// StoryQuestion checks comprehension of a story.
+type StoryQuestion struct {
+	ID            string   `json:"id"`
+	PromptUz      string   `json:"prompt_uz"`
+	Options       []string `json:"options"`
+	CorrectIndex  int      `json:"correct_index"`
+	ExplanationUz string   `json:"explanation_uz"`
+}
+
+// Story is a short A1–B2 reading story with audio, glossary, and comprehension questions.
+type Story struct {
+	ID         string           `json:"id"`
+	Level      string           `json:"level"`
+	Emoji      string           `json:"emoji"`
+	TitleRu    string           `json:"title_ru"`
+	TitleUz    string           `json:"title_uz"`
+	SummaryUz  string           `json:"summary_uz"`
+	XPReward   int              `json:"xp_reward"`
+	Paragraphs []StoryParagraph `json:"paragraphs"`
+	Glossary   []StoryWord      `json:"glossary"`
+	Questions  []StoryQuestion  `json:"questions"`
+}

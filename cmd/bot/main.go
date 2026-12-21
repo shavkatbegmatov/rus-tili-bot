@@ -150,6 +150,7 @@ func run() int {
 			logger.Error("telegram getMe failed", "err", err)
 		} else {
 			logger.Info("telegram bot connected", "username", me.Username, "id", me.ID)
+			router.SetBotUsername(me.Username)
 			cmdCtx, cmdCancel := context.WithTimeout(rootCtx, 10*time.Second)
 			router.SetupCommands(cmdCtx)
 			cmdCancel()

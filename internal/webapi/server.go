@@ -131,12 +131,18 @@ func (s *Server) buildMux() http.Handler {
 
 	// Authenticated Mini App API endpoints.
 	mux.Handle("GET /api/v1/me", s.withAuth(s.handleGetMe))
+	mux.Handle("GET /api/v1/me/dashboard", s.withAuth(s.handleGetDashboard))
 	mux.Handle("POST /api/v1/me/level", s.withAuth(s.handleSetLevel))
 	mux.Handle("POST /api/v1/me/settings", s.withAuth(s.handleUpdateSettings))
+	mux.Handle("POST /api/v1/quests/{id}/claim", s.withAuth(s.handleClaimQuest))
 	mux.Handle("GET /api/v1/lessons", s.withAuth(s.handleListLessons))
 	mux.Handle("GET /api/v1/lessons/{id}", s.withAuth(s.handleGetLesson))
 	mux.Handle("GET /api/v1/lessons/{id}/dialogue-audio", s.withAuth(s.handleGetDialogueAudio))
 	mux.Handle("POST /api/v1/lessons/{id}/complete", s.withAuth(s.handleCompleteLesson))
+	mux.Handle("GET /api/v1/stories", s.withAuth(s.handleListStories))
+	mux.Handle("GET /api/v1/stories/{id}", s.withAuth(s.handleGetStory))
+	mux.Handle("GET /api/v1/stories/{id}/audio", s.withAuth(s.handleGetStoryAudio))
+	mux.Handle("POST /api/v1/stories/{id}/submit", s.withAuth(s.handleSubmitStory))
 
 	mux.Handle("GET /api/v1/srs/due", s.withAuth(s.handleSRSDue))
 	mux.Handle("POST /api/v1/srs/enroll", s.withAuth(s.handleSRSEnroll))
@@ -153,6 +159,9 @@ func (s *Server) buildMux() http.Handler {
 	mux.Handle("POST /api/v1/quiz/daily/submit", s.withAuth(s.handleSubmitDailyQuiz))
 	mux.Handle("GET /api/v1/quiz/mistakes", s.withAuth(s.handleGetQuizMistakes))
 	mux.Handle("POST /api/v1/quiz/mistakes/submit", s.withAuth(s.handleSubmitQuizMistakes))
+	mux.Handle("POST /api/v1/duel/create", s.withAuth(s.handleCreateDuel))
+	mux.Handle("GET /api/v1/duel/{code}", s.withAuth(s.handleGetDuel))
+	mux.Handle("POST /api/v1/duel/{code}/submit", s.withAuth(s.handleSubmitDuel))
 
 	mux.Handle("GET /api/v1/practice/listening", s.withAuth(s.handleGetListening))
 	mux.Handle("POST /api/v1/practice/listening/submit", s.withAuth(s.handleSubmitListening))

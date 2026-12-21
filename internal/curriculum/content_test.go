@@ -428,3 +428,42 @@ func TestVerbTrainerContent(t *testing.T) {
 		}
 	}
 }
+
+func TestStoriesContent(t *testing.T) {
+	cat := mustLoad(t)
+	if len(cat.Stories) < 12 {
+		t.Fatalf("want >= 12 stories, got %d", len(cat.Stories))
+	}
+	perLevel := map[string]int{}
+	for _, st := range cat.Stories {
+		if _, ok := levelPrefixMap[st.Level]; !ok {
+			t.Errorf("%s: unknown level %q", st.ID, st.Level)
+		}
+		perLevel[st.Level]++
+		nonEmpty(t, st.ID, map[string]string{"emoji": st.Emoji, "title_ru": st.TitleRu, "title_uz": st.TitleUz, "summary_uz": st.SummaryUz})
+		if st.XPReward <= 0 || len(st.Paragraphs) < 3 || len(st.Glossary) < 5 || len(st.Questions) < 3 {
+			t.Errorf("%s: invalid story counts/xp", st.ID)
+		}
+		for i, p := range st.Paragraphs {
+			w := fmt.Sprintf("%s p%d", st.ID, i+1)
+			nonEmpty(t, w, map[string]string{"uz": p.Uz})
+			checkStress(t, w, p.Ru, p.Stress)
+		}
+		for i, g := range st.Glossary {
+			w := fmt.Sprintf("%s g%d", st.ID, i+1)
+			nonEmpty(t, w, map[string]string{"uz": g.Uz})
+			checkStress(t, w, g.Ru, g.Stress)
+		}
+		for _, q := range st.Questions {
+			nonEmpty(t, q.ID, map[string]string{"prompt_uz": q.PromptUz, "explanation_uz": q.ExplanationUz})
+			if len(q.Options) != 4 || q.CorrectIndex < 0 || q.CorrectIndex >= 4 {
+				t.Errorf("%s: invalid options/correct_index", q.ID)
+			}
+		}
+	}
+	for lvl := range levelPrefixMap {
+		if perLevel[lvl] < 3 {
+			t.Errorf("level %s has %d stories, want >= 3", lvl, perLevel[lvl])
+		}
+	}
+}

@@ -26,12 +26,16 @@ type BotStats struct {
 	QuizzesToday, QuizzesWeek      int
 	AIToday, AIWeek                int
 	AILimitHitToday                int // users who used up today's AI limit
-	LevelA1, LevelA2, LevelB1      int
-	PlacementDone                  int
-	RemindersOn, RemindersOff      int
-	BotBlocked, RemindedToday      int
-	NextDayCohort, NextDayBack     int // joined 2-31 days ago / studied again the day after joining
-	FirstWeekCohort, FirstWeekBack int // joined 8-37 days ago / studied again within 7 days
+	LevelA1, LevelA2, LevelB1, LevelB2 int
+	PlacementDone                      int
+	StoriesCompleted                   int
+	CustomWordsTotal                   int
+	CasesWeek, VerbsWeek               int
+	DuelsTotal                         int
+	RemindersOn, RemindersOff          int
+	BotBlocked, RemindedToday          int
+	NextDayCohort, NextDayBack         int // joined 2-31 days ago / studied again the day after joining
+	FirstWeekCohort, FirstWeekBack     int // joined 8-37 days ago / studied again within 7 days
 }
 
 // activeRow is true for daily_activity rows that record real activity (a refunded AI request
@@ -56,6 +60,7 @@ func (s *Store) GetBotStats(ctx context.Context, now time.Time, aiLimit int) (Bo
 		       COALESCE(SUM(level = 'A1'), 0),
 		       COALESCE(SUM(level = 'A2'), 0),
 		       COALESCE(SUM(level = 'B1'), 0),
+		       COALESCE(SUM(level = 'B2'), 0),
 		       COALESCE(SUM(placement_done = 1), 0),
 		       COALESCE(SUM(last_active_date >= ? AND streak_days >= 3), 0),
 		       COALESCE(SUM(last_active_date >= ? AND streak_days >= 7), 0),
@@ -67,7 +72,7 @@ func (s *Store) GetBotStats(ctx context.Context, now time.Time, aiLimit int) (Bo
 	`, sqlTimestamp(dayStart), sqlTimestamp(weekStart), sqlTimestamp(dayStart),
 		yesterday, yesterday, today).Scan(
 		&st.Users, &st.NewToday, &st.NewWeek, &st.SeenToday,
-		&st.LevelA1, &st.LevelA2, &st.LevelB1, &st.PlacementDone,
+		&st.LevelA1, &st.LevelA2, &st.LevelB1, &st.LevelB2, &st.PlacementDone,
 		&st.Streak3, &st.Streak7,
 		&st.RemindersOn, &st.RemindersOff, &st.BotBlocked, &st.RemindedToday,
 	)
@@ -107,6 +112,12 @@ func (s *Store) GetBotStats(ctx context.Context, now time.Time, aiLimit int) (Bo
 	if err != nil {
 		return BotStats{}, fmt.Errorf("lesson stats: %w", err)
 	}
+
+	_ = s.sql.QueryRowContext(ctx, `SELECT COUNT(*) FROM user_stories`).Scan(&st.StoriesCompleted)
+	_ = s.sql.QueryRowContext(ctx, `SELECT COUNT(*) FROM user_custom_words`).Scan(&st.CustomWordsTotal)
+	_ = s.sql.QueryRowContext(ctx, `SELECT COUNT(*) FROM user_case_items WHERE updated_at >= ?`, sqlTimestamp(weekStart)).Scan(&st.CasesWeek)
+	_ = s.sql.QueryRowContext(ctx, `SELECT COUNT(*) FROM user_verb_items WHERE updated_at >= ?`, sqlTimestamp(weekStart)).Scan(&st.VerbsWeek)
+	_ = s.sql.QueryRowContext(ctx, `SELECT COUNT(*) FROM quiz_challenges`).Scan(&st.DuelsTotal)
 
 	// Returning learners: of users who joined in a 30-day window, how many studied again on the
 	// day after joining, or within the first week. Windows end early enough to be complete.

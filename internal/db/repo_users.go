@@ -234,6 +234,36 @@ func addXPInTx(ctx context.Context, tx *sql.Tx, telegramID int64, xpDelta, words
 		return fmt.Errorf("upsert daily_activity: %w", err)
 	}
 
+	// Award referral bonus once inside the same transaction without recursing into addXPInTx.
+	if xpDelta > 0 {
+		var refBy int64
+		var refRewarded int
+		if err := tx.QueryRowContext(ctx, `
+			SELECT referred_by, referral_rewarded FROM users WHERE telegram_id = ?
+		`, telegramID).Scan(&refBy, &refRewarded); err == nil && refBy > 0 && refRewarded == 0 {
+			res, uErr := tx.ExecContext(ctx, `
+				UPDATE users SET referral_rewarded = 1 WHERE telegram_id = ? AND referral_rewarded = 0
+			`, telegramID)
+			if uErr == nil {
+				if n, _ := res.RowsAffected(); n > 0 {
+					for _, bonusID := range []int64{telegramID, refBy} {
+						if _, err := tx.ExecContext(ctx, `UPDATE users SET xp = xp + ? WHERE telegram_id = ?`, ReferralBonusXP, bonusID); err != nil {
+							return fmt.Errorf("referral bonus xp: %w", err)
+						}
+						if _, err := tx.ExecContext(ctx, `
+							INSERT INTO daily_activity (telegram_id, activity_date, xp_earned)
+							VALUES (?, ?, ?)
+							ON CONFLICT(telegram_id, activity_date) DO UPDATE SET
+								xp_earned = daily_activity.xp_earned + excluded.xp_earned
+						`, bonusID, today, ReferralBonusXP); err != nil {
+							return fmt.Errorf("referral bonus activity: %w", err)
+						}
+					}
+				}
+			}
+		}
+	}
+
 	return nil
 }
 

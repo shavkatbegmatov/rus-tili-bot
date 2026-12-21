@@ -53,6 +53,13 @@ func (m *ttlMap[K, V]) Set(k K, v V) {
 	m.items[k] = ttlEntry[V]{value: v, expires: now.Add(m.ttl)}
 }
 
+// Delete removes k from the map if present.
+func (m *ttlMap[K, V]) Delete(k K) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	delete(m.items, k)
+}
+
 // Len reports the number of stored entries, expired ones included.
 func (m *ttlMap[K, V]) Len() int {
 	m.mu.Lock()

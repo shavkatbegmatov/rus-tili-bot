@@ -37,6 +37,9 @@ type Catalog struct {
 	VerbDrills          []VerbDrill
 	VerbDrillByID       map[string]VerbDrill
 	VerbDrillsByTopic   map[string][]VerbDrill
+	Stories             []Story
+	StoryByID           map[string]Story
+	StoriesByLevel      map[string][]Story
 
 	// ttsPhrases is the finite set of curriculum Russian texts the Mini App may synthesize.
 	ttsPhrases map[string]struct{}
@@ -100,6 +103,14 @@ func (c *Catalog) buildTTSPhrases() {
 	for _, d := range c.VerbDrills {
 		c.addTTSPhrases(d.Filled(d.Answer()))
 	}
+	for _, st := range c.Stories {
+		for _, p := range st.Paragraphs {
+			c.addTTSPhrases(p.Ru, p.Stress)
+		}
+		for _, g := range st.Glossary {
+			c.addTTSPhrases(g.Ru, g.Stress)
+		}
+	}
 }
 
 // Load parses all embedded curriculum JSON files and builds lookup indexes.
@@ -119,6 +130,8 @@ func Load() (*Catalog, error) {
 		VerbByID:         make(map[string]VerbTopic),
 		VerbDrillByID:    make(map[string]VerbDrill),
 		VerbDrillsByTopic: make(map[string][]VerbDrill),
+		StoryByID:        make(map[string]Story),
+		StoriesByLevel:   make(map[string][]Story),
 	}
 
 	lessonFiles := []string{"data/lessons_a1.json", "data/lessons_a2.json", "data/lessons_b1.json", "data/lessons_b2.json"}
@@ -233,6 +246,17 @@ func Load() (*Catalog, error) {
 		cat.VerbDrillByID[d.ID] = d
 		cat.VerbDrillsByTopic[d.Topic] = append(cat.VerbDrillsByTopic[d.Topic], d)
 		cat.VerbDrills = append(cat.VerbDrills, d)
+	}
+
+	if err := readEmbeddedJSON("data/stories.json", &cat.Stories); err != nil {
+		return nil, fmt.Errorf("load stories: %w", err)
+	}
+	for _, st := range cat.Stories {
+		if _, dup := cat.StoryByID[st.ID]; dup {
+			return nil, fmt.Errorf("duplicate story id %s", st.ID)
+		}
+		cat.StoryByID[st.ID] = st
+		cat.StoriesByLevel[st.Level] = append(cat.StoriesByLevel[st.Level], st)
 	}
 
 	cat.buildTTSPhrases()

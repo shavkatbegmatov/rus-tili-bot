@@ -49,7 +49,9 @@ func (r *Router) RunReminders(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			r.SendDueReminders(ctx, time.Now())
+			now := time.Now()
+			r.SendDueReminders(ctx, now)
+			r.SendWeeklyDigests(ctx, now)
 		}
 	}
 }

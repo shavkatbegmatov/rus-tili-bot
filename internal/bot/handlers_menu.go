@@ -36,7 +36,11 @@ func (r *Router) mainMenuMarkup() *telegram.InlineKeyboardMarkup {
 	rows = append(rows,
 		[]telegram.InlineKeyboardButton{
 			{Text: "📚 Darslar (A1–B2)", CallbackData: "menu:lessons"},
+			{Text: "📖 Hikoyalar", CallbackData: "menu:stories"},
+		},
+		[]telegram.InlineKeyboardButton{
 			{Text: "🃏 So‘z yodlash (SRS)", CallbackData: "menu:words"},
+			{Text: "🎧 Tinglash", CallbackData: "menu:listen"},
 		},
 		[]telegram.InlineKeyboardButton{
 			{Text: "🎯 Kunlik test", CallbackData: "menu:quiz"},
@@ -52,7 +56,7 @@ func (r *Router) mainMenuMarkup() *telegram.InlineKeyboardMarkup {
 		},
 		[]telegram.InlineKeyboardButton{
 			{Text: "🎭 Rol o‘yinlari", CallbackData: "menu:roleplay"},
-			{Text: "🎧 Tinglash", CallbackData: "menu:listen"},
+			{Text: "⚡ 1v1 Bellashuv", CallbackData: "menu:duel"},
 		},
 		[]telegram.InlineKeyboardButton{
 			{Text: "📊 Profil", CallbackData: "menu:profile"},
@@ -68,6 +72,11 @@ func (r *Router) sendProfile(ctx context.Context, chatID, messageID int64, user 
 	completed, _ := r.store.ListCompletedLessons(ctx, user.TelegramID)
 	srsStats, _ := r.store.GetSRSStats(ctx, user.TelegramID, now)
 	rank, _ := r.store.GetUserRank(ctx, user.TelegramID)
+	refCount, _ := r.store.CountReferrals(ctx, user.TelegramID)
+	refLine := fmt.Sprintf("\n👥 Taklif qilingan do‘stlar: <b>%d</b>", refCount)
+	if r.botUsername != "" {
+		refLine += fmt.Sprintf("\n🔗 Taklif havolasi: https://t.me/%s?start=ref_%d", r.botUsername, user.TelegramID)
+	}
 
 	goal := user.DailyGoalXP
 	if goal <= 0 {
@@ -95,7 +104,7 @@ func (r *Router) sendProfile(ctx context.Context, chatID, messageID int64, user 
 			"📚 Tugatilgan darslar: <b>%d / %d</b>\n"+
 			"🃏 SRS lug‘at: <b>%d</b> ta so‘z (navbatda: %d, yodlangan: %d)\n"+
 			"🤖 Bugungi AI limiti: <b>%s</b>\n"+
-			"⏰ Kunlik eslatma: <b>%s</b>",
+			"⏰ Kunlik eslatma: <b>%s</b>%s",
 		telegram.EscapeHTML(user.FirstName),
 		telegram.EscapeHTML(user.Level),
 		rank,
@@ -115,6 +124,7 @@ func (r *Router) sendProfile(ctx context.Context, chatID, messageID int64, user 
 		srsStats.Mastered,
 		aiStatus,
 		formatReminderHour(user.ReminderHour),
+		refLine,
 	)
 
 	markup := &telegram.InlineKeyboardMarkup{
@@ -136,8 +146,10 @@ func (r *Router) sendProfile(ctx context.Context, chatID, messageID int64, user 
 func (r *Router) sendHelp(ctx context.Context, chatID, messageID int64) {
 	text := "ℹ️ <b>Rus Tili Bot — Qo‘llanma</b>\n\n" +
 		"📚 <b>/lessons</b> — A1, A2, B1, B2 darajadagi darslar (o‘zbekcha qoidalar, urg‘ular, dialog va audio).\n" +
+		"📖 <b>/stories</b> — Darajali qisqa hikoyalar, lug‘at, audio va tushunish savollari.\n" +
 		"🃏 <b>/words</b> — SM-2 aqlli takrorlash (kartochkalar qiyin so‘zlarni ko‘proq, osonlarini kamroq ko‘rsatadi).\n" +
 		"🎯 <b>/quiz</b> — Darajangizga mos 5 savolli kunlik test.\n" +
+		"⚡ <b>/duel</b> — Do‘st bilan 1v1 bellashuv havolasi yaratish.\n" +
 		"🎧 <b>/listen</b> — Tinglab tushunish mashqi (audio → o‘zbekcha ma’no).\n" +
 		"🧭 <b>/placement</b> — 12 savolli daraja aniqlash testi (A1 / A2 / B1 / B2).\n" +
 		"🧩 <b>/cases</b> — Kelishik trenajyori: 6 kelishik qoidasi va mashqlari, xato qilingan gaplar keyinroq yana so‘raladi.\n" +
